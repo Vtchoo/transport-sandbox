@@ -202,6 +202,17 @@ public partial class TrainEditor : Node3D
         Builder.Selected = train; RemoveVisuals(parked.Visuals); Parked.Remove(parked);
         train.Placed = train.Running = false; train.Speed = 0; train.TravelDirection = 1; return true;
     });
+    public bool DeleteTrain(int id) => Perform("Delete train", () =>
+    {
+        TrainBuilder.RequireStopped(Builder.Get(id));
+        EndCargoVisit?.Invoke(id);
+        var parked=Parked.FirstOrDefault(p=>p.Id==id);
+        if(parked!=null){RemoveVisuals(parked.Visuals);Parked.Remove(parked);}
+        _unsupportedOrigins.Remove(id);
+        Builder.Delete(id);
+        _interlocking?.Update(Parked.Select(p=>new SignalTrain(p.Id,RouteFor(p),p.Position,Builder.Get(p.Id).Length,Builder.Get(p.Id).TravelDirection)));
+        return true;
+    });
     public void StartPlacement(int id)
     {
         Select(id); var train = Builder.Get(id);

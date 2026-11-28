@@ -44,6 +44,7 @@ public partial class TrainWindows : Node
     private string? _previewVehicle;
     private string? _hoveredVehicle, _focusedVehicle;
     private bool _refreshing;
+    private readonly HashSet<int> _deletePending = new();
     private double _catalogTimer, _viewTimer;
     private int? _heldHorn;
     private bool _hornKeyDown;
@@ -273,9 +274,10 @@ public partial class TrainWindows : Node
         view.Flip = Button(view.Tools, "Flip", () => Editor.Edit("Flip vehicle", () => { Editor.Builder.Flip(train.Id, view.Selected!.Value); return true; }), "flip");
         view.Remove = Button(view.Tools, "Remove", () => Editor.Edit("Remove vehicle", () => { Editor.Builder.Remove(train.Id, view.Selected!.Value); return true; }), "close");
         var trash = new TrainDragButton();
-        trash.SetContent("", "trash", "Drop a vehicle here to delete it");
+        trash.SetContent("", "trash", "Click to delete this train; drop a vehicle here to remove only that vehicle");
         view.Edit.AddChild(trash);
         view.Trash = trash;
+        trash.Pressed += () => ConfirmDeleteTrain(train.Id);
         trash.Accept = data => TrainDragButton.Read(data) is { } d && d["type"].AsString() == "item" && d["train"].AsInt32() == train.Id;
         trash.Drop = data => { var d = TrainDragButton.Read(data)!; Editor.Edit("Remove vehicle", () => { Editor.Builder.Remove(train.Id, d["item"].AsInt32()); return true; }); };
         view.Place = Button(view.Edit, "", () => { Editor.Select(train.Id); Manager.Activate(view.Window); Editor.StartPlacement(train.Id); }, "download", "Place train on track");
@@ -298,6 +300,22 @@ public partial class TrainWindows : Node
         if (from < 0)
             return;
         Editor.Edit("Reorder vehicle", () => Editor.Builder.Move(id, view.Selected!.Value, id, from + (direction < 0 ? -1 : 2)));
+    }
+    private async void ConfirmDeleteTrain(int id)
+    {
+        if(!_deletePending.Add(id))return;
+        try
+        {
+            var train=Editor.Builder.Get(id);
+            TrainBuilder.RequireStopped(train);
+            var result=await ConfirmationDialog.ShowAsync(Manager,
+                $"Delete {train.Name} and all {train.Items.Count} of its vehicles? This cannot be undone.",
+                "Delete train",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2);
+            if(result!=DialogResult.Yes||!IsInstanceValid(this)||!IsInsideTree()||!Editor.Builder.Trains.Any(t=>t.Id==id))return;
+            Editor.DeleteTrain(id);
+        }
+        catch(InvalidOperationException error){if(IsInsideTree())Warn(error.Message);}
+        finally{_deletePending.Remove(id);}
     }
     public bool DropAt(int train, int index, Variant data)
     {
@@ -330,7 +348,7 @@ public partial class TrainWindows : Node
         view.DebugButton.SetPressedNoSignal(view.DebugTab);
         RefreshSpecs(train, view);
         view.Empty.Visible = train.Items.Count == 0;
-        view.Trash.Visible = train.Items.Count > 0;
+        view.Trash.Visible = true;
         view.Location.Text = !train.Placed ? "In construction - not placed" : Editor.Parked.First(p => p.Id == train.Id).Supported ? "Stopped on track" : "Supporting track changed. The train remains at its last valid location.";
         Clear(view.Consist); view.CargoLabels.Clear();
         Gap(view, train.Id, 0);
@@ -467,6 +485,8 @@ public partial class TrainWindows : Node
             if (!Editor.Builder.Trains.Any(t => t.Id == id))
             {
                 var view = Views[id];
+                if(Following==id)StopFollowing();
+                if(_heldHorn==id)ReleaseHorn();
                 Views.Remove(id);
                 Manager.Unregister(view.Window);
             }

@@ -260,6 +260,41 @@ public static class TrainPlacementChecks
             check(editor.Valid && editor.SnappedStation == narrow.Station, "Placement snaps the leading coupler to its own station end");
             TrainMovementChecks.Movement(check, editor, ui, steam);
             CameraOriginChecks.TrainOrigin(check, editor, camera);
+            var empty=editor.Builder.Create();ui.OpenTrain(empty.Id,true);
+            check(ui.Views[empty.Id].Trash.Visible,"Empty train construction windows can also be deleted");
+            ui.Views[empty.Id].Trash.EmitSignal(Button.SignalName.Pressed);
+            var confirmation=manager.Windows.OfType<ConfirmationDialog>().Single();
+            check(confirmation.Modal&&!confirmation.Collapsible&&!confirmation.Minimizable&&editor.Builder.Trains.Any(t=>t.Id==empty.Id),"Trash click opens a modal confirmation before deleting anything");
+            await frame();
+            check(parent.GetViewport().GuiGetFocusOwner()==confirmation.Choices[DialogResult.No],"Whole-train deletion defaults to No");
+            confirmation.Choices[DialogResult.No].EmitSignal(Button.SignalName.Pressed);
+            await frame();await frame();
+            check(editor.Builder.Trains.Any(t=>t.Id==empty.Id)&&!manager.HasModal,"Declining keeps the train and removes the dialog");
+            ui.Views[empty.Id].Trash.EmitSignal(Button.SignalName.Pressed);
+            confirmation=manager.Windows.OfType<ConfirmationDialog>().Single();
+            confirmation.Choices[DialogResult.Yes].EmitSignal(Button.SignalName.Pressed);
+            await frame();await frame();
+            check(editor.Builder.Trains.All(t=>t.Id!=empty.Id)&&!ui.Views.ContainsKey(empty.Id),"Confirmed deletion removes an empty train and its window");
+            var answer=ConfirmationDialog.ShowAsync(manager,"Continue?","Reusable confirmation",MessageBoxButtons.OKCancel);
+            manager._Input(new InputEventKey{Pressed=true,Keycode=Key.Escape});
+            check(await answer==DialogResult.Cancel&&!manager.HasModal,"Escape resolves a reusable OK/Cancel dialog as Cancel");
+            var deleteTrain=editor.Builder.Create();int deleteId=deleteTrain.Id;
+            editor.Builder.Add(deleteTrain,catalog.Get("atsf-f7a"));ui.OpenTrain(deleteId,true);
+            deleteTrain.Running=true;warning="";
+            ui.Views[deleteId].Trash.EmitSignal(Button.SignalName.Pressed);
+            check(!manager.HasModal&&ui.WarningBubble.TextLabel.Text=="Train must be stopped first.","Deleting a started train is rejected before asking for confirmation");
+            deleteTrain.Running=false;
+            var da=graph.AddNode(new(300,0,0));var db=graph.AddNode(new(300,0,700));graph.ConnectNodes(da,db);
+            camera.Position=new(300,180,500);camera.LookAt(new(300,0,350));
+            editor.StartPlacement(deleteId);editor.RefreshPreview(camera.UnprojectPosition(new(300,0,350)));
+            check(editor.Valid&&editor.CommitPreview(),"Whole-train deletion fixture is placed on isolated track");
+            ui.OpenTrain(deleteId,true);ui.ToggleFollow(deleteId);
+            ui.Views[deleteId].Trash.EmitSignal(Button.SignalName.Pressed);
+            confirmation=manager.Windows.OfType<ConfirmationDialog>().Single();
+            confirmation.Choices[DialogResult.Yes].EmitSignal(Button.SignalName.Pressed);
+            await frame();await frame();
+            check(editor.Builder.Trains.All(t=>t.Id!=deleteId)&&editor.Parked.All(t=>t.Id!=deleteId)&&!ui.Views.ContainsKey(deleteId)&&ui.Following==null,
+                "Confirmed whole-train deletion clears the consist, parked visuals, window and camera following");
             await frame();
         }
         finally { ui.Free(); editor.Free(); trackEditor.Free(); renderer.Free(); layer.Free(); camera.Free(); generator.Backend.Shutdown(); generator.Backend.Dispose(); }

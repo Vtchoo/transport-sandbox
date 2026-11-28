@@ -41,6 +41,11 @@ public partial class WindowManager : Control
     public GameWindow Create(string title, Rect2 bounds, Vector2? minimum = null, bool modal = false, bool? collapsible = null, bool? minimizable = null, bool scrollBody = true)
     {
         var window = new GameWindow { WindowTitle = title, Bounds = bounds, MinimumSize = minimum ?? new(270, 200), Modal = modal, Collapsible = collapsible ?? !modal, Minimizable = minimizable ?? !modal, ScrollBody = scrollBody, Manager = this };
+        return AddWindow(window);
+    }
+    public T AddWindow<T>(T window) where T : GameWindow
+    {
+        window.Manager = this;
         Windows.Add(window);
         AddChild(window);
         MoveChild(Taskbar, -1);

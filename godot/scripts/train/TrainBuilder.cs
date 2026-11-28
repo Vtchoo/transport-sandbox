@@ -94,6 +94,12 @@ public sealed class TrainBuilder
         var train = Get(trainId); RequireStopped(train);
         train.Items.RemoveAll(i => i.Id == itemId); Selected = train;
     }
+    public void Delete(int trainId)
+    {
+        var train=Get(trainId);RequireStopped(train);
+        Trains.Remove(train);
+        if(Selected==train)Selected=Trains.LastOrDefault();
+    }
     public void Flip(int trainId, int itemId)
     {
         var train = Get(trainId); RequireStopped(train);
