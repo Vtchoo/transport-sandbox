@@ -40,6 +40,24 @@ export function buildTopology(faces, tolerance=0, acrossMeshes=false) {
   return {vertices,indices,edges,merged};
 }
 export function normal(face) {return unit(cross(sub(face.p[1],face.p[0]),sub(face.p[2],face.p[0])));}
+// Use the cross product rather than subtracting nearly equal squared lengths.
+// The latter rounds thin COLLADA triangles down to zero height.
+export function triangleQuality(points) {
+  const [a,b,c]=points,u=sub(b,a),v=sub(c,a),edge=Math.max(norm(u),norm(v),norm(sub(c,b)));
+  const twiceArea=norm(cross(u,v));
+  const degenerate=!Number.isFinite(twiceArea)||edge===0||twiceArea/edge<=1e-12||twiceArea<2e-16;
+  return {degenerate,sliver:!degenerate&&twiceArea/(edge*edge)<1e-7};
+}
+export function geometryIssues(faces,topology) {
+  const issues=[];
+  faces.forEach((f,face)=>{
+    const quality=triangleQuality(f.p),ids=topology?.indices[face];
+    if(quality.degenerate)issues.push({face,kind:'degenerate',reason:'Zero-area or collinear triangle'});
+    else if(ids&&(new Set(ids).size<3||triangleQuality(ids.map(i=>topology.vertices[i])).degenerate))issues.push({face,kind:'degenerate',reason:'Collapsed by coincident-vertex welding; reduce the tolerance'});
+    else if(quality.sliver)issues.push({face,kind:'sliver',reason:'Very thin triangle; inspect its source edges'});
+  });
+  return issues;
+}
 export function sharpSeams(faces,topology,degrees,materials) {
   const result=new Set(),limit=Math.cos(degrees*Math.PI/180),normals=faces.map(normal);
   for(const e of topology.edges.values()){
@@ -70,7 +88,7 @@ function solveConformal(points,triangles) {
   const add=entries=>{let constant=0;const row=[];for(const [id,v]of entries){if(fixed.has(id))constant-=v*fixed.get(id);else row.push([lookup[id],v]);}for(const [id,v]of row){rhs[id]+=v*constant;diag[id]+=v*v;}rows.push(row);};
   for(const tri of triangles){
     const [p,q,r]=tri.map(i=>points[i]),u=sub(q,p),v=sub(r,p),x=norm(u);if(x<1e-12)continue;
-    const y=dot(u,v)/x,z=Math.sqrt(Math.max(0,dot(v,v)-y*y));if(z<1e-12)continue;
+    const y=dot(u,v)/x,z=norm(cross(u,v))/x;if(z<1e-12)continue;
     const scale=Math.sqrt(x*z/2),gx=[-1/x,1/x,0],gy=[(y-x)/(x*z),-y/(x*z),1/z];
     add(tri.flatMap((id,i)=>[[2*id,gx[i]*scale],[2*id+1,-gy[i]*scale]]));
     add(tri.flatMap((id,i)=>[[2*id,gy[i]*scale],[2*id+1,gx[i]*scale]]));
@@ -116,6 +134,9 @@ function orient(uv,triangles) {
 }
 export function unwrap(faces,topology,seams,selected,{size=4096,padding=16,method='conformal'}={},progress=()=>{}) {
   if(!selected.size)throw new Error('Select at least one face.');
+  const excluded=geometryIssues(faces,topology).filter(i=>i.kind==='degenerate'&&selected.has(i.face));
+  selected=new Set(selected);for(const issue of excluded)selected.delete(issue.face);
+  if(!selected.size)throw new Error('No usable faces to unwrap. All selected triangles are degenerate; inspect the red geometry warnings.');
   const faceSets=new UnionFind(faces.length),corners=new UnionFind(faces.length*3);
   for(const e of topology.edges.values()){
     const uses=e.uses.filter(u=>selected.has(u.face));if(seams.has(e.key)||uses.length!==2||e.uses.length!==2)continue;
@@ -123,7 +144,7 @@ export function unwrap(faces,topology,seams,selected,{size=4096,padding=16,metho
     for(const vertex of [e.a,e.b]){const ca=topology.indices[a.face].indexOf(vertex),cb=topology.indices[b.face].indexOf(vertex);corners.join(a.face*3+ca,b.face*3+cb);}
   }
   const groups=new Map();for(const f of selected){const id=faceSets.find(f);if(!groups.has(id))groups.set(id,[]);groups.get(id).push(f);}
-  const islands=[],warnings=[];
+  const islands=[],warnings=excluded.length?[`Skipped ${excluded.length} degenerate triangles (red geometry warnings). Original model geometry is preserved.`]:[];
   let index=0;
   for(const faceIds of groups.values()){
     progress(`Unwrapping island ${++index} / ${groups.size}`);
@@ -133,7 +154,7 @@ export function unwrap(faces,topology,seams,selected,{size=4096,padding=16,metho
     if(area3<1e-16){warnings.push(`Skipped degenerate face group ${faceIds[0]}.`);continue;}
     let uv,solution;
     if(method==='projection')uv=project(points,faceIds.map(f=>normal(faces[f])));
-    else{solution=solveConformal(points,tris);uv=solution.uv;if(!solution.converged)warnings.push(`Island ${index}: solver reached its iteration limit. Inspect distortion.`);}
+    else{try{solution=solveConformal(points,tris);}catch(error){error.message=`Island ${index} (face ${faceIds[0]}): ${error.message}`;error.faceIds=faceIds;throw error;}uv=solution.uv;if(!solution.converged)warnings.push(`Island ${index}: solver reached its iteration limit. Inspect distortion.`);}
     let area2=0,positive=0,negative=0;for(const [a,b,c]of tris){const u=sub(uv[b],uv[a]),v=sub(uv[c],uv[a]),d=(u[0]*v[1]-u[1]*v[0])/2;area2+=Math.abs(d);if(d>1e-12)positive++;if(d< -1e-12)negative++;}
     if(area2<1e-14)throw new Error(`Island ${index} collapsed. Add seams, mark sharp edges or use projection.`);
     if(positive&&negative)warnings.push(`Island ${index} contains flipped triangles. Add more seams.`);

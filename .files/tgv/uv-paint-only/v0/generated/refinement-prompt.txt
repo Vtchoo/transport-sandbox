@@ -1,0 +1,1 @@
+Preserve the UV texture layout and all artwork. Rotate only the SNCF wordmark in the small curved front-nose island 90 degrees clockwise, keeping its centre and existing headlight openings unchanged.

@@ -11,6 +11,7 @@ Start here, then use the guide for your equipment:
 - [Headlights, ditch lights and markers](headlight-sketchup-reference.md)
 - [F7A cab locomotive dimensions and schematics](references/f7a/f7a-sketchup-reference.md)
 - [F7B powered booster dimensions and schematics](references/f7b/f7b-sketchup-reference.md)
+- [TGV Sud-Est power cars, articulated coaches and shared bogies](references/tgv/tgv-sud-est-sketchup-reference.md)
 - [Dash 9 dimensions and drawing sources](references/dash-9-sketchup-reference.md)
 - [Current Rio Grande model references](rio-grande-reference.md)
 
@@ -19,6 +20,30 @@ Start here, then use the guide for your equipment:
 The game currently builds vehicles in TypeScript. It has independent body/bogie poses, explicit gauge compatibility, permanently coupled articulated sections, instancing, and a custom steam wheel/rod animation. It does **not** load `.skp` or `.glb` vehicles, interpret the names below, select custom paint colors, or automatically select model LODs yet. These documents establish an authoring convention for that integration. Naming a component does not activate a feature.
 
 Keep editable `.skp` sources. Deliver `.glb` as the preferred future runtime asset, plus a measurement sheet. An imported vehicle still needs a catalog definition and a rendering adapter. The first working adapter now imports **static, solid-color SketchUp COLLADA (`.dae`)** for the Dash 9; see [the re-export workflow](references/dash-9-sketchup-reference.md#current-game-import-workflow). It uses Three.js's COLLADA loader during conversion, then bundles normalized mesh data for synchronous catalog, preview and instanced rendering.
+
+## Trainiax drawings: pixels to real metres
+
+For an **original, unresized Trainiax image**, measure a distance in image pixels and multiply by the factor below. These are Trainiax's actual pixel conventions, not a conversion inferred from the scale label or image DPI.
+
+| Trainiax series | Pixels per real foot | Multiply pixels by, for metres | For millimetres |
+| --- | ---: | ---: | ---: |
+| 1:55 | 16.2 | 0.0188148148 | 18.8148148 |
+| 1:36 | 24 | 0.0127 | 12.7 |
+| 1:18 | 48 | 0.00635 | 6.35 |
+
+Example: **500 pixels on a 1:55 drawing × 0.0188148148 = 9.4074074 m**. The exact 1:55 conversion is `pixels × 0.3048 / 16.2`. Do not multiply a pixel count by 55: pixels have no fixed physical size. A genuinely printed 1:55 dimension measured in millimetres would instead be multiplied by 55 to obtain real millimetres, provided the print was correctly scaled.
+
+Sources: Trainiax's [drawing scale and measuring instructions](https://www.trainiax.net/medrawacc.php) and [1:55 scale history](https://trainiax.net/medrawhist55.php). Trainiax explains that the 1:55 label is approximate and older drawings can have dimensional inaccuracies. Prefer verified prototype dimensions for the structural datums.
+
+### Importing into SketchUp at full size
+
+1. Download the original image. Use an image editor's pixel selection/readout, not the displayed browser size or a screenshot. Browser zoom alone does not change the downloaded file's pixel dimensions.
+2. Find a known span, such as bogie pivot spacing. Measure between the same datums used by the prototype specification. If no verified span is available, convert a span using the table above.
+3. Import the image as an image, put it in its own group, and open that group for editing. Keep model geometry outside this reference group.
+4. With Tape Measure, measure the chosen span on the image, type its real dimension with units (for example `14m`), and confirm resizing the active reference group. Ensure the reference group, not the whole model, is the editing context.
+5. Check a second known dimension before tracing. Keep the model at 1:1 metres; the drawing's scale does not become the model's scale.
+
+If the image has been resized, use **`metres per pixel = known real distance in metres / pixel span`** instead of the table. Alternatively, if a uniformly resized image is `s` times the original resolution, divide the table's multiplier by `s`. White margins and labels are not vehicle length: do not size the entire image rectangle to a coupling-envelope length unless its edges coincide with those datums.
 
 ## Scale, axes, and origin
 

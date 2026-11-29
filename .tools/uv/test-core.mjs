@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {buildTopology,sharpSeams,connectedFaces,unwrap,edgeKey,atlasIssues,snapIsland,islandsInBox} from './core.mjs';
+import {buildTopology,sharpSeams,connectedFaces,unwrap,edgeKey,atlasIssues,snapIsland,islandsInBox,geometryIssues} from './core.mjs';
 const face=(p,mesh=0)=>({p,mesh,material:0});
 const square=[face([[0,0,0],[2,0,0],[2,1,0]]),face([[0,0,0],[2,1,0],[0,1,0]])];
 
@@ -41,6 +41,23 @@ test('closed surface cannot silently produce a clean unwrap',()=>{
 test('empty and degenerate selections fail with an actionable error',()=>{
   assert.throws(()=>unwrap(square,buildTopology(square),new Set(),new Set()),/Select/);
   const f=[face([[0,0,0],[0,0,0],[0,0,0]])];assert.throws(()=>unwrap(f,buildTopology(f),new Set(),new Set([0])),/No usable/);
+});
+
+test('TGV thin triangle survives conformal height calculation without cancellation',()=>{
+  const f=[face([[1.2069140251159667,3.299624951171877,-9.894427838134765],[1.4069999710083008,2.5996238800048848,-9.894427838134765],[1.4068925163269042,2.5999998260498067,-9.894427838134765]])];
+  assert.equal(geometryIssues(f)[0].kind,'sliver');
+  const r=unwrap(f,buildTopology(f),new Set(),new Set([0]));
+  assert.ok(r.uvByFace[0].flat().every(Number.isFinite));assert.equal(r.islands.length,1);
+});
+
+test('geometry diagnostics distinguish source degeneracy from welding collapse',()=>{
+  const f=[...square,face([[0,0,1],[1,0,1],[2,0,1]]),face([[0,0,2],[.000001,0,2],[0,1,2]])];
+  const t=buildTopology(f,.00001),issues=geometryIssues(f,t);
+  assert.deepEqual(issues.map(i=>i.face),[2,3]);assert.match(issues[1].reason,/welding/);
+  const before=JSON.stringify(f),selection=new Set([0,1,2,3]);
+  const r=unwrap(f,t,new Set(),selection);
+  assert.equal(r.uvByFace[2],null);assert.equal(r.uvByFace[3],null);assert.ok(r.uvByFace[0]);
+  assert.match(r.warnings[0],/Skipped 2/);assert.equal(JSON.stringify(f),before);assert.equal(selection.size,4);
 });
 
 const snapLayout={size:1024,padding:8,islands:[{id:0,rect:{x:100,y:100,w:100,h:80}},{id:1,rect:{x:400,y:300,w:200,h:120}}]};

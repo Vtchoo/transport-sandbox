@@ -43,6 +43,12 @@ public partial class TestRunner : Node
             string suite = _args.GetValueOrDefault("suite", "all");
             switch (suite)
             {
+                case "union-pacific-author":
+                    UnionPacificPassengerModels.Export();
+                    break;
+                case "union-pacific":
+                    await UnionPacificChecks.Run(Check, this, Frame);
+                    break;
                 case "big-boy-author":
                     BigBoyModel.Export();
                     break;
@@ -60,6 +66,9 @@ public partial class TestRunner : Node
                     break;
                 case "brightline":
                     await BrightlineChecks.Run(Check, this, Frame);
+                    break;
+                case "tgv-import":
+                    await TgvImportChecks.Run(Check, Frame, this);
                     break;
                 case "f7a-import":
                     await F7AImportChecks.Run(Check, Frame, this);

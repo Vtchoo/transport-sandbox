@@ -31,6 +31,11 @@
       "engineProfile": "electric",
       "horn": "testing/horn-electric.wav"
     },
+    "tgv-sud-est-power-sketchup": {
+      "engine": "testing/electric.wav",
+      "engineProfile": "electric",
+      "horn": "testing/horn-electric.wav"
+    },
     "drgw-consolidation": {
       "engine": "testing/steam-idle.wav",
       "chuffs": [

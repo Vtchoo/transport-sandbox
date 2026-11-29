@@ -18,6 +18,17 @@ The build uses the repository's existing Three.js/esbuild dependencies under
 
 ## Workflow
 
+The **Geometry warnings** panel checks the whole imported model and is refreshed
+after welding or undoing topology changes. Red outlines and point markers locate
+zero-area/collinear or weld-collapsed triangles; amber marks very thin slivers.
+Markers are visible through the model. **Locate next** frames a flagged triangle
+and reports its face ID, component and material in the status bar. Toggle the
+overlay to inspect the surface underneath. **Exclude flagged faces** removes
+those triangles from the paint selection and supports Undo. Source geometry is
+preserved. Degenerate faces are automatically skipped when generating UVs; thin
+slivers are still processed unless explicitly excluded. A failed conformal solve
+reports its island/face and frames that island when available.
+
 1. **Open model** or drop it on the 3D view. Supported: DAE/COLLADA, OBJ, glTF,
    GLB and STL. Select the `.bin` and images alongside a multi-file glTF.
    COLLADA component transforms and model units are honored by the loader.

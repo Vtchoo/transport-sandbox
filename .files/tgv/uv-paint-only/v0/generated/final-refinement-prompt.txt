@@ -1,0 +1,1 @@
+Preserve the entire atlas. Rotate only the small white SNCF lettering on the curved orange front-nose island by 180 degrees around its own centre, so it reads downwards on the atlas and upright across the locomotive nose. Keep all other pixels and island positions unchanged.

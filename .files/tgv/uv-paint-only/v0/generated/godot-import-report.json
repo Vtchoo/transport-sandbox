@@ -1,0 +1,48 @@
+{
+  "version": "v0",
+  "paintedTriangles": 330,
+  "solidTriangles": 548,
+  "skippedDegenerate": 0,
+  "defaultBogieTriangles": 5608,
+  "letteringTriangles": 4,
+  "bogies": [
+    {
+      "name": "bogie_0",
+      "station": 6.055,
+      "sourceOrigin": [
+        0,
+        0,
+        7
+      ]
+    },
+    {
+      "name": "bogie_1",
+      "station": -7.945,
+      "sourceOrigin": [
+        0,
+        0,
+        -7
+      ]
+    }
+  ],
+  "sourceSha256": "e46ef2564e4b6d50421a3d69b4e69f4ef4ecca14a45b891ab22e09eff2cd66f9",
+  "textureSha256": "f3b845e936876d05a398e30492dc30952ced6baa9d7feb0453da415a8858d590",
+  "authoredOriginShift": 0.945,
+  "bounds": {
+    "min": [
+      -1.4069999710083008,
+      0.29999990539550564,
+      -10.839427838134768
+    ],
+    "max": [
+      1.4069999710083008,
+      4.079999411010743,
+      11.074998870849612
+    ]
+  },
+  "bodySupports": {
+    "front": 6.055,
+    "rear": -7.945
+  },
+  "placementLength": 22.15
+}

@@ -51,5 +51,26 @@
       { "id": "atsf-coach" },
       { "id": "atsf-coach" }
     ]
+  },
+  {
+    "id": "union-pacific-big-boy",
+    "gauge": 1435,
+    "vehicles": [
+      {
+        "id": "up-big-boy"
+      },
+      {
+        "id": "up-streamlined-baggage"
+      },
+      {
+        "id": "up-streamlined-coach"
+      },
+      {
+        "id": "up-dome-coach"
+      },
+      {
+        "id": "up-streamlined-coach"
+      }
+    ]
   }
 ]

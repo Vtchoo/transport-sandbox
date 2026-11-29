@@ -5,7 +5,7 @@ import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-import { buildTopology, sharpSeams, connectedFaces, pack, updateUVs, atlasIssues, snapIsland, islandsInBox, islandTouchesBox } from './core.mjs';
+import { buildTopology, sharpSeams, connectedFaces, pack, updateUVs, atlasIssues, snapIsland, islandsInBox, islandTouchesBox, geometryIssues } from './core.mjs';
 import workerSource from './worker.mjs?inline';
 
 const $=id=>document.getElementById(id), viewport=$('viewport'),canvas=$('atlas');
@@ -14,6 +14,7 @@ let mode='face',activeIsland=-1,worker=null,history=[],paintedImage=null,painted
 let workerURL=null;
 let snapGuides=[];
 let selectedIslands=new Set(),atlasDrag=null;
+let diagnostics=[],diagnosticObjects=[],diagnosticIndex=-1,failedFaces=[];
 function stopWorker(){worker?.terminate();worker=null;if(workerURL){URL.revokeObjectURL(workerURL);workerURL=null;}}
 let tolerance=0,acrossMeshes=false,drag=null,busy=false,displayMesh=null,wire=null,seamLines=null;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1,.001,1e7);
@@ -41,11 +42,24 @@ function changed(message){invalidate();refresh();status(message);}
 function resize(){const w=viewport.clientWidth,h=viewport.clientHeight;renderer.setSize(w,h);camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();sizeAtlas();}
 new ResizeObserver(resize).observe(viewport);new ResizeObserver(()=>sizeAtlas()).observe($('atlas-wrap'));
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}animate();
-function fit(direction=null){if(!faces.length)return;const box=new THREE.Box3();for(const f of faces)for(const p of f.p)box.expandByPoint(new THREE.Vector3(...p));const center=box.getCenter(new THREE.Vector3()),r=Math.max(box.getSize(new THREE.Vector3()).length()/2,.001);const dir=direction||new THREE.Vector3(1,.65,1).normalize();controls.target.copy(center);camera.position.copy(center).addScaledVector(dir,r/Math.sin(camera.fov*Math.PI/360)*Math.max(1,1/camera.aspect)*1.15);camera.near=r/10000;camera.far=r*10000;camera.updateProjectionMatrix();controls.update();}
+function fit(direction=null,ids=null){if(!faces.length)return;const box=new THREE.Box3();for(const f of ids?ids.map(i=>faces[i]):faces)for(const p of f.p)box.expandByPoint(new THREE.Vector3(...p));const center=box.getCenter(new THREE.Vector3()),r=Math.max(box.getSize(new THREE.Vector3()).length()/2,.001);const dir=direction||new THREE.Vector3(1,.65,1).normalize();controls.target.copy(center);camera.position.copy(center).addScaledVector(dir,r/Math.sin(camera.fov*Math.PI/360)*Math.max(1,1/camera.aspect)*1.15);camera.near=r/10000;camera.far=r*10000;camera.updateProjectionMatrix();controls.update();}
+function updateDiagnostics(){
+  diagnostics=geometryIssues(faces,topology);diagnosticIndex=-1;failedFaces=[];
+  for(const object of diagnosticObjects)clearObject(object);diagnosticObjects=[];
+  const degenerate=diagnostics.filter(i=>i.kind==='degenerate').length,slivers=diagnostics.length-degenerate;
+  $('geometry-summary').textContent=diagnostics.length?`${degenerate} degenerate · ${slivers} thin slivers. Red / amber markers show their locations, including through the model.`:'No degenerate triangles or thin slivers detected.';
+  for(const kind of ['degenerate','sliver']){
+    const lines=[],centers=[];
+    for(const issue of diagnostics.filter(i=>i.kind===kind)){const p=faces[issue.face].p;for(let c=0;c<3;c++)lines.push(...p[c],...p[(c+1)%3]);centers.push(...[0,1,2].map(k=>(p[0][k]+p[1][k]+p[2][k])/3));}
+    const color=kind==='degenerate'?0xff365e:0xffb52e;
+    for(const [values,points] of [[lines,false],[centers,true]]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(values,3));const mat=points?new THREE.PointsMaterial({color,size:12,sizeAttenuation:false,depthTest:false}):new THREE.LineBasicMaterial({color,depthTest:false});mat.depthWrite=false;const obj=points?new THREE.Points(g,mat):new THREE.LineSegments(g,mat);obj.renderOrder=5;sceneRoot.add(obj);diagnosticObjects.push(obj);}
+  }
+}
 function sizeAtlas(){const wrap=$('atlas-wrap'),size=Math.max(1,Math.min(wrap.clientWidth-36,wrap.clientHeight-36));canvas.style.width=size+'px';canvas.style.height=size+'px';$('snap-guides').style.width=size+'px';$('snap-guides').style.height=size+'px';}
 function clearObject(object){if(!object)return;sceneRoot.remove(object);object.geometry?.dispose();if(object!==displayMesh)object.material?.dispose();}
 function buildDisplay(){
   clearObject(displayMesh);clearObject(wire);clearObject(seamLines);
+  updateDiagnostics();
   const geometry=new THREE.BufferGeometry(),positions=new Float32Array(faces.length*9);
   faces.forEach((f,i)=>f.p.forEach((p,c)=>positions.set(p,i*9+c*3)));
   geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(positions.length),3));geometry.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(faces.length*6),2));geometry.computeVertexNormals();
@@ -55,6 +69,9 @@ function buildDisplay(){
   wire=new THREE.LineSegments(lineGeometry,new THREE.LineBasicMaterial({color:0x91a9ba,transparent:true,opacity:.24,depthTest:true}));wire.renderOrder=1;sceneRoot.add(wire);refresh();
 }
 function refresh(){
+  for(const object of diagnosticObjects)object.visible=$('geometry-overlay').checked;
+  $('locate-geometry').disabled=busy||!diagnostics.length;
+  $('exclude-geometry').disabled=busy||!diagnostics.some(i=>selected.has(i.face));
   $('counts').textContent=`${faces.length.toLocaleString()} faces · ${selected.size.toLocaleString()} selected · ${seams.size.toLocaleString()} seams`;
   $('project-save').disabled=!faces.length;
   for(const id of ['unwrap','weld','auto-seams','clear-seams','select-all','select-none','invert'])$(id).disabled=!faces.length||busy;
@@ -177,7 +194,7 @@ canvas.addEventListener('pointerup',finishIslandDrag);canvas.addEventListener('p
 
 function runUnwrap(){
   if(!selected.size){warn(['Select at least one face first.']);return;}saveHistory();stopWorker();workerURL=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));worker=new Worker(workerURL);busy=true;$('cancel').hidden=false;refresh();status('Preparing unwrap…');
-  worker.onmessage=({data})=>{if(data.progress){status(data.progress);return;}busy=false;$('cancel').hidden=true;stopWorker();if(data.error){warn([data.error]);status('Unwrap failed. Adjust seams and retry.');refresh();return;}result=data.result;activeIsland=-1;selectedIslands.clear();atlasDrag=null;paintedImage=null;paintedTexture?.dispose();paintedTexture=null;$('preview-texture').checked=true;drawAtlas();refresh();warn(result.warnings);status(`Generated ${result.islands.length} islands. Inspect checker distortion before painting.`);};
+  worker.onmessage=({data})=>{if(data.progress){status(data.progress);return;}busy=false;$('cancel').hidden=true;stopWorker();if(data.error){failedFaces=data.faceIds||[];if(failedFaces.length)fit(null,failedFaces);warn([data.error]);status('Unwrap failed. The failing island is framed when available; inspect geometry warnings and seams.');refresh();return;}result=data.result;activeIsland=-1;selectedIslands.clear();atlasDrag=null;paintedImage=null;paintedTexture?.dispose();paintedTexture=null;$('preview-texture').checked=true;drawAtlas();refresh();warn(result.warnings);status(`Generated ${result.islands.length} islands. Inspect checker distortion before painting.`);};
   worker.onerror=e=>{busy=false;$('cancel').hidden=true;stopWorker();refresh();warn([e.message]);};
   worker.postMessage({faces,tolerance,acrossMeshes,seams:[...seams],selected:[...selected],options:{size:Number($('size').value),padding:Number($('padding').value),method:$('method').value}});
 }
@@ -221,6 +238,13 @@ function openProject(data){
 }
 
 const safe=fn=>(...args)=>Promise.resolve().then(()=>fn(...args)).catch(e=>{status(e.message,true);warn([e.message]);});
+$('geometry-overlay').onchange=refresh;
+$('locate-geometry').onclick=()=>{
+  if(!diagnostics.length)return;diagnosticIndex=(diagnosticIndex+1)%diagnostics.length;
+  const issue=diagnostics[diagnosticIndex],face=faces[issue.face];$('geometry-overlay').checked=true;fit(null,[issue.face]);refresh();
+  status(`${diagnosticIndex+1}/${diagnostics.length} · Face ${issue.face} · ${face.meshName} · ${materials[face.material]?.name}: ${issue.reason}.`);
+};
+$('exclude-geometry').onclick=()=>{saveHistory();let count=0;for(const issue of diagnostics)if(selected.delete(issue.face))count++;changed(`Excluded ${count} flagged faces from the paint selection. Source geometry is unchanged.`);};
 $('open').onclick=()=>$('model-input').click();$('model-input').onchange=safe(e=>openFiles(e.target.files));
 $('project-open').onclick=()=>$('project-input').click();$('project-input').onchange=safe(async e=>openProject(JSON.parse(await e.target.files[0].text())));$('project-save').onclick=saveProject;
 $('face-mode').onclick=()=>setMode('face');$('seam-mode').onclick=()=>setMode('seam');

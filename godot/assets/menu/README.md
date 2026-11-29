@@ -22,6 +22,12 @@ its imported metre-scale geometry. Length, 0.12 m coupler gaps, station length a
 framing are derived from the actual consist. `reversed` turns an individual vehicle 180 degrees.
 The menu chooses a random entry at startup. No scene export or code change is needed.
 
+## Union Pacific formation
+
+`union-pacific-big-boy` adds the coal-fired Big Boy with a streamlined baggage
+car, coach, dome coach and another coach, in Union Pacific yellow/gray. All three
+car types are also independent catalog items. This is a sandbox formation.
+
 Menu UI layout and camera drift retain the browser reference. Scene lighting, rails,
 platforms, trees and vehicle materials now use the native game objects. The idle smoke
 shader retains Three.js-derived color mapping functions. The procedural tree primitives

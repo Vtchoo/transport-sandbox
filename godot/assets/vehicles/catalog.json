@@ -151,6 +151,78 @@
 	"thumbnail": "res://assets/vehicles/thumbnails/atsf-pleasure-dome.svg"
   },
   {
+    "id": "up-streamlined-coach",
+    "name": "Union Pacific Streamlined Coach",
+    "kind": "coach",
+    "length": 25.908,
+    "bodyLength": 24.054,
+    "width": 3.048,
+    "height": 4.11,
+    "bogieCenters": 18.1356,
+    "physics": {
+      "massKg": 56000,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 44.704
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/up-streamlined-coach-1435.tscn"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/thumbnails/up-streamlined-coach.svg"
+  },
+  {
+    "id": "up-dome-coach",
+    "name": "Union Pacific Dome Coach",
+    "kind": "coach",
+    "length": 25.908,
+    "bodyLength": 24.054,
+    "width": 3.048,
+    "height": 4.92,
+    "bogieCenters": 18.1356,
+    "physics": {
+      "massKg": 68000,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 44.704
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/up-dome-coach-1435.tscn"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/thumbnails/up-dome-coach.svg"
+  },
+  {
+    "id": "up-streamlined-baggage",
+    "name": "Union Pacific Streamlined Baggage",
+    "kind": "baggage",
+    "length": 25.908,
+    "bodyLength": 24.054,
+    "width": 3.048,
+    "height": 4.11,
+    "bogieCenters": 18.1356,
+    "physics": {
+      "massKg": 48000,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 44.704
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/up-streamlined-baggage-1435.tscn"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/thumbnails/up-streamlined-baggage.svg"
+  },
+  {
 	"id": "ge-809",
 	"name": "GE 809 · Wide-cab demonstrator",
 	"kind": "locomotive",
@@ -437,28 +509,65 @@
 	"thumbnail": "res://assets/vehicles/thumbnails/drgw-wood-coach.svg"
   },
   {
-	"id": "tgv-sud-est-power",
-	"name": "TGV Sud-Est power car",
-	"kind": "locomotive",
-	"length": 19,
-	"bodyLength": 18.65,
-	"width": 2.81,
-	"height": 4.1,
-	"bogieCenters": 14,
-	"physics": {
-	  "massKg": 68000,
-	  "powerW": 3225000,
-	  "tractiveEffortN": 110000,
-	  "maxSpeedMps": 75
-	},
-	"gauges": [
-	  1435
-	],
-	"models": {
-	  "1435": "res://assets/vehicles/tgv-sud-est-power-1435.glb"
-	},
-	"exhausts": [],
-	"thumbnail": "res://assets/vehicles/thumbnails/tgv-sud-est-power.svg"
+    "id": "tgv-sud-est-power",
+    "name": "TGV Sud-Est power car",
+    "kind": "locomotive",
+    "length": 19,
+    "bodyLength": 18.65,
+    "width": 2.81,
+    "height": 4.1,
+    "bogieCenters": 14,
+    "physics": {
+      "massKg": 68000,
+      "powerW": 3225000,
+      "tractiveEffortN": 110000,
+      "maxSpeedMps": 75
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/tgv-sud-est-power-1435.glb"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/thumbnails/tgv-sud-est-power.svg"
+  },
+  {
+    "id": "tgv-sud-est-power-sketchup",
+    "name": "TGV SketchUp",
+    "kind": "locomotive",
+    "length": 22.15,
+    "bodyLength": 21.91442670898438,
+    "width": 2.8139999420166015,
+    "height": 4.079999411010743,
+    "bogieCenters": 14,
+    "physics": {
+      "massKg": 68000,
+      "powerW": 3225000,
+      "tractiveEffortN": 110000,
+      "maxSpeedMps": 75
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/tgv-sud-est-power-sketchup-1435.glb"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/thumbnails/tgv-sud-est-power.svg",
+    "bodySupports": {
+      "front": 6.055,
+      "rear": -7.945
+    },
+    "runningGearWheelRadius": 0.46,
+    "liveryMaterial": "TGV paintable panels",
+    "liveries": [
+      {
+        "id": "orange",
+        "name": "Sud-Est orange",
+        "texture": "res://assets/vehicles/liveries/tgv-sud-est/orange.png"
+      }
+    ]
   },
   {
 	"id": "tgv-sud-est-coach",

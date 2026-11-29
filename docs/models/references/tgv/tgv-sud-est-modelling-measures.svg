@@ -1,0 +1,90 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1660" viewBox="0 0 1200 1660" role="img" aria-labelledby="title desc">
+<title id="title">TGV Sud-Est modelling datums</title>
+<desc id="desc">Power car asymmetric overhangs, end and intermediate coach support stations, axle datums and shared bogie ownership. Metres. Contours are schematic.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#244354" /></marker>
+<style>text{font:16px Arial,sans-serif;fill:#244354}.title{font-size:29px;font-weight:bold}.section{font-size:21px;font-weight:bold}.small{font-size:14px}.body{fill:#ef9c52;stroke:#425969;stroke-width:2}.detail{fill:none;stroke:#425969;stroke-width:2}.guide{fill:none;stroke:#238d9a;stroke-dasharray:5 4}.dim{stroke:#244354;stroke-width:1.2;marker-start:url(#a);marker-end:url(#a)}.joint{fill:#33a6ae;stroke:#244354;stroke-width:2}</style></defs><rect width="1200" height="1560" fill="#f8fbfd" />
+<text x="42" y="48" class="title" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;font-size:29px;font-weight:bold">TGV SUD-EST · MODELLING DIMENSIONS</text>
+<text x="42" y="77" class="" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">Metres · SketchUp +Y forward (right in side views), +Z up · railhead Z=0</text>
+<text x="42" y="100" class="small" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;font-size:14px">Datums follow the companion guide. Shells, nose and suspension outlines are schematic.</text>
+<text x="42" y="143" class="section" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;font-size:21px;font-weight:bold">1  POWER CAR · origin halfway between bogie pivots</text>
+<path d="M105 315V198H821.0L909.0 247L979.0 294H991.0V315Z" class="body" style="fill:#ef9c52;stroke:#425969;stroke-width:2" />
+<rect x="115" y="213" width="600" height="40" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<circle cx="170.2" cy="324.6" r="18.400000000000002" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<circle cx="290.2" cy="324.6" r="18.400000000000002" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<path d="M230.2 278L230.2 371" class="guide" style="fill:none;stroke:#238d9a;stroke-dasharray:5 4" />
+<circle cx="730.2" cy="324.6" r="18.400000000000002" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<circle cx="850.2" cy="324.6" r="18.400000000000002" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<path d="M790.2 278L790.2 371" class="guide" style="fill:none;stroke:#238d9a;stroke-dasharray:5 4" />
+<path d="M70 343L1100 343" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<path d="M510.20000000000005 180L510.20000000000005 378" class="guide" style="fill:none;stroke:#238d9a;stroke-dasharray:5 4" />
+<text x="510.20000000000005" y="168" class="" text-anchor="middle" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">origin Y=0</text>
+<path d="M105 390L230.2 390" class="dim" style="stroke:#244354;stroke-width:1.2;marker-start:url(#a);marker-end:url(#a)" />
+<text x="167.6" y="381" class="" text-anchor="middle" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">3.130</text>
+<path d="M230.2 390L790.2 390" class="dim" style="stroke:#244354;stroke-width:1.2;marker-start:url(#a);marker-end:url(#a)" />
+<text x="510.20000000000005" y="381" class="" text-anchor="middle" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">14.000</text>
+<path d="M790.2 390L991.0 390" class="dim" style="stroke:#244354;stroke-width:1.2;marker-start:url(#a);marker-end:url(#a)" />
+<text x="890.6" y="381" class="" text-anchor="middle" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">5.020</text>
+<path d="M105 432L991.0 432" class="dim" style="stroke:#244354;stroke-width:1.2;marker-start:url(#a);marker-end:url(#a)" />
+<text x="548.0" y="423" class="" text-anchor="middle" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">22.150 coupling envelope</text>
+<text x="75" y="465" class="small" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;font-size:14px">Rear plane −10.130     Rear pivot −7.000     Front pivot +7.000     Nose plane +12.020</text>
+<text x="75" y="488" class="small" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;font-size:14px">Height envelope 4.080 m; working width 2.814 m. Roof profile and pantographs require prototype views.</text>
+<text x="42" y="538" class="section" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;font-size:21px;font-weight:bold">2  COACHES · shared-support centres, not solid body lengths</text>
+<rect x="107" y="596" width="859.8" height="96" class="body" style="fill:#ef9c52;stroke:#425969;stroke-width:2" />
+<path d="M70 721L1100 721" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<circle cx="100" cy="649" r="7" class="joint" style="fill:#33a6ae;stroke:#244354;stroke-width:2" />
+<circle cx="40.0" cy="702.6" r="18.400000000000002" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<circle cx="160.0" cy="702.6" r="18.400000000000002" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<path d="M100 656L100 749" class="guide" style="fill:none;stroke:#238d9a;stroke-dasharray:5 4" />
+<circle cx="788.0" cy="702.6" r="18.400000000000002" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<circle cx="908.0" cy="702.6" r="18.400000000000002" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<path d="M848.0 656L848.0 749" class="guide" style="fill:none;stroke:#238d9a;stroke-dasharray:5 4" />
+<path d="M100 762L848.0 762" class="dim" style="stroke:#244354;stroke-width:1.2;marker-start:url(#a);marker-end:url(#a)" />
+<text x="474.0" y="753" class="" text-anchor="middle" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">18.700 between supports</text>
+<path d="M848.0 762L973.8 762" class="dim" style="stroke:#244354;stroke-width:1.2;marker-start:url(#a);marker-end:url(#a)" />
+<text x="910.9" y="753" class="" text-anchor="middle" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">3.145</text>
+<path d="M100 802L973.8 802" class="dim" style="stroke:#244354;stroke-width:1.2;marker-start:url(#a);marker-end:url(#a)" />
+<text x="536.9" y="793" class="" text-anchor="middle" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">21.845 end-coach envelope</text>
+<text x="110" y="576" class="small" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;font-size:14px">R1/R8 · articulation at −9.350; outer powered bogie at +9.350; coupling plane +12.495</text>
+<rect x="107" y="856" width="734.0" height="96" class="body" style="fill:#ef9c52;stroke:#425969;stroke-width:2" />
+<path d="M70 981L1100 981" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<circle cx="100" cy="909" r="7" class="joint" style="fill:#33a6ae;stroke:#244354;stroke-width:2" />
+<circle cx="40.0" cy="962.6" r="18.400000000000002" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<circle cx="160.0" cy="962.6" r="18.400000000000002" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<path d="M100 916L100 1009" class="guide" style="fill:none;stroke:#238d9a;stroke-dasharray:5 4" />
+<circle cx="848.0" cy="909" r="7" class="joint" style="fill:#33a6ae;stroke:#244354;stroke-width:2" />
+<circle cx="788.0" cy="962.6" r="18.400000000000002" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<circle cx="908.0" cy="962.6" r="18.400000000000002" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<path d="M848.0 916L848.0 1009" class="guide" style="fill:none;stroke:#238d9a;stroke-dasharray:5 4" />
+<path d="M100 1022L848.0 1022" class="dim" style="stroke:#244354;stroke-width:1.2;marker-start:url(#a);marker-end:url(#a)" />
+<text x="474.0" y="1013" class="" text-anchor="middle" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">18.700 between supports</text>
+<text x="110" y="836" class="small" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;font-size:14px">R2–R7 · articulation planes at Y=±9.350 · no duplicate bogies at the joints</text>
+<text x="80" y="1064" class="small" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;font-size:14px">Coach cross-section: width 2.814; rail-to-roof 3.432; floor 1.032 (ACTGV drawing).</text>
+<text x="42" y="1112" class="section" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;font-size:21px;font-weight:bold">3  BOGIE DATUMS · powered and trailer frames differ</text>
+<circle cx="175.0" cy="1253.2" r="36.800000000000004" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<circle cx="415.0" cy="1253.2" r="36.800000000000004" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<path d="M295 1225L295 1318" class="guide" style="fill:none;stroke:#238d9a;stroke-dasharray:5 4" />
+<path d="M70 1290L540 1290" class="detail" style="fill:none;stroke:#425969;stroke-width:2" />
+<path d="M175 1340L415 1340" class="dim" style="stroke:#244354;stroke-width:1.2;marker-start:url(#a);marker-end:url(#a)" />
+<text x="295.0" y="1331" class="" text-anchor="middle" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">3.000 axle centres</text>
+<text x="295" y="1190" class="" text-anchor="middle" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">Pivot origin at railhead</text>
+<text x="565" y="1170" class="" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">Wheel tread diameter: 0.920 m</text>
+<text x="565" y="1200" class="" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">Axle origins: local Y=±1.500, Z=0.460</text>
+<text x="565" y="1230" class="" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">Wheel-only longitudinal span: 3.920 m</text>
+<text x="565" y="1260" class="" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">Frame length / height / width: not verified</text>
+<text x="565" y="1290" class="" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">Gauge 1.435 m ≠ bogie overall width</text>
+<text x="42" y="1400" class="section" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;font-size:21px;font-weight:bold">4  SHARED SUPPORTS · one bogie instance per joint</text>
+<rect x="90" y="1440" width="335" height="65" class="body" style="fill:#ef9c52;stroke:#425969;stroke-width:2" />
+<text x="257" y="1478" class="" text-anchor="middle" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">R2 body</text>
+<rect x="425" y="1440" width="335" height="65" class="body" style="fill:#ef9c52;stroke:#425969;stroke-width:2" />
+<text x="592" y="1478" class="" text-anchor="middle" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">R3 body</text>
+<rect x="760" y="1440" width="335" height="65" class="body" style="fill:#ef9c52;stroke:#425969;stroke-width:2" />
+<text x="927" y="1478" class="" text-anchor="middle" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">R4 body</text>
+<path d="M425 1440L425 1545" class="guide" style="fill:none;stroke:#238d9a;stroke-dasharray:5 4" />
+<rect x="370" y="1520" width="110" height="25" class="joint" style="fill:#33a6ae;stroke:#244354;stroke-width:2" />
+<text x="425" y="1574" class="" text-anchor="middle" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">ONE shared bogie</text>
+<path d="M760 1440L760 1545" class="guide" style="fill:none;stroke:#238d9a;stroke-dasharray:5 4" />
+<rect x="705" y="1520" width="110" height="25" class="joint" style="fill:#33a6ae;stroke:#244354;stroke-width:2" />
+<text x="760" y="1574" class="" text-anchor="middle" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;">ONE shared bogie</text>
+<text x="42" y="1618" class="small" text-anchor="start" style="font-family:Arial,sans-serif;font-size:16px;fill:#244354;font-size:14px">Full formation: M1 + R1…R8 + M2 = 200.190 m · 13 bogies = 6 powered + 7 trailer</text>
+</svg>
