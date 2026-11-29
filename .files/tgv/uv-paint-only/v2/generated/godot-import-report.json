@@ -40,6 +40,10 @@
       "mapped": true
     }
   ],
+  "smoothing": {
+    "angleDegrees": 45,
+    "changedCorners": 860
+  },
   "bounds": {
     "min": [
       -1.4069999710083008,

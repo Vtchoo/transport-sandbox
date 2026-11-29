@@ -570,7 +570,8 @@
     ],
     "connections": {
       "front": {
-        "type": "coupler"
+        "type": "coupler",
+        "gap": 0.12
       },
       "rear": {
         "type": "tgv-pse-power-rake",

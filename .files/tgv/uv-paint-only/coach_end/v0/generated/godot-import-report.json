@@ -31,6 +31,10 @@
   "textureSha256": "98d335523bbf960f13cd55edef03b4cf3f34a6b6c9924a7d6fa674d6fe3d192f",
   "authoredOriginShift": 1.5725,
   "atlasSideLettering": [],
+  "smoothing": {
+    "angleDegrees": 45,
+    "changedCorners": 266
+  },
   "bounds": {
     "min": [
       -1.4069999710083008,

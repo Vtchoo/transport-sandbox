@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {updateArrayEntry} from './lib/update-json-entry.mjs';
 import {materialRole} from './lib/material-role.mjs';
+import {smoothNormals} from './lib/smooth-normals.mjs';
 
 const root=new URL('../',import.meta.url),require=createRequire(new URL('web/package.json',root));
 const THREE=await import(pathToFileURL(require.resolve('three')).href);
@@ -19,6 +20,11 @@ const kit=new URL(`.files/tgv/uv-paint-only/${intermediate?'coach_intermediate/'
 const stem=intermediate?'tgv_coach_intermediate':coach?'tgv_coach_end':'tgv_power_car';
 const source=new URL(`${stem}_${version}-uv.glb`,kit),mappingBytes=await readFile(new URL(`${stem}_${version}-uv-map.json`,kit));
 const mapping=JSON.parse(mappingBytes);
+const settingsPath=new URL('generated/import-settings.json',kit);
+let settings={};try{settings=JSON.parse(await readFile(settingsPath,'utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}
+const smoothOption=process.argv.find(a=>a.startsWith('--smooth-angle='));
+const smoothAngle=smoothOption?Number(smoothOption.slice(15)):(settings.smoothAngleDegrees??0);
+assert.ok(Number.isFinite(smoothAngle)&&smoothAngle>=0&&smoothAngle<180,'Smooth angle must be 0 (disabled) or below 180 degrees');
 const target=new URL(`godot/assets/vehicles/${vehicleId}-1435.glb`,root);
 const bogieSource=new URL('.files/tgv/uv-paint-only/v0/default-tgv-bogies-source.glb',root);
 try{await access(bogieSource);}catch{await copyFile(new URL('godot/assets/vehicles/tgv-sud-est-power-1435.glb',root),bogieSource);}
@@ -78,7 +84,7 @@ function triangles(asset,ids,parent,transform,kind='body'){
       const indices=primitive.indices===undefined?positions.map((_,i)=>i):asset.attribute(primitive.indices).flat();
       const sourceMaterial=asset.json.materials[primitive.material]||{},painted=!hardware&&!lettering&&/^paint(?:\s*\/|$|-)/i.test(sourceMaterial.name||'');
       const mi=material(sourceMaterial,painted,hardware,lettering),key=`${parent}/${mi}`;
-      if(!groups.has(key))groups.set(key,{parent,material:mi,positions:[],normals:[],uv:[],textured:painted||lettering});const group=groups.get(key);
+      if(!groups.has(key))groups.set(key,{parent,material:mi,positions:[],normals:[],uv:[],textured:painted||lettering,smooth:painted});const group=groups.get(key);
       for(let i=0;i<indices.length;i+=3){
         const order=indices.slice(i,i+3);if(matrix.determinant()<0)[order[1],order[2]]=[order[2],order[1]];
         const points=order.map(v=>new THREE.Vector3(...positions[v]).applyMatrix4(matrix)),cross=points[1].clone().sub(points[0]).cross(points[2].clone().sub(points[0]));
@@ -113,7 +119,16 @@ for(const [id,entry] of defaults.nodes){if(coach||!entry.node.name?.startsWith('
 }
 assert.equal(report.paintedTriangles,mapping.faces.filter(f=>f.uv).length,'Every manually mapped paint triangle survives');
 assert.ok(report.defaultBogieTriangles>0);assert.equal(report.paintedTriangles+report.solidTriangles+report.skippedDegenerate,mapping.faces.length,'Body triangles accounted for');
-for(const group of groups.values()){if(!group.positions.length)continue;const attrs={POSITION:attribute(group.positions,3),NORMAL:attribute(group.normals,3)};if(group.textured)attrs.TEXCOORD_0=attribute(group.uv,2);const mesh=json.meshes.length;json.meshes.push({primitives:[{attributes:attrs,material:group.material,mode:4}]});json.nodes[group.parent].children.push(json.nodes.length);json.nodes.push({name:`surface_${mesh}`,mesh});}
+report.smoothing={angleDegrees:smoothAngle,changedCorners:0};
+for(const group of groups.values()){
+  if(!group.positions.length)continue;
+  if(group.smooth&&smoothAngle>0){
+    const normals=smoothNormals(group.positions,smoothAngle);
+    for(let i=0;i<normals.length;i+=3)if(Math.hypot(...normals.slice(i,i+3).map((n,c)=>n-group.normals[i+c]))>1e-4)report.smoothing.changedCorners++;
+    group.normals=normals;
+  }
+  const attrs={POSITION:attribute(group.positions,3),NORMAL:attribute(group.normals,3)};if(group.textured)attrs.TEXCOORD_0=attribute(group.uv,2);const mesh=json.meshes.length;json.meshes.push({primitives:[{attributes:attrs,material:group.material,mode:4}]});json.nodes[group.parent].children.push(json.nodes.length);json.nodes.push({name:`surface_${mesh}`,mesh});
+}
 const pad=(4-byteLength%4)%4;if(pad){blocks.push(Buffer.alloc(pad));byteLength+=pad;}json.buffers=[{byteLength}];
 const binary=Buffer.concat(blocks),jb=Buffer.from(JSON.stringify(json)),jpad=Buffer.concat([jb,Buffer.alloc((4-jb.length%4)%4,32)]),header=Buffer.alloc(20),bh=Buffer.alloc(8);
 header.writeUInt32LE(0x46546c67);header.writeUInt32LE(2,4);header.writeUInt32LE(28+jpad.length+binary.length,8);header.writeUInt32LE(jpad.length,12);header.writeUInt32LE(0x4e4f534a,16);bh.writeUInt32LE(binary.length);bh.writeUInt32LE(0x004e4942,4);
@@ -139,4 +154,5 @@ assert.ok(JSON.parse(nextSounds).vehicles[definition.id]);await writeFile(sounds
 }
 report.bounds={min:bounds.min.toArray(),max:bounds.max.toArray()};report.bodySupports=definition.bodySupports;report.placementLength=definition.length;
 await writeFile(new URL('generated/godot-import-report.json',kit),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
+if(smoothOption)await writeFile(settingsPath,JSON.stringify({...settings,smoothAngleDegrees:smoothAngle},null,2)+'\n');
 

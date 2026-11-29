@@ -38,7 +38,7 @@ def accessor(index):
                       offset=v.get('byteOffset',0)+a.get('byteOffset',0),
                       strides=(v.get('byteStride',count*dtype.itemsize),dtype.itemsize)).copy()
 
-triangles, texcoords, colors, painted, texture_ids = [], [], [], [], []
+triangles, texcoords, colors, painted, texture_ids, vertex_normals = [], [], [], [], [], []
 def visit(index, parent):
     node = gltf['nodes'][index]
     local = np.array(node.get('matrix', np.eye(4).T.flatten())).reshape(4, 4).T
@@ -56,6 +56,15 @@ def visit(index, parent):
             p = (np.column_stack((p, np.ones(len(p)))) @ world.T)[:, :3]
             indices = accessor(primitive['indices']).flatten() if 'indices' in primitive else np.arange(len(p))
             t = p[indices].reshape(-1, 3, 3)
+            if 'NORMAL' in a:
+                n = accessor(a['NORMAL']) @ np.linalg.inv(world[:3, :3])
+                n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-15)
+                n = n[indices].reshape(-1, 3, 3)
+            else:
+                normal = np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])
+                normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-15)
+                n = np.repeat(normal[:, None, :], 3, axis=1)
+            vertex_normals.extend(n)
             m = gltf['materials'][primitive['material']]
             info=m.get('pbrMetallicRoughness',{}).get('baseColorTexture')
             uses = 'TEXCOORD_0' in a and info is not None
@@ -72,6 +81,7 @@ def visit(index, parent):
     for child in node.get('children', []): visit(child, world)
 for node in gltf['scenes'][gltf['scene']]['nodes']: visit(node, np.eye(4))
 triangles, texcoords, colors, painted = map(np.asarray, (triangles, texcoords, colors, painted))
+vertex_normals = np.asarray(vertex_normals)
 
 
 def sample(uv, index=0, alpha=False):
@@ -136,11 +146,12 @@ for vi, (name, eye, target, scale) in enumerate(views):
         weights = np.stack((1-s-t, s, t), axis=-1)
         z = weights @ projected[:, 2]
         visible = (weights.min(axis=-1) >= -1e-6) & (z < depth[yy, xx])
-        normal = np.cross(tri[1]-tri[0], tri[2]-tri[0]); normal /= np.linalg.norm(normal)
+        normal = weights @ vertex_normals[ti]
+        normal /= np.maximum(np.linalg.norm(normal, axis=-1, keepdims=True), 1e-15)
         shade = .78+.22*abs(normal @ np.array([.3, .8, .52]))
         if painted[ti]: visible &= sample(weights @ texcoords[ti],texture_ids[ti],alpha=True)>127
         c = sample(weights @ texcoords[ti],texture_ids[ti]) if painted[ti] else colors[ti]*255
-        c = np.broadcast_to(np.asarray(c*shade, dtype=np.uint8), (*xx.shape, 3))
+        c = np.broadcast_to(np.asarray(c*shade[..., None], dtype=np.uint8), (*xx.shape, 3))
         screen[yy[visible], xx[visible]] = c[visible]; depth[yy[visible], xx[visible]] = z[visible]
         hits[yy[visible], xx[visible]] = ti
     image = Image.fromarray(screen); ImageDraw.Draw(image).text((20, 14), name, font=font, fill='white')

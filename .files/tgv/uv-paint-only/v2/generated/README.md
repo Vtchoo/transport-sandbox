@@ -19,3 +19,5 @@ Reference photograph source consulted: https://commons.wikimedia.org/wiki/File:T
 The current runtime texture includes the user's manual repaint of both long roof-shoulder strips from orange to grey. `tgv-sud-est-orange.png` is authoritative; the generated AI images are retained as earlier artwork only. `review-manual/` shows the manually edited texture on the runtime geometry. This texture has been reimported into the game.
 
 Native checks: `tests/runner.tscn -- --suite=tgv-import` and `--suite=train`.
+
+Body paint surfaces now use the same 45-degree angle-weighted smoothing as the coaches. Normals are baked during import, including across shared UV-seam edges; geometry, UVs, textures and default bogies are unchanged. `import-settings.json` retains the angle for future imports. Pass `--smooth-angle=0` to restore authored normals. `review-smooth/` contains seven software-rendered views using the actual runtime normals; native lighting differs. Native `tgv-import` and `tgv-coach` checks pass.
