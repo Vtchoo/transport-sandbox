@@ -1,0 +1,51 @@
+{
+  "version": "v0",
+  "source": "/D:/Documentos/DEV/projetos/transport-sandbox/.files/tgv/uv-paint-only/coach_end/v0/tgv_coach_end_v0-uv.glb",
+  "mappingSha256": "94370291a45ef000955d4b37ab4dd8a4b2768a38bcef4328f79dcccce8fcd22a",
+  "paintedTriangles": 212,
+  "solidTriangles": 112,
+  "skippedDegenerate": 0,
+  "defaultBogieTriangles": 5608,
+  "letteringTriangles": 0,
+  "bogies": [
+    {
+      "name": "bogie_0",
+      "station": 7.7775,
+      "sourceOrigin": [
+        0,
+        0,
+        7
+      ]
+    },
+    {
+      "name": "bogie_1",
+      "station": -10.9225,
+      "sourceOrigin": [
+        0,
+        0,
+        -7
+      ]
+    }
+  ],
+  "sourceSha256": "9771518c9a2815b2fc507d67ff2054c67a43193a3057c0551f90da1a72338f07",
+  "textureSha256": "98d335523bbf960f13cd55edef03b4cf3f34a6b6c9924a7d6fa674d6fe3d192f",
+  "authoredOriginShift": 1.5725,
+  "atlasSideLettering": [],
+  "bounds": {
+    "min": [
+      -1.4069999710083008,
+      0.29999990539550625,
+      -10.731216931152346
+    ],
+    "max": [
+      1.4069999710083008,
+      4.079999411010745,
+      10.713782617187503
+    ]
+  },
+  "bodySupports": {
+    "front": 7.7775,
+    "rear": -10.9225
+  },
+  "placementLength": 21.845
+}

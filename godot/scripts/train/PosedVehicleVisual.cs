@@ -76,6 +76,11 @@ public partial class PosedVehicleVisual : Node3D
         Part(prefix + "body").GlobalTransform = new(pose.Basis, pose.BodyCenter);
         Part(prefix + "bogie_0").GlobalTransform = new(TrackRenderer.Frame(pose.FrontDirection), pose.Front);
         Part(prefix + "bogie_1").GlobalTransform = new(TrackRenderer.Frame(pose.RearDirection), pose.Rear);
+        if (definition.FrontConnection.SharedBogie || definition.RearConnection.SharedBogie)
+        {
+            Part(prefix + "bogie_0").Visible = pose.FrontBogieVisible;
+            Part(prefix + "bogie_1").Visible = pose.RearBogieVisible;
+        }
         for (int i = 0; i < pose.Sections.Length; i++) ApplyParts(definition.Sections[i].Definition, pose.Sections[i], $"{prefix}section_{i}_");
         if (pose.ArticulatedParts is { } parts)
         {

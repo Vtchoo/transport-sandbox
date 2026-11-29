@@ -10,7 +10,7 @@ public partial class TrainInstances : Node3D
 {
     public WorldSpace Space = new();
     private readonly Dictionary<string, ArrayMesh> _templates = new();
-    private readonly record struct Part(Node3D Node, string Template, ArrayMesh Mesh);
+    private readonly record struct Part(Node3D Node, string Template, ArrayMesh Mesh, int Support);
     private readonly record struct BatchKey(string Template, int X, int Z);
     private sealed class Batch(ArrayMesh mesh, bool custom)
     {
@@ -114,13 +114,16 @@ public partial class TrainInstances : Node3D
                         if (!Meshes(node).Any()) continue;
                         _templates[template] = mesh = Template(node);
                     }
-                    entries.Add(new(node, template, mesh));
+                    entries.Add(new(node, template, mesh, node.Name == "bogie_0" ? 1 : node.Name == "bogie_1" ? -1 : 0));
                 }
                 _parts[vehicle] = parts = entries.ToArray();
                 foreach (var leaf in Meshes(vehicle.Vehicle.Model)) leaf.Visible = false;
             }
             foreach (var part in parts)
             {
+                // Leaf visibility is disabled by instancing itself; only explicit
+                // shared-support ownership should suppress an instance.
+                if (vehicle.Pose is { } pose && (part.Support == 1 && !pose.FrontBogieVisible || part.Support == -1 && !pose.RearBogieVisible)) continue;
                 var world = Space.ToWorld(part.Node.GlobalPosition);
                 var key = new BatchKey(part.Template, (int)Math.Floor(world.X / 512), (int)Math.Floor(world.Z / 512));
                 var batch = GetBatch(key, part.Mesh, false);

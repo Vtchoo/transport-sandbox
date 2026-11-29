@@ -20,20 +20,18 @@ public sealed class TrainConsist
     public TrainOrders Orders = new();
     public bool Stopped => !Running && double.IsFinite(Speed) && Math.Abs(Speed) <= .001;
     public TrainConsist Copy() => new() { Id = Id, Name = Name, Items = new(Items), Placed = Placed, Running = Running, Speed = Speed, TravelDirection = TravelDirection, Orders = Orders.Copy() };
-    public double Length => Items.Sum(i => i.Definition.Length) + Math.Max(0, Items.Count - 1) * .12;
-    private double[] _offsetLengths = Array.Empty<double>(), _offsets = Array.Empty<double>();
+    public double Length => TrainConnections.Length(Items);
+    private TrainItem[] _offsetItems = Array.Empty<TrainItem>();
+    private double[] _offsets = Array.Empty<double>();
     public double[] Offsets
     {
         get
         {
-            bool changed = _offsetLengths.Length != Items.Count;
-            for (int i = 0; !changed && i < Items.Count; i++) changed = _offsetLengths[i] != Items[i].Definition.Length;
+            bool changed = _offsetItems.Length != Items.Count;
+            for (int i = 0; !changed && i < Items.Count; i++) changed = _offsetItems[i].Definition != Items[i].Definition || _offsetItems[i].Facing != Items[i].Facing;
             if (changed)
             {
-                _offsetLengths = new double[Items.Count]; _offsets = new double[Items.Count];
-                double front = Length / 2;
-                for (int i = 0; i < Items.Count; i++)
-                { double length = Items[i].Definition.Length; _offsetLengths[i] = length; _offsets[i] = front - length / 2; front -= length + .12; }
+                _offsetItems = Items.ToArray(); _offsets = TrainConnections.Offsets(Items);
             }
             return _offsets;
         }
@@ -70,7 +68,9 @@ public sealed class TrainBuilder
         int at = index ?? train.Items.Count;
         if (at < 0 || at > train.Items.Count) throw new InvalidOperationException("Choose a valid insertion position.");
         if (Gauges(train.Items.Select(i => i.Definition).Append(definition)).Length == 0) throw new InvalidOperationException("These vehicles have no compatible gauge in common.");
-        var item = new TrainItem(_nextItem++, definition, Livery: definition.ResolveLivery(null));
+        var item = TrainConnections.Insertion(train.Items, new TrainItem(_nextItem, definition, Livery: definition.ResolveLivery(null)), at)
+            ?? throw new InvalidOperationException("This vehicle cannot connect at the selected position.");
+        _nextItem++;
         train.Items.Insert(at, item);
         Selected = train;
         return item;
@@ -84,15 +84,20 @@ public sealed class TrainBuilder
         if (source == target && (from == index || from + 1 == index)) return false;
         var item = source.Items[from];
         if (source != target && Gauges(target.Items.Select(i => i.Definition).Append(item.Definition)).Length == 0) throw new InvalidOperationException("These vehicles have no compatible gauge in common.");
-        source.Items.RemoveAt(from);
-        target.Items.Insert(source == target && from < index ? index - 1 : index, item);
+        var sourceItems = source.Items.ToList(); sourceItems.RemoveAt(from);
+        var targetItems = source == target ? sourceItems : target.Items.ToList();
+        targetItems.Insert(source == target && from < index ? index - 1 : index, item);
+        TrainConnections.Validate(targetItems);
+        if (source != target) TrainConnections.Validate(sourceItems);
+        source.Items = sourceItems; target.Items = targetItems;
         Selected = target;
         return true;
     }
     public void Remove(int trainId, int itemId)
     {
         var train = Get(trainId); RequireStopped(train);
-        train.Items.RemoveAll(i => i.Id == itemId); Selected = train;
+        var remaining = train.Items.Where(i => i.Id != itemId).ToList();
+        TrainConnections.Validate(remaining); train.Items = remaining; Selected = train;
     }
     public void Delete(int trainId)
     {
@@ -104,7 +109,11 @@ public sealed class TrainBuilder
     {
         var train = Get(trainId); RequireStopped(train);
         int at = train.Items.FindIndex(i => i.Id == itemId);
-        if (at >= 0) train.Items[at] = train.Items[at] with { Facing = -train.Items[at].Facing };
+        if (at >= 0)
+        {
+            var items = train.Items.ToList(); items[at] = items[at] with { Facing = -items[at].Facing };
+            TrainConnections.Validate(items); train.Items = items;
+        }
         Selected = train;
     }
     public void SetCargo(int trainId, int itemId, CargoLoad? load)
@@ -135,6 +144,7 @@ public sealed class TrainBuilder
         var incoming = reverse ? source.Items.AsEnumerable().Reverse().Select(i => i with { Facing = -i.Facing }).ToList() : source.Items;
         var combined = front ? incoming.Concat(target.Items).ToList() : target.Items.Concat(incoming).ToList();
         if (Gauges(combined.Select(i => i.Definition)).Length == 0) throw new InvalidOperationException("These trains have no compatible gauge in common.");
+        TrainConnections.Validate(combined);
         target.Items = combined;
         Trains.Remove(source); Selected = target;
     }

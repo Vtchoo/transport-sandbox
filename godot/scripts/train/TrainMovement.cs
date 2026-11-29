@@ -279,6 +279,7 @@ public partial class TrainEditor
         }
         return new(previous.Center.Lerp(current.Center, weight), previous.Front.Lerp(current.Front, weight), previous.Rear.Lerp(current.Rear, weight),
             previous.FrontDirection.Lerp(current.FrontDirection, weight).Normalized(), previous.RearDirection.Lerp(current.RearDirection, weight).Normalized(), sections,parts,
-            current.BodyOrigin is { } origin ? (previous.BodyOrigin ?? previous.BodyCenter).Lerp(origin,weight) : null);
+            current.BodyOrigin is { } origin ? (previous.BodyOrigin ?? previous.BodyCenter).Lerp(origin,weight) : null,
+            current.FrontBogieVisible, current.RearBogieVisible);
     }
 }

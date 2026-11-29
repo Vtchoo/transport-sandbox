@@ -1,0 +1,88 @@
+{
+  "texture": ".files\\tgv\\uv-paint-only\\coach_end\\v0\\generated\\tgv-sud-est-orange-aligned.png",
+  "mapping": ".files\\tgv\\uv-paint-only\\coach_end\\v0\\tgv_coach_end_v0-uv-map.json",
+  "samplingStepMetres": 0.002,
+  "toleranceMetres": 0.02,
+  "maximumBoundaryDifferenceMetres": 0.0040000000000000036,
+  "passed": true,
+  "measurements": [
+    {
+      "stationMetres": -8,
+      "stripeHeightIntervalsMetres": {
+        "-1": [
+          [
+            1.1340000000000003,
+            1.2960000000000003
+          ],
+          [
+            2.4580000000000015,
+            2.6280000000000014
+          ]
+        ],
+        "1": [
+          [
+            1.1360000000000001,
+            1.2980000000000005
+          ],
+          [
+            2.4600000000000013,
+            2.6300000000000017
+          ]
+        ]
+      },
+      "maximumBoundaryDifferenceMetres": 0.002000000000000224
+    },
+    {
+      "stationMetres": 0,
+      "stripeHeightIntervalsMetres": {
+        "-1": [
+          [
+            1.1340000000000003,
+            1.2960000000000003
+          ],
+          [
+            2.4640000000000013,
+            2.6280000000000014
+          ]
+        ],
+        "1": [
+          [
+            1.1360000000000001,
+            1.2980000000000005
+          ],
+          [
+            2.4600000000000013,
+            2.6300000000000017
+          ]
+        ]
+      },
+      "maximumBoundaryDifferenceMetres": 0.0040000000000000036
+    },
+    {
+      "stationMetres": 9,
+      "stripeHeightIntervalsMetres": {
+        "-1": [
+          [
+            1.1340000000000003,
+            1.2960000000000003
+          ],
+          [
+            2.4580000000000015,
+            2.6280000000000014
+          ]
+        ],
+        "1": [
+          [
+            1.1360000000000001,
+            1.2980000000000005
+          ],
+          [
+            2.4600000000000013,
+            2.6300000000000017
+          ]
+        ]
+      },
+      "maximumBoundaryDifferenceMetres": 0.002000000000000224
+    }
+  ]
+}

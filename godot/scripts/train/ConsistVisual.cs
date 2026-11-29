@@ -99,6 +99,12 @@ public partial class VehicleVisual : Node3D
 /// <summary>Reusable vehicle instances and coupler layout; no menu-specific meshes.</summary>
 public partial class ConsistVisual : Node3D
 {
+    private VehiclePose[]? _initialPoses;
+    public override void _Ready()
+    {
+        if (_initialPoses != null)
+            for (int i = 0; i < PosedVehicles.Count; i++) PosedVehicles[i].Apply(_initialPoses[i]);
+    }
     public const double CouplerGap = 0.12;
     public double Length
     {
@@ -126,17 +132,19 @@ public partial class ConsistVisual : Node3D
     }
     private ConsistVisual(ConsistDefinition consist, VehicleDefinition[] definitions, bool posed)
     {
-        Length = definitions.Sum(definition => definition.Length) + (definitions.Length - 1) * CouplerGap;
+        var items = definitions.Select((d, i) => new TrainItem(i, d, consist.Vehicles[i].Reversed ? -1 : 1)).ToArray();
+        TrainConnections.Validate(items);
+        bool shared = definitions.Any(d => d.FrontConnection.SharedBogie || d.RearConnection.SharedBogie);
+        Length = TrainConnections.Length(items);
+        var layout = TrainConnections.Offsets(items);
         var posedVehicles = new List<PosedVehicleVisual>();
-        double front = Length / 2;
         var vehicles = new List<VehicleVisual>();
         var offsets = new List<double>();
         for (int i = 0; i < definitions.Length; i++)
         {
-            double offset = front - definitions[i].Length / 2;
-            front -= definitions[i].Length + CouplerGap;
+            double offset = layout[i];
             VehicleVisual vehicle;
-            if (posed)
+            if (posed || shared)
             {
                 var visual = new PosedVehicleVisual(definitions[i], consist.Gauge, reversed: consist.Vehicles[i].Reversed);
                 AddChild(visual);
@@ -155,6 +163,10 @@ public partial class ConsistVisual : Node3D
         Vehicles = vehicles;
         PosedVehicles = posedVehicles;
         Offsets = offsets;
+        if (shared)
+        {
+            _initialPoses = TrainConnections.Straight(items, Vector3.Zero, Vector3.Back);
+        }
     }
     public IEnumerable<ExhaustOutlet> WorldExhausts()
     {

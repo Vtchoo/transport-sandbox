@@ -1,0 +1,88 @@
+{
+  "texture": ".files\\tgv\\uv-paint-only\\coach_end\\v0\\generated\\tgv-sud-est-orange-level-refined.png",
+  "mapping": ".files\\tgv\\uv-paint-only\\coach_end\\v0\\tgv_coach_end_v0-uv-map.json",
+  "samplingStepMetres": 0.002,
+  "toleranceMetres": 0.02,
+  "maximumBoundaryDifferenceMetres": 0.08400000000000007,
+  "passed": false,
+  "measurements": [
+    {
+      "stationMetres": -8,
+      "stripeHeightIntervalsMetres": {
+        "-1": [
+          [
+            1.1540000000000004,
+            1.3100000000000005
+          ],
+          [
+            2.5700000000000016,
+            2.7280000000000015
+          ]
+        ],
+        "1": [
+          [
+            1.1480000000000001,
+            1.3040000000000003
+          ],
+          [
+            2.4920000000000013,
+            2.6540000000000017
+          ]
+        ]
+      },
+      "maximumBoundaryDifferenceMetres": 0.07800000000000029
+    },
+    {
+      "stationMetres": 0,
+      "stripeHeightIntervalsMetres": {
+        "-1": [
+          [
+            1.1540000000000004,
+            1.3100000000000005
+          ],
+          [
+            2.5700000000000016,
+            2.7280000000000015
+          ]
+        ],
+        "1": [
+          [
+            1.1480000000000001,
+            1.3040000000000003
+          ],
+          [
+            2.4860000000000015,
+            2.6540000000000017
+          ]
+        ]
+      },
+      "maximumBoundaryDifferenceMetres": 0.08400000000000007
+    },
+    {
+      "stationMetres": 9,
+      "stripeHeightIntervalsMetres": {
+        "-1": [
+          [
+            1.1540000000000004,
+            1.3100000000000005
+          ],
+          [
+            2.5700000000000016,
+            2.7280000000000015
+          ]
+        ],
+        "1": [
+          [
+            1.1480000000000001,
+            1.3040000000000003
+          ],
+          [
+            2.4860000000000015,
+            2.6540000000000017
+          ]
+        ]
+      },
+      "maximumBoundaryDifferenceMetres": 0.08400000000000007
+    }
+  ]
+}

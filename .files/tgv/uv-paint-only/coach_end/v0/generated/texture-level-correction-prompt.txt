@@ -1,0 +1,12 @@
+Precise local edit to this texture atlas: CORRECT ONLY the painted stripe heights on the UPPERMOST LONG COACH SIDE ISLAND, which is upside down. The window cut-outs and outline must NOT move. The opposite LOWER long coach side, roof halves, end caps, background and all other artwork must remain pixel-identical.
+
+The uppermost long side has a grey window band between two thin ivory horizontal lines. Move BOTH of these ivory lines AND the grey/orange boundaries UPWARD in the image by about 40 pixels at 4096 resolution (about12px at1254). Repaint the old lower edge with orange and the new upper edge with grey/orange as appropriate; leave every window hole in place. This is a paint-only shift, not a geometric or island translation. The strip boundaries must stay perfectly horizontal.
+
+At full4096 canvas:
+- uppermost side's top ivory line currently y1182..1208 must be at y1141..1166.
+- its grey middle band should be y1166..1343.
+- its bottom ivory line currently y1382..1407 must be at y1343..1369.
+- orange above y1141 and below y1369 within that side silhouette.
+The top side's silhouette spans approximately y981..1474. Its windows remain at their CURRENT positions approximately y1235..1320; DO NOT MOVE, resize, or regenerate windows.
+This upside-down side maps the image's increasing vertical coordinate to INCREASING real body height. Moving its painted band UP in image fixes the stripes that are presently 26 centimetres too high. Do not edit the lower island to compensate.
+Preserve exact square canvas size, empty margins and grey roof shoulders. No new logos, text, lines, reflections, gradients, geometry or layout changes.

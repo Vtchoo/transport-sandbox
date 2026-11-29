@@ -71,6 +71,7 @@ public partial class TrainEditor : Node3D
     public bool Allows(VehicleDefinition definition, TrainConsist? train)
     {
         if (train == null) return true;
+        if (TrainConnections.Insertion(train.Items, new TrainItem(0, definition), train.Items.Count) == null) return false;
         var gauges = TrainBuilder.Gauges(train.Items.Select(i => i.Definition).Append(definition));
         return TrackGauge(train.Id) is { } gauge ? gauges.Contains(gauge) : gauges.Length > 0;
     }
@@ -170,7 +171,8 @@ public partial class TrainEditor : Node3D
     {
         var train = target == null ? Builder.Create() : Builder.Get(target.Value);
         var definition = Catalog.Get(id); TrainBuilder.RequireStopped(train);
-        if (!Allows(definition, train)) throw new InvalidOperationException("This vehicle is incompatible with this train's track gauge.");
+        if (TrainBuilder.Gauges(train.Items.Select(i => i.Definition).Append(definition)).Length == 0)
+            throw new InvalidOperationException("This vehicle is incompatible with this train's track gauge.");
         Builder.Add(train, definition, index); return true;
     });
     public bool SetLivery(int trainId, int itemId, string livery) => Perform("Change livery", () =>
@@ -265,7 +267,12 @@ public partial class TrainEditor : Node3D
         if (nearest is { } n)
             try
             {
-                var positions = Placement.Append(n.Parked.Position, Builder.Get(n.Parked.Id).Length, train.Length, n.Front);
+                var existing = Builder.Get(n.Parked.Id);
+                var incoming = ReverseAppend ? train.Items.AsEnumerable().Reverse().Select(i => i with { Facing = -i.Facing }).ToArray() : train.Items.ToArray();
+                var combinedItems = n.Front ? incoming.Concat(existing.Items).ToArray() : existing.Items.Concat(incoming).ToArray();
+                TrainConnections.Validate(combinedItems);
+                double gap = n.Front ? TrainConnections.Gap(incoming[^1], existing.Items[0]) : TrainConnections.Gap(existing.Items[^1], incoming[0]);
+                var positions = Placement.Append(n.Parked.Position, existing.Length, train.Length, n.Front, gap);
                 Target = positions.Incoming with { Facing = positions.Incoming.Facing * (ReverseAppend ? -1 : 1) };
                 AppendTarget = (n.Parked, n.Front, positions.Combined);
             }
@@ -294,10 +301,13 @@ public partial class TrainEditor : Node3D
                 var combined = Builder.Get(append.Train.Id).Copy();
                 var incoming = ReverseAppend ? train.Items.AsEnumerable().Reverse().Select(i => i with { Facing = -i.Facing }) : train.Items;
                 combined.Items = append.Front ? incoming.Concat(combined.Items).ToList() : combined.Items.Concat(incoming).ToList();
-                Placement.Poses(combined, append.Combined);
+                var combinedPoses = Placement.Poses(combined, append.Combined);
+                int start = append.Front ? 0 : combined.Items.Count - train.Items.Count;
+                for (int i = 0; i < poses.Length; i++) poses[ReverseAppend ? poses.Length - 1 - i : i] = combinedPoses[start + i];
             }
             for (int i = 0; i < poses.Length; i++) Ghosts[i].Apply(poses[i]);
             foreach (var parked in Parked)
+                if (parked != AppendTarget?.Train)
                 if (Occupied(train, poses, new[] { parked }, parked == AppendTarget?.Train ? 0 : .08)) throw new InvalidOperationException("This train overlaps a parked train.");
             var candidate = new SignalTrain(train.Id, new TrainRoute(Placement, target, 1), target, train.Length, 1);
             OccupiedBlock = Interlocking.PlacementBlockOccupied(candidate, Parked.Where(p => p != AppendTarget?.Train)

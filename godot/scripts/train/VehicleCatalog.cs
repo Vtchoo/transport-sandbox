@@ -7,6 +7,7 @@ using System.Text.Json;
 namespace TransportSandbox;
 
 public sealed record VehicleLivery(string Id, string Name, string Texture);
+public sealed record VehicleConnection(string Type = "coupler", bool SharedBogie = false, double Gap = .12);
 
 public sealed class VehicleDefinition
 {
@@ -24,6 +25,8 @@ public sealed class VehicleDefinition
     public double BogieCenters { get; }
     public double RunningGearWheelRadius { get; }
     public RigidSupports? BodySupports { get; }
+    public VehicleConnection FrontConnection { get; } = new();
+    public VehicleConnection RearConnection { get; } = new();
     public IReadOnlyList<ArticulatedPartDefinition> ArticulatedParts { get; }
     public VehiclePhysics Physics { get; }
     public IReadOnlyList<(double Offset, VehicleDefinition Definition)> Sections { get; }
@@ -74,6 +77,22 @@ public sealed class VehicleDefinition
             double front=supports.GetProperty("front").GetDouble(),rear=supports.GetProperty("rear").GetDouble();
             if(!double.IsFinite(front)||!double.IsFinite(rear)||front<=rear)throw new ArgumentException("Body supports require finite front > rear stations.");
             BodySupports=new(front,rear);
+        }
+        if (data.TryGetProperty("connections", out var connections))
+        {
+            VehicleConnection Read(string end)
+            {
+                if (!connections.TryGetProperty(end, out var port)) return new();
+                string type = port.GetProperty("type").GetString()!;
+                if (string.IsNullOrWhiteSpace(type)) throw new ArgumentException("Connection type must not be empty.");
+                bool sharedBogie = port.TryGetProperty("sharedBogie", out var shared) && shared.GetBoolean();
+                double gap = port.TryGetProperty("gap", out var distance) ? distance.GetDouble() : sharedBogie ? 0 : .12;
+                if (!double.IsFinite(gap) || gap < 0 || sharedBogie && gap != 0) throw new ArgumentException("Connection gaps must be finite, nonnegative and zero for shared supports.");
+                return new(type, sharedBogie, gap);
+            }
+            FrontConnection = Read("front"); RearConnection = Read("rear");
+            if ((FrontConnection.SharedBogie || RearConnection.SharedBogie) && BodySupports == null)
+                throw new ArgumentException("Shared bogies require explicit body supports.");
         }
         var parts=new List<ArticulatedPartDefinition>();
         if(data.TryGetProperty("articulatedParts",out var articulated))foreach(var part in articulated.EnumerateArray())

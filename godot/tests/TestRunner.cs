@@ -73,6 +73,9 @@ public partial class TestRunner : Node
                 case "tgv-import":
                     await TgvImportChecks.Run(Check, Frame, this);
                     break;
+                case "tgv-coach":
+                    await TgvCoachChecks.Run(Check, Frame, this);
+                    break;
                 case "f7a-import":
                     await F7AImportChecks.Run(Check, Frame, this);
                     break;

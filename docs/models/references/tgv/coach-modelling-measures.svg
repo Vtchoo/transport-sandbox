@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1140" viewBox="0 0 1200 1140" role="img" aria-labelledby="title desc">
+  <title id="title">TGV Sud-Est end and intermediate coach modelling datums</title>
+  <desc id="desc">Metric construction envelopes, support and connection locations, and cross-section guides. These are not prototype body contours.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M7 3.5 0 0v7Z" fill="#334155"/></marker>
+    <style>
+      text{font-family:Arial,sans-serif;fill:#172b3a;font-size:16px} .heading{font-size:23px;font-weight:bold}.small{font-size:14px}.dim{stroke:#334155;stroke-width:1.3;marker-start:url(#arrow);marker-end:url(#arrow)}.extension{stroke:#94a3b8;stroke-width:1}.datum{stroke:#0284c7;stroke-width:1.6;stroke-dasharray:6 5}.envelope{fill:#eef5f8;stroke:#64748b;stroke-width:1.5;stroke-dasharray:7 5}.joint{fill:#fff;stroke:#0284c7;stroke-width:3}.private{fill:#fff;stroke:#c2410c;stroke-width:3}
+    </style>
+  </defs>
+  <rect width="1200" height="1140" fill="#fff"/>
+  <text x="40" y="42" font-size="28" font-weight="bold">TGV Sud-Est • coach construction sheet</text>
+  <text x="40" y="72">Full-size metres • SketchUp red X across / green Y along / blue Z up • railhead Z=0</text>
+  <text x="40" y="98" class="small">Dashed rectangles are datum envelopes, NOT shell outlines. Shell setbacks, doors and roof transitions must follow prototype plans.</text>
+
+  <text x="40" y="145" class="heading">End coach R1 / R8 • +Y points toward its power car</text>
+  <rect x="120" y="185" width="742.73" height="116.688" class="envelope"/>
+  <text x="360" y="225">Main saloon roof guide Z=3.432</text>
+  <text x="390" y="254" class="small">Raised outer transition: trace the reference</text>
+  <path d="M80 301.688H925" stroke="#475569" stroke-width="2"/>
+  <text x="930" y="306" class="small">Railhead</text>
+  <path d="M120 172V401M437.9 172V329M755.8 172V401M862.73 172V435" class="datum"/>
+  <circle cx="120" cy="301.688" r="7" class="joint"/>
+  <circle cx="755.8" cy="301.688" r="7" class="private"/>
+  <text x="120" y="164" text-anchor="middle" class="small">Inner shared joint</text>
+  <text x="755.8" y="164" text-anchor="middle" class="small">Private powered pivot</text>
+  <text x="437.9" y="325" text-anchor="middle" class="small">Origin Y=0</text>
+  <text x="120" y="348" text-anchor="middle">Y=−9.350</text>
+  <text x="755.8" y="348" text-anchor="middle">Y=+9.350</text>
+  <text x="888" y="213" class="small">Outer coupling</text>
+  <text x="888" y="236" class="small">Y=+12.495</text>
+  <text x="888" y="259" class="small">→ power car</text>
+  <path d="M120 377H755.8M755.8 377H862.73" class="dim"/>
+  <text x="437.9" y="370" text-anchor="middle">18.700 support spacing</text>
+  <text x="809" y="370" text-anchor="middle" class="small">3.145</text>
+  <path d="M120 424H862.73" class="dim"/>
+  <text x="491" y="417" text-anchor="middle">21.845 coupling plane to articulation plane</text>
+
+  <text x="40" y="486" class="heading">Intermediate / bar coach R2–R7 • shared supports at both ends</text>
+  <rect x="120" y="519" width="635.8" height="116.688" class="envelope"/>
+  <text x="437.9" y="561" text-anchor="middle">Body exported WITHOUT bogies</text>
+  <text x="437.9" y="590" text-anchor="middle" class="small">18.700 m is joint pitch, not a sealed shell length</text>
+  <path d="M80 635.688H890" stroke="#475569" stroke-width="2"/>
+  <path d="M120 508V728M437.9 508V657M755.8 508V728" class="datum"/>
+  <circle cx="120" cy="635.688" r="7" class="joint"/>
+  <circle cx="755.8" cy="635.688" r="7" class="joint"/>
+  <text x="120" y="681" text-anchor="middle">Y=−9.350</text>
+  <text x="437.9" y="681" text-anchor="middle">Origin Y=0</text>
+  <text x="755.8" y="681" text-anchor="middle">Y=+9.350</text>
+  <path d="M120 719H755.8" class="dim"/>
+  <text x="437.9" y="712" text-anchor="middle">18.700 articulation pitch</text>
+  <text x="815" y="556" class="small">One separate bogie</text>
+  <text x="815" y="579" class="small">at each shared joint.</text>
+  <text x="815" y="613" class="small">Both neighbours reference</text>
+  <text x="815" y="636" class="small">the same joint/pivot.</text>
+
+  <text x="40" y="785" class="heading">Cross-section guides • main coach saloon</text>
+  <rect x="105" y="814" width="168.84" height="205.92" class="envelope"/>
+  <path d="M189.42 804V1031M75 1019.92H310" class="datum"/>
+  <path d="M105 958H273.84" stroke="#c2410c" stroke-width="2"/>
+  <text x="300" y="962" class="small">Floor Z=1.032</text>
+  <path d="M105 1038V1067M273.84 1038V1067M105 1057H273.84" class="dim"/>
+  <text x="189" y="1086" text-anchor="middle">2.814 width</text>
+  <path d="M67 814V1019.92" class="dim"/>
+  <text x="48" y="927" transform="rotate(-90 48 927)" text-anchor="middle">3.432 above rail</text>
+  <text x="300" y="843" class="small">X=±1.407</text>
+  <text x="300" y="867" class="small">Use actual rounded / tapered profile.</text>
+  <text x="300" y="891" class="small">Working width: source discrepancy</text>
+  <text x="300" y="915" class="small">documented in the main guide.</text>
+
+  <text x="655" y="785" class="heading">Bogie pivot and axle guides</text>
+  <path d="M700 905H1080" stroke="#64748b" stroke-width="2"/>
+  <circle cx="790" cy="877.4" r="27.6" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+  <circle cx="970" cy="877.4" r="27.6" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+  <path d="M790 877.4H970" stroke="#475569" stroke-width="2"/>
+  <circle cx="880" cy="905" r="6" class="joint"/>
+  <path d="M790 837V819M970 837V819M790 827H970" class="dim"/>
+  <text x="880" y="815" text-anchor="middle">3.000 wheelbase</text>
+  <text x="700" y="948">Wheel Ø0.920 • axle height 0.460</text>
+  <text x="700" y="974">Local axles Y=±1.500, Z=0.460</text>
+  <text x="700" y="1000" class="small">Pivot is a rail-level plan datum.</text>
+  <text x="700" y="1024" class="small">Frame length / width / height unverified.</text>
+  <text x="700" y="1048" class="small">Wheelbase is not overall bogie length.</text>
+  <text x="40" y="1121" class="small">Sources: ACTGV technical presentation, printed pp.84–85; TRB 1177-007 new wheel diameter. See linked guides for caveats.</text>
+</svg>

@@ -9,12 +9,15 @@ import {materialRole} from './lib/material-role.mjs';
 
 const root=new URL('../',import.meta.url),require=createRequire(new URL('web/package.json',root));
 const THREE=await import(pathToFileURL(require.resolve('three')).href);
-const version=process.argv.find(a=>a.startsWith('--version='))?.slice(10)??'v2';
+const coach=process.argv.includes('--vehicle=coach-end');
+const vehicleId=coach?'tgv-sud-est-end-coach-sketchup':'tgv-sud-est-power-sketchup';
+const version=process.argv.find(a=>a.startsWith('--version='))?.slice(10)??(coach?'v0':'v2');
 assert.match(version,/^v\d+$/,'Version must be v followed by digits');
-const kit=new URL(`.files/tgv/uv-paint-only/${version}/`,root);
-const source=new URL(`tgv_power_car_${version}-uv.glb`,kit),mappingBytes=await readFile(new URL(`tgv_power_car_${version}-uv-map.json`,kit));
+const kit=new URL(`.files/tgv/uv-paint-only/${coach?'coach_end/':''}${version}/`,root);
+const stem=coach?'tgv_coach_end':'tgv_power_car';
+const source=new URL(`${stem}_${version}-uv.glb`,kit),mappingBytes=await readFile(new URL(`${stem}_${version}-uv-map.json`,kit));
 const mapping=JSON.parse(mappingBytes);
-const target=new URL('godot/assets/vehicles/tgv-sud-est-power-sketchup-1435.glb',root);
+const target=new URL(`godot/assets/vehicles/${vehicleId}-1435.glb`,root);
 const bogieSource=new URL('.files/tgv/uv-paint-only/v0/default-tgv-bogies-source.glb',root);
 try{await access(bogieSource);}catch{await copyFile(new URL('godot/assets/vehicles/tgv-sud-est-power-1435.glb',root),bogieSource);}
 const texture=new URL('generated/tgv-sud-est-orange.png',kit),png=await readFile(texture);
@@ -39,7 +42,7 @@ const readGlb=async path=>{
   return {json,binary,bytes,attribute,nodes};
 };
 const authored=await readGlb(source),defaults=await readGlb(bogieSource);
-const json={asset:{version:'2.0',generator:'Transport Sandbox TGV body importer'},scene:0,scenes:[{nodes:[0]}],nodes:[{name:'tgv-sud-est-power-sketchup',children:[]}],meshes:[],materials:[],accessors:[],bufferViews:[],samplers:[{magFilter:9729,minFilter:9987,wrapS:33071,wrapT:33071}],textures:[{sampler:0,source:0}]};
+const json={asset:{version:'2.0',generator:'Transport Sandbox TGV body importer'},scene:0,scenes:[{nodes:[0]}],nodes:[{name:vehicleId,children:[]}],meshes:[],materials:[],accessors:[],bufferViews:[],samplers:[{magFilter:9729,minFilter:9987,wrapS:33071,wrapT:33071}],textures:[{sampler:0,source:0}]};
 const blocks=[];let byteLength=0;
 function view(buffer,target){const pad=(4-byteLength%4)%4;if(pad){blocks.push(Buffer.alloc(pad));byteLength+=pad;}const id=json.bufferViews.length;json.bufferViews.push({buffer:0,byteOffset:byteLength,byteLength:buffer.length,...(target?{target}:{})});blocks.push(buffer);byteLength+=buffer.length;return id;}
 function attribute(values,size){const data=new Float32Array(values),a={bufferView:view(Buffer.from(data.buffer),34962),componentType:5126,count:data.length/size,type:size===3?'VEC3':'VEC2'};if(size===3){a.min=[Infinity,Infinity,Infinity];a.max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<data.length;i++){a.min[i%3]=Math.min(a.min[i%3],data[i]);a.max[i%3]=Math.max(a.max[i%3],data[i]);}}json.accessors.push(a);return json.accessors.length-1;}
@@ -47,7 +50,7 @@ json.images=[{bufferView:view(png),mimeType:'image/png',name:'TGV Sud-Est orange
 const materials=new Map(),groups=new Map(),bounds=new THREE.Box3(),decalTextures=new Map();
 // The authored origin is at the bogie midpoint, .945 m behind the coupling-envelope midpoint.
 // Normalize only the datum, preserving every real dimension and asymmetric support position.
-const originShift=.945,front=7-originShift,rear=-7-originShift;
+const originShift=coach?1.5725:.945,halfSupports=coach?9.35:7,front=halfSupports-originShift,rear=-halfSupports-originShift;
 const report={version,source:source.pathname,mappingSha256:createHash('sha256').update(mappingBytes).digest('hex'),paintedTriangles:0,solidTriangles:0,skippedDegenerate:0,defaultBogieTriangles:0,letteringTriangles:0,bogies:[],sourceSha256:createHash('sha256').update(authored.bytes).digest('hex'),textureSha256:createHash('sha256').update(png).digest('hex'),authoredOriginShift:originShift};
 function decalTexture(index){
   if(!decalTextures.has(index)){
@@ -97,7 +100,7 @@ for(const [name,station] of [['bogie_0',front],['bogie_1',rear]]){
 // Retain the old signs only where the underlying side is outside the paint map.
 // Newer exports paint those panels directly, and must not get duplicate logos.
 report.atlasSideLettering=[];
-for(const [id,entry] of defaults.nodes){if(!entry.node.name?.startsWith('lettering_'))continue;
+for(const [id,entry] of defaults.nodes){if(coach||!entry.node.name?.startsWith('lettering_'))continue;
   const origin=new THREE.Vector3().setFromMatrixPosition(entry.world),side=Math.sign(origin.x);
   const signPoint=new THREE.Vector3(side*1.407,2.15,-6.5),closest=new THREE.Vector3();
   const mapped=mapping.faces.some(f=>f.uv&&new THREE.Triangle(...f.p.map(p=>new THREE.Vector3(...p))).closestPointToPoint(signPoint,closest).distanceToSquared(signPoint)<1e-6);
@@ -112,18 +115,26 @@ for(const group of groups.values()){if(!group.positions.length)continue;const at
 const pad=(4-byteLength%4)%4;if(pad){blocks.push(Buffer.alloc(pad));byteLength+=pad;}json.buffers=[{byteLength}];
 const binary=Buffer.concat(blocks),jb=Buffer.from(JSON.stringify(json)),jpad=Buffer.concat([jb,Buffer.alloc((4-jb.length%4)%4,32)]),header=Buffer.alloc(20),bh=Buffer.alloc(8);
 header.writeUInt32LE(0x46546c67);header.writeUInt32LE(2,4);header.writeUInt32LE(28+jpad.length+binary.length,8);header.writeUInt32LE(jpad.length,12);header.writeUInt32LE(0x4e4f534a,16);bh.writeUInt32LE(binary.length);bh.writeUInt32LE(0x004e4942,4);
-const catalogPath=new URL('godot/assets/vehicles/catalog.json',root),raw=await readFile(catalogPath,'utf8'),original=JSON.parse(raw).find(v=>v.id==='tgv-sud-est-power');assert.ok(original);
-const definition={...structuredClone(original),id:'tgv-sud-est-power-sketchup',name:'TGV SketchUp',models:{'1435':'res://assets/vehicles/tgv-sud-est-power-sketchup-1435.glb'},length:22.150,bodyLength:bounds.max.z-bounds.min.z,width:bounds.max.x-bounds.min.x,height:bounds.max.y,bogieCenters:14,bodySupports:{front,rear},runningGearWheelRadius:.46,liveryMaterial:'TGV paintable panels',liveries:[{id:'orange',name:'Sud-Est orange',texture:'res://assets/vehicles/liveries/tgv-sud-est/orange.png'}]};
+const catalogPath=new URL('godot/assets/vehicles/catalog.json',root),raw=await readFile(catalogPath,'utf8'),original=JSON.parse(raw).find(v=>v.id===(coach?'tgv-sud-est-coach':'tgv-sud-est-power'));assert.ok(original);
+const textureName=coach?'end-coach-orange.png':'orange.png';
+const definition={...structuredClone(original),id:vehicleId,name:coach?'TGV end coach SketchUp':'TGV SketchUp',models:{'1435':`res://assets/vehicles/${vehicleId}-1435.glb`},length:coach?21.845:22.150,bodyLength:bounds.max.z-bounds.min.z,width:bounds.max.x-bounds.min.x,height:bounds.max.y,bogieCenters:halfSupports*2,bodySupports:{front,rear},runningGearWheelRadius:.46,liveryMaterial:'TGV paintable panels',liveries:[{id:'orange',name:'Sud-Est orange',texture:`res://assets/vehicles/liveries/tgv-sud-est/${textureName}`}],connections:{front:{type:coach?'tgv-pse-power-rake':'coupler',gap:coach?0:.12},rear:{type:coach?'tgv-pse-articulated':'tgv-pse-power-rake',gap:0,...(coach?{sharedBogie:true}:{})}}};
 await mkdir(new URL('godot/assets/vehicles/liveries/tgv-sud-est/',root),{recursive:true});
-await writeFile(target,Buffer.concat([header,jpad,bh,binary]));await copyFile(texture,new URL('godot/assets/vehicles/liveries/tgv-sud-est/orange.png',root));
-await writeFile(catalogPath,updateArrayEntry(raw,definition.id,definition,original.id));
+await writeFile(target,Buffer.concat([header,jpad,bh,binary]));await copyFile(texture,new URL(`godot/assets/vehicles/liveries/tgv-sud-est/${textureName}`,root));
+let catalogOutput=updateArrayEntry(raw,definition.id,definition,original.id);
+if(coach){
+  const power=JSON.parse(catalogOutput).find(v=>v.id==='tgv-sud-est-power-sketchup');
+  if(power)catalogOutput=updateArrayEntry(catalogOutput,power.id,{...power,connections:{front:{type:'coupler'},rear:{type:'tgv-pse-power-rake',gap:0}}});
+}
+await writeFile(catalogPath,catalogOutput);
 const soundsPath=new URL('godot/assets/audio/trains/sounds.json',root),soundsRaw=await readFile(soundsPath,'utf8'),sounds=JSON.parse(soundsRaw);
+if(!coach){
 const profile=sounds.vehicles[original.id];assert.ok(profile,'Original TGV sound profile required');
 const entry=JSON.stringify(profile,null,2).split('\n').map((s,i)=>i?'    '+s:s).join('\n');
 const existing=new RegExp(`    "${definition.id}": \\{[^}]*\\}`);
 const soundEntry=`    "${definition.id}": ${entry}`;
 const nextSounds=existing.test(soundsRaw)?soundsRaw.replace(existing,soundEntry):soundsRaw.replace(/(    "tgv-sud-est-power": \{[^}]*\})/,`$1,\n${soundEntry}`);
 assert.ok(JSON.parse(nextSounds).vehicles[definition.id]);await writeFile(soundsPath,nextSounds);
+}
 report.bounds={min:bounds.min.toArray(),max:bounds.max.toArray()};report.bodySupports=definition.bodySupports;report.placementLength=definition.length;
 await writeFile(new URL('generated/godot-import-report.json',kit),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
 

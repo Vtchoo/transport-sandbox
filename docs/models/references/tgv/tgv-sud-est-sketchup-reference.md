@@ -14,7 +14,7 @@ Each car is a separate vehicle asset. The full train is an assembly reference, n
 - [Powered and shared bogies, wheelsets and joint covers](bogie-sketchup-reference.md)
 - [Assembly connections and compatible catalog behaviour](assembly-and-catalog-reference.md)
 
-The assembly/catalog document describes the intended integration, including filtering for the current attachment point. It is not a claim that shared-support placement is already implemented.
+The assembly/catalog document describes the native shared-support and compatibility implementation, plus the remaining asset/formation work.
 
 ## Drawings and dimensions
 
@@ -80,9 +80,9 @@ M1 — R1 — R2 — R3 — R4 — R5 — R6 — R7 — R8 — M2
 
 There are **13 two-axle bogies**: four under the power cars, two outer powered bogies under R1/R8, and seven shared trailer bogies between R1…R8. Thus six powered and seven unpowered bogies. See the [ACTGV bogie document](https://actgv.fr/wp-content/uploads/2012/05/Bogie-des-TGV-PSE-2012.pdf); its introductory bullet list has a typo calling one power car's bogies unpowered, while its heading, diagrams and total identify six powered bogies.
 
-For game integration we will use an assembly graph: a body references two support IDs, and adjacent bodies reference the **same** articulation support ID. The shared bogie follows that support once. Body transforms must retain the authored support spacing and the coincident joint; independently placing every body by an unrelated route sample would allow gaps on curves. Gangway covers can be a separate joint assembly. The actual suspension has articulation rings and more complex load paths; this graph is the intended visual/game abstraction, not a mechanical suspension simulation.
+For game integration, adjacent bodies reference the **same** articulation support sample through their connection metadata. The shared bogie follows that support once. Body transforms must retain the authored support spacing and the coincident joint; independently placing every body by an unrelated route sample would allow gaps on curves. Gangway covers can be a separate joint assembly. The actual suspension has articulation rings and more complex load paths; this graph is the intended visual/game abstraction, not a mechanical suspension simulation.
 
-The [existing articulation configuration](../../vehicle-articulation.md) supports body-local parts and independent sections. **It does not yet implement shared inter-body support ownership.** The names below are authoring contracts for that future adapter, not features activated automatically by naming a node. Keep the source correct rather than adding a second copy of each shared bogie to fit the current coach renderer.
+The [existing articulation configuration](../../vehicle-articulation.md) supports body-local parts and independent sections. **Shared inter-body supports now use the separate native `TrainConnections` solver and connection metadata.** The names below are authoring contracts, not features activated automatically by naming a node. Keep the source correct rather than adding a second copy of each shared bogie to fit the current coach renderer.
 
 ## Files and components to model
 

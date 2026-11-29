@@ -7,7 +7,7 @@ namespace TransportSandbox;
 
 public readonly record struct TrainPosition(int Edge, double U, int Facing = 1, int RouteIndex = 0);
 public readonly record struct TrainSample(Vector3 Point, Vector3 Tangent, TrainPosition Position);
-public sealed record VehiclePose(Vector3 Center, Vector3 Front, Vector3 Rear, Vector3 FrontDirection, Vector3 RearDirection, VehiclePose[] Sections, ArticulatedPartPose[]? ArticulatedParts = null, Vector3? BodyOrigin = null)
+public sealed record VehiclePose(Vector3 Center, Vector3 Front, Vector3 Rear, Vector3 FrontDirection, Vector3 RearDirection, VehiclePose[] Sections, ArticulatedPartPose[]? ArticulatedParts = null, Vector3? BodyOrigin = null, bool FrontBogieVisible = true, bool RearBogieVisible = true)
 {
     public Vector3 BodyCenter => BodyOrigin ?? (Front + Rear) / 2;
     public Basis Basis => TrackRenderer.Frame(Front - Rear);
@@ -79,6 +79,7 @@ public sealed class TrainPlacement : IDisposable
     {
         sample ??= Sample;
         if (train.Items.Count == 0) throw new InvalidOperationException("Add at least one vehicle to this train.");
+        TrainConnections.Validate(train.Items);
         if (!Network.Edges.TryGetValue(position.Edge, out var edge)) throw new InvalidOperationException("This train is incompatible with this track gauge.");
         foreach (var item in train.Items)
             if (!item.Definition.Models.ContainsKey(edge.Gauge)) throw new InvalidOperationException("This train is incompatible with this track gauge.");
@@ -86,12 +87,14 @@ public sealed class TrainPlacement : IDisposable
         var poses = new VehiclePose[train.Items.Count];
         for (int i = 0; i < poses.Length; i++)
         { var item = train.Items[i]; poses[i] = Pose(item.Definition, sample(position, offsets[i]).Position, item.Facing, sample); }
+        if (TrainConnections.HasShared(train.Items))
+            TrainConnections.Resolve(train.Items, offsets, poses, distance => sample(position, distance));
         return poses;
     }
-    public (TrainPosition Incoming, TrainPosition Combined) Append(TrainPosition position, double oldLength, double incomingLength, bool front)
+    public (TrainPosition Incoming, TrainPosition Combined) Append(TrainPosition position, double oldLength, double incomingLength, bool front, double gap = .12)
     {
         int sign = front ? 1 : -1;
-        return (Sample(position, sign * (oldLength / 2 + .12 + incomingLength / 2)).Position, Sample(position, sign * (incomingLength + .12) / 2).Position);
+        return (Sample(position, sign * (oldLength / 2 + gap + incomingLength / 2)).Position, Sample(position, sign * (incomingLength + gap) / 2).Position);
     }
     public (TrainPosition Position, int Station)? SnapStation(TrainPosition position, double length, double threshold = 5)
     {

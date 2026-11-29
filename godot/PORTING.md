@@ -1,5 +1,7 @@
 # Godot port
 
+TGV end-coach import: `scripts/import-godot-tgv.mjs --vehicle=coach-end --version=v0` adds the separately textured **TGV end coach SketchUp**. Native connection metadata now controls compatible insertion/orientation, zero additional TGV joint gaps and shared bogies. `TrainConnections` preserves rigid support spacing on curves and passes the same support sample between adjacent coaches; preview, movement, instancing and interpolation retain one visible bogie per shared joint. The existing bogie meshes and unpowered coach physics are provisional; intermediate/bar asset imports and historical end-coach traction remain separate work. Tests: `tgv-coach`, `tgv-import`, `train`. Authoring/runtime details are in `docs/models/references/tgv/assembly-and-catalog-reference.md` and the end-coach guide.
+
 Target: Godot 4.7.2 .NET, desktop first, with one metre per world unit. The original Vite game is retained as the behavior reference during migration. This folder is an in-progress native port, not yet a replacement for the browser game.
 
 Open `project.godot` in the .NET editor and press F5 to run the project. Start game opens world setup. In the world preview, WASD pans, middle drag orbits, right drag pans, the wheel zooms, C toggles free camera, and Q/E changes free-camera height.

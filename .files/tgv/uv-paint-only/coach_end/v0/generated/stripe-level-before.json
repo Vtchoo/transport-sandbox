@@ -1,0 +1,88 @@
+{
+  "texture": ".files\\tgv\\uv-paint-only\\coach_end\\v0\\generated\\tgv-sud-est-orange-before-level-fix.png",
+  "mapping": ".files\\tgv\\uv-paint-only\\coach_end\\v0\\tgv_coach_end_v0-uv-map.json",
+  "samplingStepMetres": 0.002,
+  "toleranceMetres": 0.02,
+  "maximumBoundaryDifferenceMetres": 0.278,
+  "passed": false,
+  "measurements": [
+    {
+      "stationMetres": -8,
+      "stripeHeightIntervalsMetres": {
+        "-1": [
+          [
+            1.4080000000000004,
+            1.5760000000000005
+          ],
+          [
+            2.7160000000000015,
+            2.874000000000002
+          ]
+        ],
+        "1": [
+          [
+            1.1360000000000001,
+            1.2980000000000005
+          ],
+          [
+            2.4600000000000013,
+            2.6300000000000017
+          ]
+        ]
+      },
+      "maximumBoundaryDifferenceMetres": 0.278
+    },
+    {
+      "stationMetres": 0,
+      "stripeHeightIntervalsMetres": {
+        "-1": [
+          [
+            1.4080000000000004,
+            1.5760000000000005
+          ],
+          [
+            2.7160000000000015,
+            2.874000000000002
+          ]
+        ],
+        "1": [
+          [
+            1.1360000000000001,
+            1.2980000000000005
+          ],
+          [
+            2.4600000000000013,
+            2.6300000000000017
+          ]
+        ]
+      },
+      "maximumBoundaryDifferenceMetres": 0.278
+    },
+    {
+      "stationMetres": 9,
+      "stripeHeightIntervalsMetres": {
+        "-1": [
+          [
+            1.4080000000000004,
+            1.5760000000000005
+          ],
+          [
+            2.7100000000000017,
+            2.874000000000002
+          ]
+        ],
+        "1": [
+          [
+            1.1360000000000001,
+            1.2980000000000005
+          ],
+          [
+            2.4600000000000013,
+            2.6300000000000017
+          ]
+        ]
+      },
+      "maximumBoundaryDifferenceMetres": 0.278
+    }
+  ]
+}

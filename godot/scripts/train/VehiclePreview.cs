@@ -64,12 +64,13 @@ public partial class VehiclePreview : SubViewportContainer
             {
                 PrivateScene(); _key = key;
                 var offsets = train.Offsets;
+                var poses = TrainConnections.Straight(train.Items, Vector3.Zero, Vector3.Back);
                 for (int i = 0; i < train.Items.Count; i++)
                 {
                     var item = train.Items[i];
-                    var visual = new VehicleVisual(item.Definition, System.Linq.Enumerable.Min(item.Definition.Models.Keys), item.Facing == -1, item.Livery) { Position = new(0, 0, (float)offsets[i]) };
-                    visual.CargoFill?.SetLoad(item.Cargo);
+                    var visual = new PosedVehicleVisual(item.Definition, System.Linq.Enumerable.Min(item.Definition.Models.Keys), livery: item.Livery);
                     _draft!.AddChild(visual);
+                    visual.Apply(poses[i]); visual.Vehicle.CargoFill?.SetLoad(item.Cargo);
                 }
             }
             center = new(0, 2, (float)train.Offsets[0]);
