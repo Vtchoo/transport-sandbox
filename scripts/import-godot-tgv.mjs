@@ -9,10 +9,13 @@ import {materialRole} from './lib/material-role.mjs';
 
 const root=new URL('../',import.meta.url),require=createRequire(new URL('web/package.json',root));
 const THREE=await import(pathToFileURL(require.resolve('three')).href);
-const kit=new URL('.files/tgv/uv-paint-only/v0/',root);
-const source=new URL('tgv_power_car_v0-uv.glb',kit),mapping=JSON.parse(await readFile(new URL('tgv_power_car_v0-uv-map.json',kit),'utf8'));
+const version=process.argv.find(a=>a.startsWith('--version='))?.slice(10)??'v2';
+assert.match(version,/^v\d+$/,'Version must be v followed by digits');
+const kit=new URL(`.files/tgv/uv-paint-only/${version}/`,root);
+const source=new URL(`tgv_power_car_${version}-uv.glb`,kit),mappingBytes=await readFile(new URL(`tgv_power_car_${version}-uv-map.json`,kit));
+const mapping=JSON.parse(mappingBytes);
 const target=new URL('godot/assets/vehicles/tgv-sud-est-power-sketchup-1435.glb',root);
-const bogieSource=new URL('default-tgv-bogies-source.glb',kit);
+const bogieSource=new URL('.files/tgv/uv-paint-only/v0/default-tgv-bogies-source.glb',root);
 try{await access(bogieSource);}catch{await copyFile(new URL('godot/assets/vehicles/tgv-sud-est-power-1435.glb',root),bogieSource);}
 const texture=new URL('generated/tgv-sud-est-orange.png',kit),png=await readFile(texture);
 assert.equal(png.subarray(1,4).toString(),'PNG');assert.equal(png.readUInt32BE(16),4096);assert.equal(png.readUInt32BE(20),4096);
@@ -45,7 +48,7 @@ const materials=new Map(),groups=new Map(),bounds=new THREE.Box3(),decalTextures
 // The authored origin is at the bogie midpoint, .945 m behind the coupling-envelope midpoint.
 // Normalize only the datum, preserving every real dimension and asymmetric support position.
 const originShift=.945,front=7-originShift,rear=-7-originShift;
-const report={version:'v0',paintedTriangles:0,solidTriangles:0,skippedDegenerate:0,defaultBogieTriangles:0,letteringTriangles:0,bogies:[],sourceSha256:createHash('sha256').update(authored.bytes).digest('hex'),textureSha256:createHash('sha256').update(png).digest('hex'),authoredOriginShift:originShift};
+const report={version,source:source.pathname,mappingSha256:createHash('sha256').update(mappingBytes).digest('hex'),paintedTriangles:0,solidTriangles:0,skippedDegenerate:0,defaultBogieTriangles:0,letteringTriangles:0,bogies:[],sourceSha256:createHash('sha256').update(authored.bytes).digest('hex'),textureSha256:createHash('sha256').update(png).digest('hex'),authoredOriginShift:originShift};
 function decalTexture(index){
   if(!decalTextures.has(index)){
     const im=defaults.json.images[defaults.json.textures[index].source],v=defaults.json.bufferViews[im.bufferView];
@@ -91,10 +94,14 @@ for(const [name,station] of [['bogie_0',front],['bogie_1',rear]]){
   const origin=new THREE.Vector3().setFromMatrixPosition(sourcePart.world);report.bogies.push({name,station,sourceOrigin:origin.toArray()});
   triangles(defaults,ids,part(name,station),new THREE.Matrix4().makeTranslation(-origin.x,-origin.y,-origin.z),'bogie');
 }
-// The authored grilles are solid hardware outside the paint atlas. Retain the
-// game's two transparent TGV signs there, rather than overriding their material.
+// Retain the old signs only where the underlying side is outside the paint map.
+// Newer exports paint those panels directly, and must not get duplicate logos.
+report.atlasSideLettering=[];
 for(const [id,entry] of defaults.nodes){if(!entry.node.name?.startsWith('lettering_'))continue;
   const origin=new THREE.Vector3().setFromMatrixPosition(entry.world),side=Math.sign(origin.x);
+  const signPoint=new THREE.Vector3(side*1.407,2.15,-6.5),closest=new THREE.Vector3();
+  const mapped=mapping.faces.some(f=>f.uv&&new THREE.Triangle(...f.p.map(p=>new THREE.Vector3(...p))).closestPointToPoint(signPoint,closest).distanceToSquared(signPoint)<1e-6);
+  report.atlasSideLettering.push({side,mapped});if(mapped)continue;
   const signTransform=new THREE.Matrix4().makeTranslation(side*1.409,2.15,-6.5-originShift)
     .multiply(new THREE.Matrix4().makeScale(1,2,5)).multiply(new THREE.Matrix4().makeTranslation(-origin.x,-origin.y,-origin.z));
   triangles(defaults,[id],body,signTransform,'lettering');

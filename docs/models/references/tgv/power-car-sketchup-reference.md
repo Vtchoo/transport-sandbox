@@ -61,12 +61,12 @@ Suggested UV groups: `paint-[nose]`, `paint-[side-x-positive]`, `paint-[side-x-n
 
 Deliver `tgv-sud-est-power.skp`, `.dae`, textures if used, and a note of all support/connector coordinates. No coaches or shared trailer bogies belong in this asset.
 
-## Current v0 game import
+## Current game import
 
-The first authored body uses `.files/tgv/tgv_power_car_v0.dae` and the manual UV Workshop exports under `.files/tgv/uv-paint-only/v0/`. The importer uses the exported UV GLB and preserves the manual layout. This version retains the game's existing TGV bogies until authored bogies are supplied.
+The current **v2** body uses the manual UV Workshop exports under `.files/tgv/uv-paint-only/v2/`. The importer uses that exported UV GLB and preserves the manual layout. V2 moves the upper shoulder faces into the roof island, with long strips alongside the central roof; the generated livery follows that layout. All versions retain the game's existing TGV bogies, including their original materials, until authored bogies are supplied. Earlier source files remain available under their own version folders.
 
-Run `node scripts/import-godot-tgv.mjs` after updating `generated/tgv-sud-est-orange.png` in that UV folder. It creates/updates the separate **TGV SketchUp** catalog item (`tgv-sud-est-power-sketchup`), including the selectable orange livery. The existing `tgv-sud-est-power` entry and model are preserved. The original procedural model is also retained as `default-tgv-bogies-source.glb` in the source kit for repeatable bogie extraction.
+Run `node scripts/import-godot-tgv.mjs --version=v2` after updating `generated/tgv-sud-est-orange.png` in that version's UV folder. The default version is v2; `--version=v0` or `--version=v1` reproduces an older import. It creates/updates the separate **TGV SketchUp** catalog item (`tgv-sud-est-power-sketchup`), including the selectable orange livery. The existing `tgv-sud-est-power` entry and model are preserved. The original procedural model is retained as `v0/default-tgv-bogies-source.glb` for repeatable bogie extraction.
 
 The runtime model uses the coupling-envelope midpoint as its origin. The importer translates the authored body by **−0.945 m along game Z**, without scaling it, and registers asymmetric body supports at **+6.055 / −7.945 m**. Keep authoring around the bogie-midpoint origin described above; the importer performs this conversion. The new vehicle inherits the original TGV's physics and sound profile under its own catalog ID.
 
-The solid side grilles lie outside the paint selection, so the game's existing TGV lettering is retained as separate transparent decals on those panels. Glazing and hardware use the native material roles. The generated atlas and prompts, import report and seven-view review are saved under the source kit's `generated/` folder.
+From v1 onward, the side panels are included in the paint selection, so their TGV lettering comes directly from the atlas. The importer only adds the older transparent side decals when the underlying panel lies outside the paint map, as in v0. Glazing and hardware use the native material roles; copied bogies preserve the original TGV's materials. The generated atlas and prompts, import report and seven-view review are saved under each version's `generated/` folder.

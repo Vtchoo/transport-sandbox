@@ -1,0 +1,60 @@
+{
+  "version": "v1",
+  "source": "/D:/Documentos/DEV/projetos/transport-sandbox/.files/tgv/uv-paint-only/v1/tgv_power_car_v1-uv.glb",
+  "mappingSha256": "7e32fa60f11bd8ff448a859164abf044b7fbcd6dc1d6b84ddd42de9a5b67abcf",
+  "paintedTriangles": 346,
+  "solidTriangles": 532,
+  "skippedDegenerate": 0,
+  "defaultBogieTriangles": 5608,
+  "letteringTriangles": 0,
+  "bogies": [
+    {
+      "name": "bogie_0",
+      "station": 6.055,
+      "sourceOrigin": [
+        0,
+        0,
+        7
+      ]
+    },
+    {
+      "name": "bogie_1",
+      "station": -7.945,
+      "sourceOrigin": [
+        0,
+        0,
+        -7
+      ]
+    }
+  ],
+  "sourceSha256": "2c4add7c70f0c42ddd38c493c6c0a5db07df8d8a8e1f2fdb6c5cb5f1c6abd2b0",
+  "textureSha256": "15fbc4f818d5feebddb04e38fc31cfd456dc36eaf050c50319576eda8a7a9774",
+  "authoredOriginShift": 0.945,
+  "atlasSideLettering": [
+    {
+      "side": -1,
+      "mapped": true
+    },
+    {
+      "side": 1,
+      "mapped": true
+    }
+  ],
+  "bounds": {
+    "min": [
+      -1.4069999710083008,
+      0.29999990539550564,
+      -10.839427838134768
+    ],
+    "max": [
+      1.4069999710083008,
+      4.079999411010743,
+      11.074998870849612
+    ]
+  },
+  "bodySupports": {
+    "front": 6.055,
+    "rear": -7.945
+  },
+  "placementLength": 22.15
+}
