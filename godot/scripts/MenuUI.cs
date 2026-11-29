@@ -15,6 +15,7 @@ public partial class MenuUI : Control
     public Button StartButton = null!, Launch = null!;
     public Button LoadButton = null!;
     public LineEdit WorldName = null!;
+    public CheckBox UseAiModelledVehicles = null!;
     public WindowManager Windows = null!;
     public GameWindow Dialog = null!;
     public VBoxContainer Content = null!, Advanced = null!;
@@ -126,6 +127,8 @@ public partial class MenuUI : Control
         Label("WORLD NAME", Content, 9);
         WorldName = new LineEdit { Text = "New World", MaxLength = 80, CustomMinimumSize = new(0, 36) };
         Content.AddChild(WorldName);
+        UseAiModelledVehicles = new CheckBox { Text = "Use AI modelled vehicles", ButtonPressed = false };
+        Content.AddChild(UseAiModelledVehicles);
         var scroller = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = SizeFlags.ExpandFill };
         Label("Game setup", Content);
         Gap(Content, 4);

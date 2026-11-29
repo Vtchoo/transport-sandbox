@@ -453,7 +453,7 @@ public partial class TrainWindows : Node
         var shift = worldShift.Float();
         foreach (var view in Views.Values) view.Preview.Rebase(shift);
     }
-    private void RefreshCatalog()
+    public void RefreshCatalog()
     {
         var target = Destination();
         int count = 0;

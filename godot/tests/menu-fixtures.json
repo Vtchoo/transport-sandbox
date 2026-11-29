@@ -3,13 +3,18 @@
     "preset": 0,
     "gauge": 1435,
     "cars": [
-      "tgv-sud-est-power",
-      "tgv-sud-est-coach",
-      "tgv-sud-est-coach",
-      "tgv-sud-est-coach",
-      "tgv-sud-est-power"
+      "tgv-sud-est-power-sketchup",
+      "tgv-sud-est-end-coach-sketchup",
+      "tgv-sud-est-intermediate-coach-sketchup",
+      "tgv-sud-est-intermediate-coach-sketchup",
+      "tgv-sud-est-intermediate-coach-sketchup",
+      "tgv-sud-est-intermediate-coach-sketchup",
+      "tgv-sud-est-intermediate-coach-sketchup",
+      "tgv-sud-est-intermediate-coach-sketchup",
+      "tgv-sud-est-end-coach-sketchup",
+      "tgv-sud-est-power-sketchup"
     ],
-    "length": 99.30499999999999,
+    "length": 200.19,
     "cameras": [
       {
         "aspect": 1.7777777777777777,
@@ -17,7 +22,7 @@
         "position": [
           -7,
           2.8,
-          62.652499999999996
+          113.095
         ],
         "quaternion": [
           -0.017327389403080637,
@@ -32,7 +37,7 @@
         "position": [
           -6.720388274209832,
           2.8,
-          62.652499999999996
+          113.095
         ],
         "quaternion": [
           -0.017397701155402196,
@@ -47,7 +52,7 @@
         "position": [
           -7,
           2.8,
-          62.652499999999996
+          113.095
         ],
         "quaternion": [
           -0.017327389403080637,
@@ -62,7 +67,7 @@
         "position": [
           -6.720388274209832,
           2.8,
-          62.652499999999996
+          113.095
         ],
         "quaternion": [
           -0.017397701155402196,
@@ -77,7 +82,7 @@
         "position": [
           -4.242424242424242,
           2.8,
-          71.10249999999999
+          121.54499999999999
         ],
         "quaternion": [
           -0.01471251149418857,
@@ -92,7 +97,7 @@
         "position": [
           -3.962812516634074,
           2.8,
-          71.10249999999999
+          121.54499999999999
         ],
         "quaternion": [
           -0.01473561303565606,

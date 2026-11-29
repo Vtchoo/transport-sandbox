@@ -19,6 +19,8 @@ public static class SaveGameChecks
         check(Path.GetFileName(first) == "sao-paulo-railway" && Path.GetFileName(second) == "sao-paulo-railway_"
             && Path.GetFileName(third) == "sao-paulo-railway__", "World folders use safe slugs and repeated underscore collision suffixes");
         check(WorldSaveStore.Slug("../CON") == "world-con" && WorldSaveStore.Slug("/../") == "world", "World names cannot escape the saves folder or use reserved device names");
+        check(!System.Text.Json.JsonSerializer.Deserialize<GameSave>("{\"Version\":1}")!.UseAiModelledVehicles,
+            "Older snapshots without the AI vehicle option default to disabled");
         await Regions(check, first);
         await Snapshot(check, frame, parent, first);
         await MainWorkflow(check, frame, parent, root);
@@ -95,7 +97,9 @@ public static class SaveGameChecks
         var copy = new TrainEditor { Network = copyNetwork, Camera = camera, Catalog = editor.Catalog, Windows = windows }; parent.AddChild(copy); copy.SetProcess(false);
         try
         {
-            editor.AddVehicle("atsf-f7a"); int id = editor.Builder.Selected!.Id; editor.AddVehicle("atsf-coach", id);
+            editor.UseAiModelledVehicles = true;
+            editor.AddVehicle("tgv-sud-est-power"); int id = editor.Builder.Selected!.Id; editor.AddVehicle("tgv-sud-est-coach", id);
+            editor.UseAiModelledVehicles = false;
             editor.StartPlacement(id); editor.RefreshPreview(camera.UnprojectPosition(new(0, 0, 100)));
             check(editor.Valid && editor.CommitPreview(), "Save fixture places a composed train");
             var train = editor.Builder.Get(id); var parked = editor.Parked.Single();
@@ -142,8 +146,16 @@ public static class SaveGameChecks
         try
         {
             check(game.MenuUI.WorldName.Text == "New World" && game.MenuUI.LoadButton != null, "Menu exposes world naming and loading");
+            check(!game.MenuUI.UseAiModelledVehicles.ButtonPressed, "New worlds default to hiding AI vehicles");
             game.CreateGame("My Test World", new());
             game.World.SetProcess(false); game.TreeClearance.SetProcess(false); game.Trains.SetProcess(false); game.TrackEditor.SetProcess(false);
+            var ai = game.Vehicles.Get("tgv-sud-est-power");
+            check(ai.AiCreated && ai.DisplayName.StartsWith("[AI] ") && !game.Trains.Allows(ai, null)
+                && !game.TrainUI.CatalogButtons[ai.Id].Visible && !game.Vehicles.Get("tgv-sud-est-power-sketchup").AiCreated,
+                "Retired TGV is tagged and hidden; its handmade replacement stays available");
+            game.HUD.UseAiModelledVehicles.ButtonPressed = true;
+            check(game.UseAiModelledVehicles && game.Trains.Allows(ai, null) && game.TrainUI.CatalogButtons[ai.Id].Visible,
+                "World gameplay setting immediately enables AI catalog purchases");
             check(await game.SaveGame() && Path.GetFileName(game.WorldDirectory!) == "my-test-world", "New world creates a slug folder and a durable snapshot");
             game.TrackNetwork.AddNode(new(0, 0, 0));
             game._Process(301); check(await game.SaveGame(), "Five-minute autosave writes a snapshot");
@@ -171,6 +183,11 @@ public static class SaveGameChecks
             check(loaded.TrackNetwork.Nodes.Count == 1 && loaded.WorldName == "My Test World" && loaded.World.Chunks.Count == 0
                 && loaded.Generator.Backend.Regions != null && loaded.World.InitialReady != null,
                 "Main menu load restores the global world before streaming chunks and waits for the initial earthworks snapshot");
+            check(loaded.UseAiModelledVehicles && loaded.HUD.UseAiModelledVehicles.ButtonPressed && loaded.Trains.UseAiModelledVehicles,
+                "AI vehicle world option persists through disk save and restart");
+            loaded.HUD.UseAiModelledVehicles.ButtonPressed = false;
+            check(!loaded.CaptureGame().UseAiModelledVehicles && !loaded.TrainUI.CatalogButtons["tgv-sud-est-power"].Visible,
+                "Disabling AI vehicles updates the catalog and future snapshots");
         }
         finally { loaded.Free(); }
         await frame();

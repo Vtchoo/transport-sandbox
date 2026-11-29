@@ -27,7 +27,7 @@ const smoothAngle=smoothOption?Number(smoothOption.slice(15)):(settings.smoothAn
 assert.ok(Number.isFinite(smoothAngle)&&smoothAngle>=0&&smoothAngle<180,'Smooth angle must be 0 (disabled) or below 180 degrees');
 const target=new URL(`godot/assets/vehicles/${vehicleId}-1435.glb`,root);
 const bogieSource=new URL('.files/tgv/uv-paint-only/v0/default-tgv-bogies-source.glb',root);
-try{await access(bogieSource);}catch{await copyFile(new URL('godot/assets/vehicles/tgv-sud-est-power-1435.glb',root),bogieSource);}
+try{await access(bogieSource);}catch{await copyFile(new URL('godot/assets/vehicles/ai/tgv/tgv-sud-est-power-1435.glb',root),bogieSource);}
 const texture=new URL('generated/tgv-sud-est-orange.png',kit),png=await readFile(texture);
 assert.equal(png.subarray(1,4).toString(),'PNG');assert.equal(png.readUInt32BE(16),4096);assert.equal(png.readUInt32BE(20),4096);
 const readGlb=async path=>{
@@ -134,7 +134,9 @@ const binary=Buffer.concat(blocks),jb=Buffer.from(JSON.stringify(json)),jpad=Buf
 header.writeUInt32LE(0x46546c67);header.writeUInt32LE(2,4);header.writeUInt32LE(28+jpad.length+binary.length,8);header.writeUInt32LE(jpad.length,12);header.writeUInt32LE(0x4e4f534a,16);bh.writeUInt32LE(binary.length);bh.writeUInt32LE(0x004e4942,4);
 const catalogPath=new URL('godot/assets/vehicles/catalog.json',root),raw=await readFile(catalogPath,'utf8'),original=JSON.parse(raw).find(v=>v.id===(coach?'tgv-sud-est-coach':'tgv-sud-est-power'));assert.ok(original);
 const textureName=intermediate?'intermediate-coach-orange.png':coach?'end-coach-orange.png':'orange.png';
-const definition={...structuredClone(original),id:vehicleId,name:intermediate?'TGV intermediate coach SketchUp':coach?'TGV end coach SketchUp':'TGV SketchUp',models:{'1435':`res://assets/vehicles/${vehicleId}-1435.glb`},length:intermediate?18.700:coach?21.845:22.150,bodyLength:bounds.max.z-bounds.min.z,width:bounds.max.x-bounds.min.x,height:bounds.max.y,bogieCenters:halfSupports*2,bodySupports:{front,rear},runningGearWheelRadius:.46,liveryMaterial:'TGV paintable panels',liveries:[{id:'orange',name:'Sud-Est orange',texture:`res://assets/vehicles/liveries/tgv-sud-est/${textureName}`}],connections:{front:{type:intermediate?'tgv-pse-articulated':coach?'tgv-pse-power-rake':'coupler',gap:coach?0:.12,...(intermediate?{sharedBogie:true}:{})},rear:{type:coach?'tgv-pse-articulated':'tgv-pse-power-rake',gap:0,...(coach?{sharedBogie:true}:{})}}};
+const definition={...structuredClone(original),id:vehicleId,name:intermediate?'TGV intermediate coach':coach?'TGV end coach':'TGV',models:{'1435':`res://assets/vehicles/${vehicleId}-1435.glb`},length:intermediate?18.700:coach?21.845:22.150,bodyLength:bounds.max.z-bounds.min.z,width:bounds.max.x-bounds.min.x,height:bounds.max.y,bogieCenters:halfSupports*2,bodySupports:{front,rear},runningGearWheelRadius:.46,liveryMaterial:'TGV paintable panels',liveries:[{id:'orange',name:'Sud-Est orange',texture:`res://assets/vehicles/liveries/tgv-sud-est/${textureName}`}],connections:{front:{type:intermediate?'tgv-pse-articulated':coach?'tgv-pse-power-rake':'coupler',gap:coach?0:.12,...(intermediate?{sharedBogie:true}:{})},rear:{type:coach?'tgv-pse-articulated':'tgv-pse-power-rake',gap:0,...(coach?{sharedBogie:true}:{})}}};
+// The retired reference supplies dimensions/physics, never provenance for handmade imports.
+definition.aiCreated=false;
 await mkdir(new URL('godot/assets/vehicles/liveries/tgv-sud-est/',root),{recursive:true});
 await writeFile(target,Buffer.concat([header,jpad,bh,binary]));await copyFile(texture,new URL(`godot/assets/vehicles/liveries/tgv-sud-est/${textureName}`,root));
 let catalogOutput=updateArrayEntry(raw,definition.id,definition,original.id);

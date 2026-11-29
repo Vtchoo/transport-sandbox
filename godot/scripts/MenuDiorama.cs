@@ -41,8 +41,8 @@ public partial class MenuDiorama : Node3D
             throw new InvalidOperationException("No menu consists are configured.");
         if (Preset < 0)
             Preset = GD.RandRange(0, Definitions.Count - 1);
-        double Length(ConsistDefinition definition) => definition.Vehicles.Sum(item => Catalog.Get(item.Id).Length)
-            + Math.Max(0, definition.Vehicles.Count - 1) * ConsistVisual.CouplerGap;
+        double Length(ConsistDefinition definition) => TrainConnections.Length(definition.Vehicles
+            .Select((item, i) => new TrainItem(i + 1, Catalog.Get(item.Id), item.Reversed ? -1 : 1)).ToArray());
         _longestConsist = Definitions.Max(Length);
         _cameraFront = Length(Definitions[Preset]) / 2;
         WorldLighting.AddTo(this);

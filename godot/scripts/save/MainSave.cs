@@ -11,6 +11,14 @@ public partial class Main
     public string SavesRoot = "user://worlds";
     public string? WorldDirectory { get; private set; }
     public string WorldName { get; private set; } = "New World";
+    public bool UseAiModelledVehicles { get; private set; }
+    public void SetAiModelledVehicles(bool enabled)
+    {
+        UseAiModelledVehicles = enabled;
+        Trains.UseAiModelledVehicles = enabled;
+        HUD.UseAiModelledVehicles.SetPressedNoSignal(enabled);
+        TrainUI.RefreshCatalog();
+    }
     private Task<bool>? _saveTask;
     private double _autosave;
     private bool _leaving;
@@ -21,10 +29,11 @@ public partial class Main
         _saveMessage = new(); Interface.AddChild(_saveMessage);
         GetTree().AutoAcceptQuit = false;
     }
-    public void CreateGame(string name, WorldSettings settings)
+    public void CreateGame(string name, WorldSettings settings, bool useAiModelledVehicles = false)
     {
         try
         {
+            UseAiModelledVehicles = useAiModelledVehicles;
             WorldName = string.IsNullOrWhiteSpace(name) ? "New World" : name.Trim();
             WorldDirectory = WorldSaveStore.CreateWorldDirectory(ProjectSettings.GlobalizePath(SavesRoot), WorldName);
             StartWithSettings(settings); _ = SaveGame();
@@ -33,7 +42,7 @@ public partial class Main
     }
     public GameSave CaptureGame()
     {
-        var save = new GameSave { Name = WorldName, Settings = Generator.Settings, Camera = Camera.Capture() };
+        var save = new GameSave { Name = WorldName, UseAiModelledVehicles = UseAiModelledVehicles, Settings = Generator.Settings, Camera = Camera.Capture() };
         TrackNetwork.Capture(save); Trains.Capture(save); Industries?.Capture(save); return save;
     }
     public Task<bool> SaveGame()
@@ -70,6 +79,7 @@ public partial class Main
         var save = WorldSaveStore.Read(directory);
         foreach (var item in save.Trains.SelectMany(t => t.Items)) Vehicles.Get(item.Vehicle);
         WorldDirectory = directory; WorldName = save.Name;
+        UseAiModelledVehicles = save.UseAiModelledVehicles;
         StartWithSettings(save.Settings);
         TrackNetwork.Restore(save); Camera.Restore(save.Camera); Trains.Restore(save); Industries.Restore(save);
         World.InitialReady = () => !TreeClearance.IsPending;

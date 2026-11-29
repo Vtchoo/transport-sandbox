@@ -51,7 +51,7 @@ public partial class Main : Node3D
 			SettingsFile = MenuSettingsFile
 		};
 		Interface.AddChild(MenuUI);
-		MenuUI.StartRequested += settings => CreateGame(MenuUI.WorldName.Text, settings);
+		MenuUI.StartRequested += settings => CreateGame(MenuUI.WorldName.Text, settings, MenuUI.UseAiModelledVehicles.ButtonPressed);
 		MenuUI.LoadRequested += OpenLoadGames;
 		InitializeSaving();
 		AddChild(new DisplayShortcuts { Interface = Interface });
@@ -110,6 +110,8 @@ public partial class Main : Node3D
 		Interface.AddChild(PauseUI);
 		HUD = new()
 		{
+			AiVehiclesEnabled = UseAiModelledVehicles,
+			AiVehiclesChanged = SetAiModelledVehicles,
 			Camera = Camera,
 			World = World,
 			Editor = TrackEditor,
@@ -123,6 +125,7 @@ public partial class Main : Node3D
 		Interface.AddChild(HUD);
 		Trains = new()
 		{
+			UseAiModelledVehicles = UseAiModelledVehicles,
 			HoPhysics = settings.Physics == "ho",
 			SoundSettings = SoundSettings,
 			WorldSeed = settings.Seed,

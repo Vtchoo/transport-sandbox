@@ -2,10 +2,11 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://53xu6iqdmmw7"
-path="res://.godot/imported/tgv-sud-est-power-1435_2.png-bce6bf944de8441af5fe80bcd4d50b8e.ctex"
+uid="uid://dms8eh01h5cs0"
+path.s3tc="res://.godot/imported/tgv-sud-est-power-1435_1.png-361cbf029da4fa08ef0fd18a8d401a6b.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "785865551d4ac39c953de06dbe09f7d3"
@@ -13,12 +14,12 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/vehicles/tgv-sud-est-power-1435_2.png"
-dest_files=["res://.godot/imported/tgv-sud-est-power-1435_2.png-bce6bf944de8441af5fe80bcd4d50b8e.ctex"]
+source_file="res://assets/vehicles/ai/tgv/tgv-sud-est-power-1435_1.png"
+dest_files=["res://.godot/imported/tgv-sud-est-power-1435_1.png-361cbf029da4fa08ef0fd18a8d401a6b.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

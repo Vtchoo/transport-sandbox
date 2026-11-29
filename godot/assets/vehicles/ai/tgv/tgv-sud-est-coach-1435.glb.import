@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://be8odhpksi7ah"
-path="res://.godot/imported/tgv-sud-est-power-1435.glb-9002211eac20d6612fa6b826dd46057e.scn"
+uid="uid://v0ltaegfihc5"
+path="res://.godot/imported/tgv-sud-est-coach-1435.glb-56dc408fe4c37df47eea512f24040a33.scn"
 
 [deps]
 
-source_file="res://assets/vehicles/tgv-sud-est-power-1435.glb"
-dest_files=["res://.godot/imported/tgv-sud-est-power-1435.glb-9002211eac20d6612fa6b826dd46057e.scn"]
+source_file="res://assets/vehicles/ai/tgv/tgv-sud-est-coach-1435.glb"
+dest_files=["res://.godot/imported/tgv-sud-est-coach-1435.glb-56dc408fe4c37df47eea512f24040a33.scn"]
 
 [params]
 

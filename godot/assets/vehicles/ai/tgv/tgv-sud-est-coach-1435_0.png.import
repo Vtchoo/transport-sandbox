@@ -2,23 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dj48348itynl"
-path="res://.godot/imported/tgv-sud-est-power-1435_TGV Sud-Est orange.png-fc2ec291fa93c452039a128a46497365.ctex"
+uid="uid://bhp1l52onmvkk"
+path.s3tc="res://.godot/imported/tgv-sud-est-coach-1435_0.png-633931206be52123333fa518b5a25c2f.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "69270a3b568f693c63b8a2c2480b7644"
+"md5": "b9ea9e45e56e5c67f87d2761f5d55376"
 }
 
 [deps]
 
-source_file="res://assets/vehicles/tgv-sud-est-power-1435_TGV Sud-Est orange.png"
-dest_files=["res://.godot/imported/tgv-sud-est-power-1435_TGV Sud-Est orange.png-fc2ec291fa93c452039a128a46497365.ctex"]
+source_file="res://assets/vehicles/ai/tgv/tgv-sud-est-coach-1435_0.png"
+dest_files=["res://.godot/imported/tgv-sud-est-coach-1435_0.png-633931206be52123333fa518b5a25c2f.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -7,6 +7,7 @@ public sealed class GameSave
 {
     public int Version { get; set; } = 1;
     public string Name { get; set; } = "New World";
+    public bool UseAiModelledVehicles { get; set; }
     public DateTime SavedUtc { get; set; } = DateTime.UtcNow;
     public WorldSettings Settings { get; set; } = new();
     public SavedNode[] Nodes { get; set; } = Array.Empty<SavedNode>();

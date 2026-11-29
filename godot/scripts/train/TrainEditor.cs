@@ -62,6 +62,7 @@ public partial class TrainEditor : Node3D
     public MenuSmoke Smoke = null!;
     public TrainAudio Audio = null!;
     public SoundSettings SoundSettings = new();
+    public bool UseAiModelledVehicles;
     public override void _Ready() { Placement = new(Network); Network.Changed += TrackChanged; Network.Space.Rebased += Rebased; Instances = new() { Space = Network.Space }; AddChild(Instances); Smoke = new() { Camera = Camera }; AddChild(Smoke); Audio = new() { Settings = SoundSettings, ProcessPriority = 200, FrameUpdate = delta => { if (IsProcessing()) UpdateAudio(delta); } }; AddChild(Audio); Network.Space.Rebased += AudioRebased; }
     private void AudioRebased(TrackVector shift) => Audio.Rebase(shift);
     public override void _ExitTree() { Network.Changed -= TrackChanged; Network.Space.Rebased -= Rebased; Network.Space.Rebased -= AudioRebased; _interlocking?.Dispose(); Placement.Dispose(); _pathfinder.Dispose(); }
@@ -70,6 +71,7 @@ public partial class TrainEditor : Node3D
     public void Select(int id) { if (Builder.Selected?.Id != id) CancelPlacement(); Builder.Selected = Builder.Get(id); }
     public bool Allows(VehicleDefinition definition, TrainConsist? train)
     {
+        if (definition.AiCreated && !UseAiModelledVehicles) return false;
         if (train == null) return true;
         if (TrainConnections.Insertion(train.Items, new TrainItem(0, definition), train.Items.Count) == null) return false;
         var gauges = TrainBuilder.Gauges(train.Items.Select(i => i.Definition).Append(definition));
@@ -169,6 +171,8 @@ public partial class TrainEditor : Node3D
     }
     public bool AddVehicle(string id, int? target = null, int? index = null) => Edit("Add vehicle", () =>
     {
+        if (Catalog.Get(id).AiCreated && !UseAiModelledVehicles)
+            throw new InvalidOperationException("Enable AI modelled vehicles in this world's settings to buy this vehicle.");
         var train = target == null ? Builder.Create() : Builder.Get(target.Value);
         var definition = Catalog.Get(id); TrainBuilder.RequireStopped(train);
         if (TrainBuilder.Gauges(train.Items.Select(i => i.Definition).Append(definition)).Length == 0)

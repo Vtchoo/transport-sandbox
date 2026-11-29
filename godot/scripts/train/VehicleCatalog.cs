@@ -18,6 +18,7 @@ public sealed class VehicleDefinition
     public string LiveryMaterial { get; }
     public string? ResolveLivery(string? id) => Liveries.Count == 0 ? null : Liveries.FirstOrDefault(l => l.Id == id)?.Id ?? Liveries[0].Id;
     public string DisplayName { get; }
+    public bool AiCreated { get; }
     public string Kind { get; }
     public string Thumbnail { get; }
     public double Width { get; }
@@ -51,7 +52,9 @@ public sealed class VehicleDefinition
     {
         Id = data.GetProperty("id").GetString()!;
         Length = data.GetProperty("length").GetDouble();
-        DisplayName = data.GetProperty("name").GetString()!;
+        AiCreated = data.TryGetProperty("aiCreated", out var ai) && ai.GetBoolean();
+        var name = data.GetProperty("name").GetString()!;
+        DisplayName = AiCreated && !name.StartsWith("[AI] ") ? "[AI] " + name : name;
         Kind = data.GetProperty("kind").GetString()!;
         if (data.TryGetProperty("cargo", out var cargo))
         {

@@ -11,7 +11,7 @@ public static class TgvImportChecks
     {
         var catalog=VehicleCatalog.Load();var definition=catalog.Get("tgv-sud-est-power-sketchup");
         var original=catalog.Get("tgv-sud-est-power");
-        check(definition.DisplayName=="TGV SketchUp" && definition.Models[1435]!=original.Models[1435] && Math.Abs(original.Length-19)<1e-9,"TGV SketchUp is a separate catalog item and preserves the existing TGV");
+        check(definition.DisplayName=="TGV" && definition.Models[1435]!=original.Models[1435] && Math.Abs(original.Length-19)<1e-9,"TGV is a separate catalog item and preserves the existing TGV");
         check(definition.Physics==original.Physics,"New TGV inherits the existing power car physics");
         check(Math.Abs(definition.Length-22.15)<1e-9 && Math.Abs(definition.BogieCenters-14)<1e-9,"TGV preserves its full coupling envelope and prototype bogie spacing");
         check(definition.BodySupports is { } s && Math.Abs(s.Front-6.055)<1e-9 && Math.Abs(s.Rear+7.945)<1e-9,"TGV keeps asymmetric supports about the coupling-envelope centre");

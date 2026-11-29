@@ -21,6 +21,9 @@ public partial class GameHUD : Control
     public WindowManager? SettingsManager;
     public HSlider MasterVolume = null!, EngineVolume = null!, WheelVolume = null!, CurveVolume = null!;
     public CheckBox MuteSound = null!;
+    public CheckBox UseAiModelledVehicles = null!;
+    public bool AiVehiclesEnabled;
+    public Action<bool> AiVehiclesChanged = _ => { };
     public PanelContainer ActionBar = null!, DebugPanel = null!;
     public Button BuildButton = null!, VehiclesButton = null!, TrainsButton = null!, StationsButton = null!, CameraButton = null!, ViewButton = null!, MenuButton = null!;
     public Button IndustriesButton = null!;
@@ -208,6 +211,10 @@ public partial class GameHUD : Control
         _gameplayRoot.AddChild(back);
         back.Pressed += () => { _gameplayRoot.Hide(); _settingsRoot.Show(); SettingsWindow.RefreshFocus(); gameplay.GrabFocus(); };
         UiSkin.Label(_gameplayRoot, "Gameplay", 18, "e8eddf");
+        UiSkin.Label(_gameplayRoot, "SAVED WORLD", 9, "c0cbbd");
+        UseAiModelledVehicles = new CheckBox { Text = "Use AI modelled vehicles", ButtonPressed = AiVehiclesEnabled };
+        _gameplayRoot.AddChild(UseAiModelledVehicles);
+        UseAiModelledVehicles.Toggled += enabled => AiVehiclesChanged(enabled);
         UiSkin.Label(_gameplayRoot, "CAMERA MODE", 9, "c0cbbd");
         CameraMode = new();
         CameraMode.AddItem("Overlook (default)");

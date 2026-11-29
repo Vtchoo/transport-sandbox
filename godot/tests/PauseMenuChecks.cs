@@ -14,7 +14,7 @@ public static class PauseMenuChecks
         try
         {
             check(menu.Window.Body.GetChildren().OfType<Button>().Select(b => b.Text)
-                .SequenceEqual(new[] { "Resume", "Save game", "Quit to menu", "Quit game" }), "Pause menu exposes the four requested actions in order");
+                .SequenceEqual(new[] { "Resume", "Settings", "Save game", "Quit to menu", "Quit game" }), "Pause menu exposes settings alongside resume, save and quit actions");
             check(!menu.Window.Collapsible && !menu.Window.Minimizable && !menu.IsOpen, "Pause menu starts hidden without collapse/minimize controls");
             menu.Open();
             check(parent.GetTree().Paused && !gameplay.CanProcess() && menu.CanProcess() && menu.ResumeButton.CanProcess(),

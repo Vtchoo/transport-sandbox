@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c2ebeo4j6wmfb"
-path.s3tc="res://.godot/imported/tgv-sud-est-power-1435_0.png-93be94ce8eab5620d81d678af0e9fa48.s3tc.ctex"
+uid="uid://hhu0tnrqt3iu"
+path.s3tc="res://.godot/imported/tgv-sud-est-coach-1435_1.png-f1572a4ce72470d4e6277fe5ca157281.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "785865551d4ac39c953de06dbe09f7d3"
+"md5": "b9ea9e45e56e5c67f87d2761f5d55376"
 }
 
 [deps]
 
-source_file="res://assets/vehicles/tgv-sud-est-power-1435_0.png"
-dest_files=["res://.godot/imported/tgv-sud-est-power-1435_0.png-93be94ce8eab5620d81d678af0e9fa48.s3tc.ctex"]
+source_file="res://assets/vehicles/ai/tgv/tgv-sud-est-coach-1435_1.png"
+dest_files=["res://.godot/imported/tgv-sud-est-coach-1435_1.png-f1572a4ce72470d4e6277fe5ca157281.s3tc.ctex"]
 
 [params]
 

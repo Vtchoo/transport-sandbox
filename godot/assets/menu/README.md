@@ -18,9 +18,16 @@ Add an entry to `consists.json` to add a menu train:
 ```
 
 Vehicle IDs and supported gauges come from `../vehicles/catalog.json`. Each vehicle keeps
-its imported metre-scale geometry. Length, 0.12 m coupler gaps, station length and camera
+its imported metre-scale geometry. Length, connection-specific gaps, station length and camera
 framing are derived from the actual consist. `reversed` turns an individual vehicle 180 degrees.
 The menu chooses a random entry at startup. No scene export or code change is needed.
+
+The TGV preset uses the imported power cars, two end coaches and six intermediate
+coaches (200.190 m), with shared bogies and outward-facing power cars. The retired
+procedural TGV is retained under `../vehicles/ai/tgv/` for saved trains. It is tagged
+`aiCreated` in the catalog and offered for purchase only in worlds that enable
+**Use AI modelled vehicles**. That per-world option defaults to false for new and
+older saves and can be toggled under Settings > Gameplay > Saved world.
 
 ## Union Pacific formation
 

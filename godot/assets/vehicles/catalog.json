@@ -510,6 +510,7 @@
   },
   {
     "id": "tgv-sud-est-power",
+    "aiCreated": true,
     "name": "TGV Sud-Est power car",
     "kind": "locomotive",
     "length": 19,
@@ -527,14 +528,14 @@
       1435
     ],
     "models": {
-      "1435": "res://assets/vehicles/tgv-sud-est-power-1435.glb"
+      "1435": "res://assets/vehicles/ai/tgv/tgv-sud-est-power-1435.glb"
     },
     "exhausts": [],
     "thumbnail": "res://assets/vehicles/thumbnails/tgv-sud-est-power.svg"
   },
   {
     "id": "tgv-sud-est-power-sketchup",
-    "name": "TGV SketchUp",
+    "name": "TGV",
     "kind": "locomotive",
     "length": 22.15,
     "bodyLength": 21.91442670898438,
@@ -581,6 +582,7 @@
   },
   {
 	"id": "tgv-sud-est-coach",
+  "aiCreated": true,
 	"name": "TGV Sud-Est passenger coach",
 	"kind": "coach",
 	"length": 20.275,
@@ -598,14 +600,14 @@
 	  1435
 	],
 	"models": {
-	  "1435": "res://assets/vehicles/tgv-sud-est-coach-1435.glb"
+	  "1435": "res://assets/vehicles/ai/tgv/tgv-sud-est-coach-1435.glb"
 	},
 	"exhausts": [],
 	"thumbnail": "res://assets/vehicles/thumbnails/tgv-sud-est-coach.svg"
   },
   {
     "id": "tgv-sud-est-intermediate-coach-sketchup",
-    "name": "TGV intermediate coach SketchUp",
+    "name": "TGV intermediate coach",
     "kind": "coach",
     "length": 18.7,
     "bodyLength": 18.29999926757813,
@@ -654,7 +656,7 @@
   },
   {
     "id": "tgv-sud-est-end-coach-sketchup",
-    "name": "TGV end coach SketchUp",
+    "name": "TGV end coach",
     "kind": "coach",
     "length": 21.845,
     "bodyLength": 21.44499954833985,
