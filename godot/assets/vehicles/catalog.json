@@ -603,6 +603,55 @@
 	"thumbnail": "res://assets/vehicles/thumbnails/tgv-sud-est-coach.svg"
   },
   {
+    "id": "tgv-sud-est-intermediate-coach-sketchup",
+    "name": "TGV intermediate coach SketchUp",
+    "kind": "coach",
+    "length": 18.7,
+    "bodyLength": 18.29999926757813,
+    "width": 2.8139999420166015,
+    "height": 3.499624758911136,
+    "bogieCenters": 18.7,
+    "physics": {
+      "massKg": 31125,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 75
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/tgv-sud-est-intermediate-coach-sketchup-1435.glb"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/thumbnails/tgv-sud-est-coach.svg",
+    "bodySupports": {
+      "front": 9.35,
+      "rear": -9.35
+    },
+    "runningGearWheelRadius": 0.46,
+    "liveryMaterial": "TGV paintable panels",
+    "liveries": [
+      {
+        "id": "orange",
+        "name": "Sud-Est orange",
+        "texture": "res://assets/vehicles/liveries/tgv-sud-est/intermediate-coach-orange.png"
+      }
+    ],
+    "connections": {
+      "front": {
+        "type": "tgv-pse-articulated",
+        "gap": 0,
+        "sharedBogie": true
+      },
+      "rear": {
+        "type": "tgv-pse-articulated",
+        "gap": 0,
+        "sharedBogie": true
+      }
+    }
+  },
+  {
     "id": "tgv-sud-est-end-coach-sketchup",
     "name": "TGV end coach SketchUp",
     "kind": "coach",

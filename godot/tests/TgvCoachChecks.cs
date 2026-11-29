@@ -27,16 +27,15 @@ public static class TgvCoachChecks
         var poses = TrainConnections.Straight(train.Items, Vector3.Zero, Vector3.Back);
         check(poses[1].Rear.DistanceTo(poses[2].Rear) < .0001f, "Opposite-facing end coaches use exactly the same shared support");
         check(poses[1].RearBogieVisible && !poses[2].RearBogieVisible, "Only one coach owns the visible bogie at the shared joint");
-        var raw = JsonData.Read("res://assets/vehicles/catalog.json").EnumerateArray().First(v => v.GetProperty("id").GetString() == coach.Id);
-        var data = System.Text.Json.Nodes.JsonNode.Parse(raw.GetRawText())!;
-        data["id"] = "test-intermediate"; data["length"] = 18.7; data["bogieCenters"] = 18.7;
-        data["bodySupports"] = System.Text.Json.Nodes.JsonNode.Parse("{\"front\":9.35,\"rear\":-9.35}");
-        data["connections"] = System.Text.Json.Nodes.JsonNode.Parse("{\"front\":{\"type\":\"tgv-pse-articulated\",\"sharedBogie\":true},\"rear\":{\"type\":\"tgv-pse-articulated\",\"sharedBogie\":true}}");
-        using var document = JsonDocument.Parse(data.ToJsonString()); var intermediate = new VehicleDefinition(document.RootElement);
+        var intermediate = catalog.Get("tgv-sud-est-intermediate-coach-sketchup");
+        check(intermediate.BodySupports is { Front: 9.35, Rear: -9.35 } && Math.Abs(intermediate.Length - 18.7) < 1e-9,
+            "Imported intermediate coach retains 18.700 m pitch and symmetric shared supports");
+        check(intermediate.FrontConnection.SharedBogie && intermediate.RearConnection.SharedBogie,
+            "Intermediate coach uses shared articulated connections at both ends");
         var rake = new TrainConsist(); rake.Items.Add(new(1, power)); rake.Items.Add(new(2, coach));
         for (int i = 0; i < 6; i++) rake.Items.Add(new(3 + i, intermediate));
         rake.Items.Add(new(9, coach, -1)); rake.Items.Add(new(10, power, -1));
-        check(Math.Abs(rake.Length - 200.19) < 1e-8, "Generic intermediate metadata preserves the full-set 200.190 m envelope");
+        check(Math.Abs(rake.Length - 200.19) < 1e-8, "Imported intermediate coaches preserve the full-set 200.190 m envelope");
         const double radius = 150;
         TrainSample Circle(double distance)
         {
@@ -81,6 +80,29 @@ public static class TgvCoachChecks
             check(shiftedA.Rear.DistanceTo(shiftedB.Rear) < .0001 && !shiftedB.RearBogieVisible, "Origin rebasing retains joint position and ownership");
             var legacy = new TrainConsist(); legacy.Items.Add(new(1, catalog.Get("tgv-sud-est-coach"))); legacy.Items.Add(new(2, catalog.Get("tgv-sud-est-coach")));
             check(Math.Abs(legacy.Length - (2 * legacy.Items[0].Definition.Length + .12)) < 1e-8, "Existing conventional vehicles retain their original gap behaviour");
+            var formation = ConsistVisual.Create(catalog, new ConsistDefinition("imported-tgv-set", 1435,
+                rake.Items.Select(i => new ConsistItem(i.Definition.Id, i.Facing < 0)).ToArray()), posed: true);
+            var formationBatches = new TrainInstances();
+            parent.AddChild(formation); parent.AddChild(formationBatches);
+            try
+            {
+                formationBatches.Sync(formation.PosedVehicles);
+                check(formationBatches.GetChildren().OfType<MultiMeshInstance3D>().Sum(m => m.Multimesh.InstanceCount) == 23,
+                    "Ten imported vehicles render ten bodies and thirteen bogies");
+                var middle = formation.PosedVehicles[2];
+                check(middle.Vehicle.Model.FindChild("bogie_0", true, false) is Node3D { Visible: false }
+                    && middle.Vehicle.Model.FindChild("bogie_1", true, false) is Node3D { Visible: true },
+                    "Intermediate coach shares its front bogie and owns its rear joint bogie");
+                var materials = middle.Vehicle.Model.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>()
+                    .SelectMany(m => Enumerable.Range(0, m.Mesh.GetSurfaceCount()).Select(m.GetActiveMaterial)).OfType<StandardMaterial3D>();
+                check(materials.Any(m => m.ResourceName == intermediate.LiveryMaterial && m.AlbedoTexture == GD.Load<Texture2D>(intermediate.Liveries[0].Texture)),
+                    "Imported intermediate coach uses its independent native livery texture");
+                var onTrack = placement.Poses(rake, new(edge.Id, .5));
+                for (int i = 1; i < 8; i++)
+                    check(onTrack[i].Rear.DistanceTo(i == 7 ? onTrack[i + 1].Rear : onTrack[i + 1].Front) < .0001,
+                        "Production placement keeps imported joint " + i + " coincident");
+            }
+            finally { formationBatches.QueueFree(); formation.QueueFree(); }
             await frame();
         }
         finally { foreach (var visual in visuals) visual?.QueueFree(); batches.QueueFree(); await frame(); }

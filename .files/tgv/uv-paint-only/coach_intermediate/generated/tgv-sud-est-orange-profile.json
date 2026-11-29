@@ -1,0 +1,13 @@
+{
+  "referenceMapping": ".files\\tgv\\uv-paint-only\\coach_end\\v0\\tgv_coach_end_v0-uv-map.json",
+  "referenceTexture": ".files\\tgv\\uv-paint-only\\coach_end\\v0\\generated\\tgv-sud-est-orange.png",
+  "mapping": ".files\\tgv\\uv-paint-only\\coach_intermediate\\tgv_coach_intermediate_v0-uv-map.json",
+  "paintedTriangles": 136,
+  "heightProfileStepMetres": 0.002,
+  "roofColorRgb": [
+    124,
+    124,
+    124
+  ],
+  "geometryAndUvsChanged": false
+}

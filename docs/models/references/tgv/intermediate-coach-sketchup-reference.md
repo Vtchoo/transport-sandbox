@@ -84,6 +84,8 @@ Keep both sides in long, recognizable islands at the same texel scale, plus roof
 
 ## Reference scale and delivery checklist
 
+The first intermediate asset is now imported as **TGV intermediate coach SketchUp**. Its kit is `.files/tgv/uv-paint-only/coach_intermediate/`, with the final editable texture in `generated/tgv-sud-est-orange.png`. Rebuild using `node scripts/import-godot-tgv.mjs --vehicle=coach-intermediate --version=v0`. Both connection interfaces are `tgv-pse-articulated` with shared bogies and zero added gap. The body geometry and UVs retain their authored dimensions; the 18.700 m articulation pitch is not used to stretch the approximately 18.300 m shell. The livery is transferred from the approved end coach by physical height and aligned with the mirrored-side script. Both rendered sides and numerical stripe heights are checked. Class-specific and bar variants remain separate assets to model later.
+
 For an unchanged Trainiax **1:55** image, use **0.0188148148 m per pixel**; 18.700 m is about **993.898 px**. If it was resized, use `18.700 / measured_joint_span_px`. See the [shared conversion table and SketchUp import steps](../../sketchup-reference.md#trainiax-drawings-pixels-to-real-metres). Calibrate between articulation centres, not between the visible body ends.
 
 Deliver separate files such as `tgv_intermediate_coach_r5_v0.skp` / `.dae`, `tgv_intermediate_coach_r2_v0` and `tgv_bar_coach_r4_v0`, plus a note naming the coach, era and support coordinates. Export triangulated COLLADA with hierarchy preserved; exclude edges, hidden geometry, two-sided faces, reference drawings and temporary bogie instances. Keep texture maps enabled if used.

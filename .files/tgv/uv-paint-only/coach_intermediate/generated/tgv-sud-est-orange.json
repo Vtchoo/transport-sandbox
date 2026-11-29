@@ -1,0 +1,12 @@
+{
+  "source": ".files\\tgv\\uv-paint-only\\coach_intermediate\\generated\\tgv-sud-est-orange-profile.png",
+  "output": ".files\\tgv\\uv-paint-only\\coach_intermediate\\generated\\tgv-sud-est-orange.png",
+  "targetIsland": 1,
+  "matchedTriangles": 52,
+  "paintPixels": 2552300,
+  "bleedPixels": 0,
+  "changedPixels": 530072,
+  "windowInteriorsPreserved": true,
+  "otherMappedIslandsPreserved": true,
+  "geometryAndUvsChanged": false
+}
