@@ -4,11 +4,19 @@ using System.Collections.Generic;
 
 namespace TransportSandbox;
 
-public sealed record ExhaustOutlet(Vector3 Position, bool Steam, double? IdleRate = null, double Effort = 0);
+// Direction is body-local in the catalog and world-space after posing the vehicle.
+// LaunchSpeed is the idle exit speed in metres/second; effort adds the exhaust blast.
+public sealed record ExhaustOutlet(Vector3 Position, bool Steam, double? IdleRate = null, double Effort = 0,
+    Vector3? Direction = null, double? LaunchSpeed = null)
+{
+    public Vector3 EmissionDirection => Direction is { } direction && direction.IsFinite() && direction.LengthSquared() > .000001f
+        ? direction.Normalized() : Vector3.Up;
+}
 public sealed class SmokeParticle
 {
     public Vector3 Position, Velocity;
     public double Age, Life, Radius, Density, Shade, Growth, Phase;
+    public bool Steam;
 }
 public partial class MenuSmoke : Node3D
 {
@@ -78,25 +86,31 @@ public partial class MenuSmoke : Node3D
                 _carry[i] = 0;
                 continue;
             }
-            _carry[i] += dt * Math.Max(0, (outlet.IdleRate ?? (steam ? 2.2 : 1.2)) + effort * (steam ? 31 : 18));
+            // Keep per-locomotive outlet balancing (including Big Boy's two stacks),
+            // but give every steam engine a continuous, substantial plume even at idle.
+            double idleRate = (outlet.IdleRate ?? (steam ? 2.2 : 1.2)) * (steam ? 6 : 1);
+            _carry[i] += dt * Math.Max(0, idleRate + effort * (steam ? 56 : 18));
             int amount = (int)Math.Floor(_carry[i]);
             _carry[i] -= amount;
             for (int puff = 0; puff < amount; puff++)
             {
                 if (Particles.Count >= 256)
                     break;
-                var p = new SmokeParticle { Position = position };
+                var p = new SmokeParticle { Position = position, Steam = steam };
                 p.Position.X += (float)((RandomValue() - 0.5) * 0.14);
                 p.Position.Z += (float)((RandomValue() - 0.5) * 0.14);
                 p.Velocity = velocity * .12f;
                 p.Velocity.X += (float)((RandomValue() - 0.5) * 0.5);
-                p.Velocity.Y += (float)((steam ? 1.4 : 1) + effort * (steam ? 3 : 1.8) + RandomValue() * 0.5);
+                // Launch away from the stack, then let the existing drag gradually
+                // blend this momentum into the ambient wind and buoyant rise.
+                double exitSpeed = Math.Max(0, outlet.LaunchSpeed ?? (steam ? 4.5 : 1));
+                p.Velocity += outlet.EmissionDirection * (float)(exitSpeed + effort * (steam ? 6 : 1.8) + RandomValue() * .5);
                 p.Velocity.Z += (float)((RandomValue() - 0.5) * 0.5);
-                p.Life = 2.4 + effort * .7 + RandomValue() * 1.2;
-                p.Radius = 0.12 + effort * .09 + RandomValue() * 0.1;
-                p.Density = (steam ? 0.1 : 0.065) + effort * (steam ? .44 : .24);
-                p.Shade = (steam ? 0.43 : 0.32) - effort * (steam ? .28 : .14);
-                p.Growth = (steam ? 0.28 : 0.18) + effort * .3;
+                p.Life = (steam ? 4.2 : 2.4) + effort * (steam ? 1.2 : .7) + RandomValue() * (steam ? 1.6 : 1.2);
+                p.Radius = (steam ? .28 : .12) + effort * (steam ? .16 : .09) + RandomValue() * (steam ? .16 : .1);
+                p.Density = (steam ? .62 : .065) + effort * (steam ? .30 : .24);
+                p.Shade = (steam ? .30 : .32) - effort * (steam ? .15 : .14);
+                p.Growth = (steam ? .65 : .18) + effort * (steam ? .5 : .3);
                 p.Phase = RandomValue() * Math.Tau;
                 Particles.Add(p);
             }
@@ -123,7 +137,8 @@ public partial class MenuSmoke : Node3D
             var p = Particles[index];
             double age = p.Age / p.Life, size = p.Radius + p.Age * p.Growth;
             double depth = Math.Max(0.1, -(Camera.GlobalTransform.AffineInverse() * p.Position).Z), pixelScale = GetViewport().GetVisibleRect().Size.Y / Math.Tan(Camera.Fov * Math.PI / 360) / depth;
-            size = Math.Min(size, 128 / pixelScale);
+            // The previous close-camera cap made expanding steam puffs look tiny.
+            size = Math.Min(size, (p.Steam ? 384 : 128) / pixelScale);
             double alpha = p.Density * Math.Min(1, p.Age / 0.1) * Math.Pow(1 - age, 1.6), shade = p.Shade + age * 0.25;
             int start = index * 4;
             for (int c = 0; c < 4; c++)

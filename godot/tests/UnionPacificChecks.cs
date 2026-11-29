@@ -66,6 +66,8 @@ public static class UnionPacificChecks
             check(menu.Arrived && menu.ArrivalSpeed == 0, "Complete formation arrives and stops at the menu station");
             check(menu.Train.Vehicles.All(v => v.Scale == Vector3.One && v.Model.Scale == Vector3.One), "Menu retains all real vehicle dimensions");
             check(menu.Train.PosedVehicles.All(v => v.Pose != null), "All cars are posed using the game placement system");
+            for (int i = 0; i < 240; i++) menu.Smoke.Advance(1.0 / 60);
+            menu.Smoke._Process(0);
             for (int i = 0; i < 5; i++) await frame();
             if (DisplayServer.GetName() != "headless")
             {

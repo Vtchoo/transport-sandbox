@@ -162,7 +162,8 @@ public partial class ConsistVisual : Node3D
             foreach (var outlet in vehicle.Definition.Exhausts)
                 yield return outlet with
                 {
-                    Position = vehicle.GlobalTransform * outlet.Position
+                    Position = vehicle.GlobalTransform * outlet.Position,
+                    Direction = outlet.Direction != null || outlet.Steam ? vehicle.GlobalBasis * outlet.EmissionDirection : null
                 };
     }
 }

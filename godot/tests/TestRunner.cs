@@ -43,6 +43,9 @@ public partial class TestRunner : Node
             string suite = _args.GetValueOrDefault("suite", "all");
             switch (suite)
             {
+                case "exhaust":
+                    ExhaustChecks.Run(Check, this);
+                    break;
                 case "union-pacific-author":
                     UnionPacificPassengerModels.Export();
                     break;
@@ -395,8 +398,14 @@ public partial class TestRunner : Node
             for (int i = 0; i < 60; i++)
                 diorama.Smoke.Advance(1.0 / 60);
             var smoke = reference.GetProperty("smoke");
-            Check(diorama.Smoke.Particles.Count == smoke.GetArrayLength(), "Idle exhaust count matches source");
-            for (int i = 0; i < Math.Min(smoke.GetArrayLength(), diorama.Smoke.Particles.Count); i++)
+            bool steamExhaust = diorama.Smoke.Outlets.Any(outlet => outlet.Steam);
+            if (steamExhaust)
+                Check(diorama.Smoke.Particles.Count > smoke.GetArrayLength()
+                    && diorama.Smoke.Particles.All(p => p.Steam && p.Density >= .36 && p.Life >= 4.2 && p.Growth >= .65),
+                    "Steam menu engines emit a denser, larger, longer-lived plume at idle");
+            else
+                Check(diorama.Smoke.Particles.Count == smoke.GetArrayLength(), "Diesel idle exhaust count still matches source");
+            for (int i = 0; !steamExhaust && i < Math.Min(smoke.GetArrayLength(), diorama.Smoke.Particles.Count); i++)
             {
                 var particle = diorama.Smoke.Particles[i];
                 var expected = smoke[i];

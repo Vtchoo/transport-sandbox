@@ -95,7 +95,10 @@ public partial class PosedVehicleVisual : Node3D
         {
             var local = outlet.Position;
             if (Definition.Sections.Count > 0) local.Z -= (float)Definition.Sections[0].Offset;
-            yield return outlet with { Position = body.GlobalTransform * local };
+            yield return outlet with {
+                Position = body.GlobalTransform * local,
+                Direction = outlet.Direction != null || outlet.Steam ? body.GlobalBasis * outlet.EmissionDirection : null
+            };
         }
     }
     private AnimationPlayer[]? _runningGear;

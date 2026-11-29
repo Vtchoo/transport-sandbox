@@ -103,7 +103,9 @@ public sealed class VehicleDefinition
         foreach (var outlet in exhaustData.EnumerateArray())
             exhausts.Add(new(JsonData.Vector(outlet.GetProperty("position")),
                 outlet.GetProperty("kind").GetString() == "steam",
-                outlet.TryGetProperty("idleRate", out var rate) ? rate.GetDouble() : null));
+                outlet.TryGetProperty("idleRate", out var rate) ? rate.GetDouble() : null,
+                Direction: outlet.TryGetProperty("direction", out var direction) ? JsonData.Vector(direction) : null,
+                LaunchSpeed: outlet.TryGetProperty("launchSpeed", out var launchSpeed) ? launchSpeed.GetDouble() : null));
         Exhausts = exhausts;
     }
 }
