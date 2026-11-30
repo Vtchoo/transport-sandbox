@@ -62,6 +62,7 @@ public partial class TrainEditor : Node3D
     public MenuSmoke Smoke = null!;
     public TrainAudio Audio = null!;
     public SoundSettings SoundSettings = new();
+    public RenderViews? RenderViews;
     public bool UseAiModelledVehicles;
     public override void _Ready() { Placement = new(Network); Network.Changed += TrackChanged; Network.Space.Rebased += Rebased; Instances = new() { Space = Network.Space }; AddChild(Instances); Smoke = new() { Camera = Camera }; AddChild(Smoke); Audio = new() { Settings = SoundSettings, ProcessPriority = 200, FrameUpdate = delta => { if (IsProcessing()) UpdateAudio(delta); } }; AddChild(Audio); Network.Space.Rebased += AudioRebased; }
     private void AudioRebased(TrackVector shift) => Audio.Rebase(shift);
@@ -388,7 +389,7 @@ public partial class TrainEditor : Node3D
         AdvanceMovement(delta, interpolate: DiagnosticInterpolation);
         using (FrameProbe.Measure("cargo.sync")) if (SyncCargo()) SyncInstances();
         using (FrameProbe.Measure("smoke.outlets"))
-        { Smoke.Outlets.Clear(); Smoke.Outlets.AddRange(Parked.SelectMany(p => p.Visuals.SelectMany(v => v.Exhausts()).Select(o => o with { Effort = p.Effort }))); }
+        { Smoke.Outlets.Clear(); Smoke.Outlets.AddRange(Parked.SelectMany(p => p.Visuals.Where(v => v.RenderLayers != 0).SelectMany(v => v.Exhausts()).Select(o => o with { Effort = p.Effort }))); }
         _trackTimer += delta;
         if (_trackDirty && _trackTimer >= .25) { _trackDirty = false; _trackTimer = 0; Revalidate(); }
         if (Placing)
@@ -435,6 +436,7 @@ public partial class TrainEditor : Node3D
         float best = float.PositiveInfinity; int? id = null;
         foreach (var parked in Parked)
             foreach (var visual in parked.Visuals)
+                if ((visual.RenderLayers & Camera.CullMask) != 0)
                 foreach (var mesh in Meshes(visual))
                 {
                     var inverse = mesh.GlobalTransform.AffineInverse(); var local = inverse * origin; var ray = inverse.Basis * direction;

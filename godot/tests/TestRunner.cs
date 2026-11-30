@@ -135,6 +135,9 @@ public partial class TestRunner : Node
                     await SavePerformance.Run(Frame, this, _args.GetValueOrDefault("phase", "simulation"), _args.GetValueOrDefault("save", "res://.godot/stutter-profile"));
                     await Frames(); GC.Collect(); GC.WaitForPendingFinalizers(); await Frames();
                     break;
+                case "render-distance":
+                    await RenderDistanceChecks.Run(Check, Frame, this);
+                    break;
                 case "station-reservation-save":
                     await StationReservationChecks.Run(Check, Frame, this, _args.GetValueOrDefault("save"));
                     break;
@@ -191,6 +194,7 @@ public partial class TestRunner : Node
                     await RoutingInvalidationChecks.Benchmark(Check);
                     break;
                 case "all":
+                    await RenderDistanceChecks.Run(Check, Frame, this);
                     await IndustryChecks.Run(Check, Frame, this);
                     await CargoChecks.Run(Check, Frame, this);
                     await TrainLiveryChecks.Run(Check, Frame, this);
@@ -249,6 +253,7 @@ public partial class TestRunner : Node
                     await GridSpacingChecks.Run(Check, Frame, this);
                     break;
                 case "train":
+                    await RenderDistanceChecks.Run(Check, Frame, this);
                     GetTree().Root.Size = new(1280, 800);
                     await Frames();
                     await TrainPlacementChecks.Run(Check, Frame, this);

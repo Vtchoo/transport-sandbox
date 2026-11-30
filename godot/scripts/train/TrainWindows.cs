@@ -250,6 +250,8 @@ public partial class TrainWindows : Node
         view.Window.Body.AddChild(view.Overview);
         view.Preview = new();
         view.Overview.AddChild(view.Preview);
+        Editor.RenderViews?.Register(view.Preview.Camera, () => view.Preview.SharedWorld
+            && view.Window.Visible && !view.Window.IsCollapsed && !view.EditTab && !view.RoutesTab && !view.DebugTab);
         var tools = new HBoxContainer();
         view.Overview.AddChild(tools);
         view.Run = Button(tools, "", () => Editor.ToggleRunning(train.Id), "play", "Start train");

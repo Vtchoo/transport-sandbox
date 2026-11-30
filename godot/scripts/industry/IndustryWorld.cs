@@ -103,7 +103,8 @@ public partial class IndustryWorld : Node3D
             var container = new SubViewportContainer { Stretch = true, CustomMinimumSize = new(0, 195), MouseFilter = Control.MouseFilterEnum.Ignore };
             window.Body.AddChild(container);
             var viewport = new SubViewport { Size = new(400, 220), World3D = GetWorld3D(), HandleInputLocally = false, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled }; container.AddChild(viewport);
-            var camera = new Camera3D { Current = true, Fov = 42, Near = .1f, Far = 14000 }; viewport.AddChild(camera);
+            var camera = new Camera3D { Current = true, Fov = 42, Near = .1f, Far = 250 }; viewport.AddChild(camera);
+            Trains.RenderViews?.Register(camera, () => window.Visible && !window.IsCollapsed, () => camera.Far);
             _viewCameras[id] = camera;
             UpdateViewCamera(id);
             var tools = new HBoxContainer(); window.Body.AddChild(tools);

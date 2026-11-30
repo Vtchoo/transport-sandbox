@@ -10,6 +10,7 @@ public partial class VehiclePreview : SubViewportContainer
     public Camera3D Camera = null!;
     private Node3D? _draft;
     private bool _shared;
+    public bool SharedWorld => _shared;
     private double _time;
     private string _key = "";
     private readonly World3D _privateWorld = new();
@@ -26,6 +27,7 @@ public partial class VehiclePreview : SubViewportContainer
         if (_draft != null) { _draft.GetParent()?.RemoveChild(_draft); _draft.QueueFree(); }
         if (_shared) View.World3D = _privateWorld;
         _shared = false;
+        Camera.Far = 14000;
         _draft = new(); View.AddChild(_draft);
         WorldLighting.AddTo(_draft);
         _draft.GetChild<WorldEnvironment>(0).Environment.BackgroundColor = new("304942");
@@ -54,6 +56,7 @@ public partial class VehiclePreview : SubViewportContainer
         Vector3 center;
         if (parked != null)
         {
+            Camera.Far = 100;
             if (!_shared) { if (_draft != null) { _draft.GetParent()?.RemoveChild(_draft); _draft.QueueFree(); _draft = null; } View.World3D = world; _shared = true; _key = ""; }
             center = parked.Poses[0].BodyCenter;
         }

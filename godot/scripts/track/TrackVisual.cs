@@ -13,6 +13,24 @@ public partial class TrackVisual : Node3D
     private readonly List<int> _sleeperCounts = new();
     private Vector3? _lodEye;
     private Transform3D _lodTransform;
+    private Aabb _bounds;
+    private uint? _layers;
+    public Aabb GlobalBounds => GlobalTransform * _bounds;
+    public void UpdateVisibility(RenderViews views)
+    {
+        uint layers = views.Layers(GlobalBounds);
+        if (_layers != layers)
+        { _layers = layers; Visible = layers != 0; RenderViews.SetLayers(this, layers); }
+        if (layers == 0) return;
+        var transform = GlobalTransform;
+        for (int i = 0; i < _sleepers.Count; i++)
+        {
+            var (data, visual, multi) = _sleepers[i]; var point = transform * data.Center;
+            int count = data.Update(point.DistanceTo(views.NearestEye(point)));
+            if (_sleeperCounts[i] == count) continue;
+            _sleeperCounts[i] = count; multi.VisibleInstanceCount = count; visual.Visible = count > 0;
+        }
+    }
     public TrackVisual(TrackGeometry geometry, bool preview = false)
     {
         Geometry = geometry;
@@ -35,7 +53,9 @@ public partial class TrackVisual : Node3D
         foreach (var surface in geometry.Surfaces)
         {
             var material = surface.Name == "Ballast" ? ballast : surface.Name.StartsWith("PlatformEdge") ? edge : surface.Name.StartsWith("Platform") ? slab : steel;
-            AddChild(new MeshInstance3D { Name = surface.Name, Mesh = surface.CreateMesh(), MaterialOverride = material });
+            var mesh = surface.CreateMesh();
+            _bounds = _bounds.Merge(mesh.GetAabb());
+            AddChild(new MeshInstance3D { Name = surface.Name, Mesh = mesh, MaterialOverride = material });
         }
         var sleeperMesh = new BoxMesh { Size = geometry.SleeperSize, Material = Material("605346", .95f) };
         foreach (var batch in geometry.Sleepers)

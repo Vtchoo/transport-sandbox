@@ -38,6 +38,7 @@ public partial class StationWindows : Node
             container.AddChild(viewport);
             var camera = new Camera3D { Fov = 45, Far = 20000, Current = true };
             viewport.AddChild(camera);
+            Renderer.Views?.Register(camera, () => window.Visible && !window.IsCollapsed, () => camera.Far);
             var label = UiSkin.Label(window.Body, "", 11, "e8eddf");
             _cargoLabels[id] = UiSkin.Label(window.Body, CargoDetails?.Invoke(id) ?? "", 11);
             _cargoLabels[id].AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -92,6 +93,7 @@ public partial class StationWindows : Node
         var high = points.Aggregate((a, b) => a.Max(b));
         var center = (low + high) / 2;
         float radius = Math.Max(15, (high - low).Length() * .65f);
+        view.Camera.Far = Math.Max(100, radius * 3);
         view.Camera.Position = center + new Vector3(radius, radius * .7f, radius);
         view.Camera.LookAt(center, Vector3.Up);
     }

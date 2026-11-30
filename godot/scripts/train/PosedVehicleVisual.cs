@@ -12,6 +12,13 @@ public partial class PosedVehicleVisual : Node3D
     public VehicleVisual Vehicle { get; }
     public VehiclePose? Pose { get; private set; }
     public int Gauge { get; }
+    public uint RenderLayers { get; private set; } = TransportSandbox.RenderViews.MainLayer;
+    public void SetRenderLayers(uint layers)
+    {
+        if (RenderLayers == layers) return;
+        RenderLayers = layers; Visible = layers != 0;
+    }
+    public void StoreHiddenPose(VehiclePose pose) => Pose = pose;
     private readonly List<StandardMaterial3D> _ghostMaterials = new();
     private readonly Dictionary<ulong, StandardMaterial3D> _ghostMaterialCache = new();
     public override void _ExitTree()
@@ -110,8 +117,10 @@ public partial class PosedVehicleVisual : Node3D
     private double _wheelPhase;
     private readonly DistanceRunningGear? _distanceGear;
     public double WheelTurns { get; private set; }
-    public void AdvanceRunningGear(double distance)
+    public void AdvanceRunningGear(double distance, bool animate = true)
     {
+        WheelTurns += distance / (Math.Tau * Definition.RunningGearWheelRadius);
+        if (!animate) return;
         if (_runningGear == null)
         {
             _runningGear = Vehicle.Model.FindChildren("*", "AnimationPlayer", true, false).Cast<AnimationPlayer>().ToArray();
@@ -121,7 +130,6 @@ public partial class PosedVehicleVisual : Node3D
                 if (name != null) { player.Play(name); player.Pause(); }
             }
         }
-        WheelTurns += distance / (Math.Tau * Definition.RunningGearWheelRadius);
         _wheelPhase = ((WheelTurns % 1) + 1) % 1;
         _distanceGear?.ApplyDistance(WheelTurns*Math.Tau*Definition.RunningGearWheelRadius);
         foreach (var player in _runningGear)

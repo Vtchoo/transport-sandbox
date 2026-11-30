@@ -69,18 +69,29 @@ public partial class TrainEditor
             _movementRemainder = Math.Max(0, _movementRemainder - step);
         }
         bool visualChanged = false;
+        RenderViews?.Refresh();
         using (FrameProbe.Measure("poses.apply"))
             foreach (var parked in Parked)
             {
                 bool blend = interpolate && parked.PreviousPoses is { } previous && previous.Length == parked.Poses.Length && !ReferenceEquals(previous, parked.Poses);
-                if (!parked.VisualDirty && !blend) continue;
                 var train = Builder.Get(parked.Id);
                 for (int i = 0; i < parked.Poses.Length; i++)
                 {
-                    parked.Visuals[i].Apply(blend ? BlendPose(parked.PreviousPoses![i], parked.Poses[i], (float)(_movementRemainder / step)) : parked.Poses[i]);
-                    parked.Visuals[i].AdvanceRunningGear(parked.RunningGearDistance * train.Items[i].Facing);
+                    var visual = parked.Visuals[i];
+                    var pose = parked.Poses[i];
+                    uint layers = RenderViews?.Layers(pose.BodyCenter, (float)visual.Definition.Length / 2 + 4) ?? TransportSandbox.RenderViews.MainLayer;
+                    bool visibilityChanged = visual.RenderLayers != layers;
+                    visual.SetRenderLayers(layers);
+                    if (!parked.VisualDirty && !blend && !visibilityChanged) continue;
+                    // Following must keep its anchor current even on the frame that teleports to a distant train.
+                    bool followed = Camera.Following is { } anchor && visual.IsAncestorOf(anchor);
+                    if (blend && (layers != 0 || followed))
+                        pose = BlendPose(parked.PreviousPoses![i], pose, (float)(_movementRemainder / step));
+                    if (layers != 0 || followed) visual.Apply(pose); else visual.StoreHiddenPose(pose);
+                    visual.AdvanceRunningGear(parked.RunningGearDistance * train.Items[i].Facing, animate: layers != 0);
+                    visualChanged = true;
                 }
-                parked.VisualDirty = false; parked.RunningGearDistance = 0; visualChanged = true;
+                parked.VisualDirty = false; parked.RunningGearDistance = 0;
             }
         if (visualChanged)
         {

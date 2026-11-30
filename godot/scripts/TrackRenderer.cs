@@ -11,6 +11,7 @@ public partial class TrackRenderer : Node3D
     public const float RailHeadHeight = 0;
     public TrackNetwork Network = null!;
     public Camera3D Camera = null!;
+    public RenderViews? Views;
     public TerrainGenerator? Generator;
     public BridgeRenderer Bridges = null!;
     public readonly Dictionary<int, TrackVisual> Holders = new();
@@ -27,6 +28,8 @@ public partial class TrackRenderer : Node3D
     private readonly Dictionary<int, (MeshInstance3D Marker, MeshInstance3D Line)> _spacingHandles = new();
     private bool _markersWereVisible;
     private Vector3? _sleeperEye;
+    private int _viewRevision = -1;
+    private readonly Dictionary<int, uint> _bridgeLayers = new();
     public System.Collections.Generic.IEnumerable<int> SpacingNodes => _spacingHandles.Keys;
     public static StandardMaterial3D Material(Color color, float metal = 0) => new() { AlbedoColor = color, Metallic = metal, Roughness = 0.65f };
     private void MarkDirty()
@@ -40,7 +43,7 @@ public partial class TrackRenderer : Node3D
         Bridges = new() { Tracks = this }; AddChild(Bridges);
         Network.Space.Rebased += Rebased;
         AddChild(Markers);
-        Signals = new() { Network = Network }; AddChild(Signals);
+        Signals = new() { Network = Network, Views = Views }; AddChild(Signals);
         Preview = new()
         {
             Name = "TrackPreview",
@@ -72,6 +75,7 @@ public partial class TrackRenderer : Node3D
                     Holders[id].QueueFree();
                     Holders.Remove(id);
                     _keys.Remove(id);
+                    _bridgeLayers.Remove(id);
                 }
             foreach (var edge in Network.Edges.Values)
                 BuildEdge(edge);
@@ -86,7 +90,20 @@ public partial class TrackRenderer : Node3D
             if (rebuilt || _sleeperEye != eye)
             {
                 _sleeperEye = eye;
-                foreach (var holder in Holders.Values) holder.UpdateSleeperLod(eye);
+                foreach (var holder in Holders.Values) if (Views == null) holder.UpdateSleeperLod(eye);
+            }
+            if (Views != null && (Views.Refresh() != _viewRevision || rebuilt))
+            {
+                _viewRevision = Views.Refresh();
+                foreach (var holder in Holders.Values) holder.UpdateVisibility(Views);
+                foreach (var (id, bridge) in Bridges.Holders)
+                    if (Holders.TryGetValue(id, out var track))
+                    {
+                        uint layers = Views.Layers(track.GlobalBounds);
+                        if (bridge.Visible != (layers != 0)) bridge.Visible = layers != 0;
+                        if (!_bridgeLayers.TryGetValue(id, out uint prior) || prior != layers || rebuilt)
+                        { RenderViews.SetLayers(bridge, layers); _bridgeLayers[id] = layers; }
+                    }
             }
             UpdateSpacingHandles();
         }

@@ -11,7 +11,7 @@ public partial class TrainInstances : Node3D
     public WorldSpace Space = new();
     private readonly Dictionary<string, ArrayMesh> _templates = new();
     private readonly record struct Part(Node3D Node, string Template, ArrayMesh Mesh, int Support);
-    private readonly record struct BatchKey(string Template, int X, int Z);
+    private readonly record struct BatchKey(string Template, int X, int Z, uint Layers);
     private sealed class Batch(ArrayMesh mesh, bool custom)
     {
         public readonly List<Transform3D> Transforms = new();
@@ -103,6 +103,7 @@ public partial class TrainInstances : Node3D
         foreach (var vehicle in vehicles)
         {
             _active.Add(vehicle);
+            if (vehicle.RenderLayers == 0) continue;
             if (!_parts.TryGetValue(vehicle, out var parts))
             {
                 var entries = new List<Part>();
@@ -125,7 +126,7 @@ public partial class TrainInstances : Node3D
                 // shared-support ownership should suppress an instance.
                 if (vehicle.Pose is { } pose && (part.Support == 1 && !pose.FrontBogieVisible || part.Support == -1 && !pose.RearBogieVisible)) continue;
                 var world = Space.ToWorld(part.Node.GlobalPosition);
-                var key = new BatchKey(part.Template, (int)Math.Floor(world.X / 512), (int)Math.Floor(world.Z / 512));
+                var key = new BatchKey(part.Template, (int)Math.Floor(world.X / 512), (int)Math.Floor(world.Z / 512), vehicle.RenderLayers);
                 var batch = GetBatch(key, part.Mesh, false);
                 var transform = part.Node.GlobalTransform;
                 transform.Origin -= batch.Origin;
@@ -135,7 +136,7 @@ public partial class TrainInstances : Node3D
             {
                 cargo.Visible = false;
                 var world = Space.ToWorld(cargo.GlobalPosition);
-                var key = new BatchKey(cargo.BatchKey, (int)Math.Floor(world.X / 512), (int)Math.Floor(world.Z / 512));
+                var key = new BatchKey(cargo.BatchKey, (int)Math.Floor(world.X / 512), (int)Math.Floor(world.Z / 512), vehicle.RenderLayers);
                 var batch = GetBatch(key, cargo.Template, true);
                 var transform = cargo.GlobalTransform;
                 transform.Origin -= batch.Origin;
@@ -173,6 +174,7 @@ public partial class TrainInstances : Node3D
         if (!_batches.TryGetValue(key, out var batch))
         {
             batch = new(mesh, custom); batch.Node.Multimesh = batch.Multi;
+            batch.Node.Layers = key.Layers;
             // The batch's axes match world axes even when the owner has a transform.
             batch.Node.TopLevel = true;
             _batches.Add(key, batch); AddChild(batch.Node);

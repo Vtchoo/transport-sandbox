@@ -1,0 +1,315 @@
+{
+  "date": "2026-11-29",
+  "renderer": "Godot 4.7.2 Compatibility / OpenGL, AMD Radeon RX 6600",
+  "resolution": [
+    1280,
+    800
+  ],
+  "vsync": false,
+  "saveSha256": "3c12d34b8a7e1098e0a5ef5fe69970f4c4390393a0fa47796c90dfceafbe2a5c",
+  "vehicles": 96,
+  "trains": 10,
+  "trackSegments": 271,
+  "signals": 220,
+  "method": "Copied snapshot; original world unchanged. Same camera, warm region cache, 120 simulation warmup frames, 180 measured frames, fixed one 60 Hz tick per render frame. Probes enabled. Isolation runs use 120 measured frames. Timings vary with resolution and GPU load. CPU/GPU scopes overlap.",
+  "before": {
+    "elapsed": {
+      "mean": 19.985228333333335,
+      "p95": 23.5703,
+      "p99": 26.7524,
+      "max": 27.8099
+    },
+    "render.cpu": {
+      "mean": 8.774050010575188,
+      "p95": 11.407999992370605,
+      "p99": 14.645999908447266,
+      "max": 14.843999862670898
+    },
+    "render.gpu": {
+      "mean": 14.599127737681071,
+      "p95": 16.590999603271484,
+      "p99": 17.31999969482422,
+      "max": 18.198999404907227
+    },
+    "render.draw_calls": {
+      "mean": 3930.883333333333,
+      "p95": 3956,
+      "p99": 3960,
+      "max": 3960
+    },
+    "render.primitives": {
+      "mean": 7116662.622222222,
+      "p95": 7142323,
+      "p99": 7143139,
+      "max": 7143139
+    },
+    "poses.apply": {
+      "mean": 3.7574827777777804,
+      "p95": 5.6852,
+      "p99": 6.2762,
+      "max": 6.3493
+    },
+    "instances.sync": {
+      "mean": 0.7226344444444449,
+      "p95": 1.4004,
+      "p99": 1.9541,
+      "max": 2.0512
+    },
+    "substeps": {
+      "mean": 3.177577777777778,
+      "p95": 4.2444,
+      "p99": 5.2344,
+      "max": 13.1017
+    },
+    "track.render.update": {
+      "mean": 0.002051111111111112,
+      "p95": 0.0043,
+      "p99": 0.0068,
+      "max": 0.0069
+    },
+    "signals.render.update": {
+      "mean": 0.10786222222222228,
+      "p95": 0.2324,
+      "p99": 0.3578,
+      "max": 0.4711
+    },
+    "allocated.bytes": {
+      "mean": 143207.11111111112,
+      "p95": 182400,
+      "p99": 187424,
+      "max": 205576
+    }
+  },
+  "after": {
+    "elapsed": {
+      "mean": 13.34395055555556,
+      "p95": 16.4727,
+      "p99": 18.32,
+      "max": 25.6572
+    },
+    "render.cpu": {
+      "mean": 5.545994452635447,
+      "p95": 8.232000350952148,
+      "p99": 10.156000137329102,
+      "max": 11.335000038146973
+    },
+    "render.gpu": {
+      "mean": 9.553144409921433,
+      "p95": 12.383999824523926,
+      "p99": 13.447999954223633,
+      "max": 15.510000228881836
+    },
+    "render.draw_calls": {
+      "mean": 2905.088888888889,
+      "p95": 2921,
+      "p99": 2923,
+      "max": 2923
+    },
+    "render.primitives": {
+      "mean": 6491628.155555556,
+      "p95": 6517359,
+      "p99": 6518177,
+      "max": 6518177
+    },
+    "poses.apply": {
+      "mean": 1.8979572222222214,
+      "p95": 3.7744,
+      "p99": 4.2951,
+      "max": 4.4478
+    },
+    "instances.sync": {
+      "mean": 0.4956899999999998,
+      "p95": 0.8458,
+      "p99": 1.2169,
+      "max": 2.24
+    },
+    "substeps": {
+      "mean": 3.1380950000000003,
+      "p95": 4.1072,
+      "p99": 4.8509,
+      "max": 13.7638
+    },
+    "track.render.update": {
+      "mean": 0.007476666666666667,
+      "p95": 0.0191,
+      "p99": 0.0306,
+      "max": 0.0309
+    },
+    "signals.render.update": {
+      "mean": 0.14122444444444446,
+      "p95": 0.3135,
+      "p99": 0.4219,
+      "max": 0.4936
+    },
+    "allocated.bytes": {
+      "mean": 134440.6222222222,
+      "p95": 173600,
+      "p99": 178768,
+      "max": 195536
+    }
+  },
+  "isolation": {
+    "tracksHidden": {
+      "elapsed": {
+        "mean": 11.639256666666663,
+        "p95": 14.1479,
+        "p99": 15.3204,
+        "max": 22.2041
+      },
+      "render.cpu": {
+        "mean": 2.029158330957095,
+        "p95": 4.820000171661377,
+        "p99": 5.311999797821045,
+        "max": 5.533999919891357
+      },
+      "render.gpu": {
+        "mean": 7.579583311080933,
+        "p95": 8.557999610900879,
+        "p99": 10.588000297546387,
+        "max": 11.20199966430664
+      },
+      "render.draw_calls": {
+        "mean": 1004.7666666666667,
+        "p95": 1028,
+        "p99": 1028,
+        "max": 1028
+      },
+      "render.primitives": {
+        "mean": 5829977.6,
+        "p95": 5848803,
+        "p99": 5849617,
+        "max": 5849617
+      },
+      "poses.apply": {
+        "mean": 2.9350799999999992,
+        "p95": 5.2217,
+        "p99": 5.3557,
+        "max": 5.5915
+      },
+      "instances.sync": {
+        "mean": 0.6256324999999998,
+        "p95": 1.2948,
+        "p99": 1.5199,
+        "max": 1.7164
+      },
+      "substeps": {
+        "mean": 3.0166841666666664,
+        "p95": 3.6281,
+        "p99": 4.9359,
+        "max": 11.7202
+      },
+      "track.render.update": {
+        "mean": 0.0020324999999999996,
+        "p95": 0.005,
+        "p99": 0.0065,
+        "max": 0.0097
+      },
+      "signals.render.update": {
+        "mean": 0.11811499999999997,
+        "p95": 0.3193,
+        "p99": 0.3458,
+        "max": 0.4487
+      },
+      "allocated.bytes": {
+        "mean": 133648.6,
+        "p95": 170096,
+        "p99": 176224,
+        "max": 196984
+      }
+    },
+    "trainsHidden": {
+      "elapsed": {
+        "mean": 17.54650333333333,
+        "p95": 21.462,
+        "p99": 24.3827,
+        "max": 28.5864
+      },
+      "render.cpu": {
+        "mean": 5.988608324527741,
+        "p95": 9.53499984741211,
+        "p99": 12.357999801635742,
+        "max": 12.470000267028809
+      },
+      "render.gpu": {
+        "mean": 11.867850009600321,
+        "p95": 13.71399974822998,
+        "p99": 13.96399974822998,
+        "max": 14.034000396728516
+      },
+      "render.draw_calls": {
+        "mean": 3266,
+        "p95": 3266,
+        "p99": 3266,
+        "max": 3266
+      },
+      "render.primitives": {
+        "mean": 6110644,
+        "p95": 6110644,
+        "p99": 6110644,
+        "max": 6110644
+      },
+      "poses.apply": {
+        "mean": 4.607699166666667,
+        "p95": 5.8611,
+        "p99": 6.0285,
+        "max": 6.1959
+      },
+      "instances.sync": {
+        "mean": 0.6528541666666665,
+        "p95": 1.2841,
+        "p99": 1.3729,
+        "max": 1.4891
+      },
+      "substeps": {
+        "mean": 3.1447599999999993,
+        "p95": 3.8578,
+        "p99": 8.9288,
+        "max": 13.1453
+      },
+      "track.render.update": {
+        "mean": 0.0019983333333333324,
+        "p95": 0.0032,
+        "p99": 0.0088,
+        "max": 0.0094
+      },
+      "signals.render.update": {
+        "mean": 0.10416249999999999,
+        "p95": 0.149,
+        "p99": 0.2962,
+        "max": 0.3614
+      },
+      "allocated.bytes": {
+        "mean": 139645.93333333332,
+        "p95": 178560,
+        "p99": 181904,
+        "max": 203000
+      }
+    }
+  },
+  "realtimeFollow": {
+    "train": 11,
+    "seconds": 12,
+    "summary": {
+      "frames": 812,
+      "mean": 14.725839162561565,
+      "p50": 14.8224,
+      "p95": 18.9035,
+      "p99": 21.8706,
+      "max": 56.8499,
+      "rebases": 0,
+      "over50": 1,
+      "over100": 0
+    }
+  },
+  "raw": "godot/.godot/view-distance-profile/",
+  "reproduce": "Godot --path godot --disable-vsync --resolution 1280x800 tests/runner.tscn -- --suite=save-performance --phase=world-fixed --frames=180 --save=<copied-world> --output=<output-directory>",
+  "findings": [
+    "Main cost was rendering, particularly tracks: hiding track objects roughly halved measured GPU time.",
+    "Distant vehicles still received native scene transforms and running-gear animation every frame.",
+    "Cull tracks, platforms, signals, bridges and train batches using the terrain view-distance setting; leave full simulation active.",
+    "Visible train viewports retain 100 m of geometry on a separate rendering layer, with a 100 m far plane. Station previews fit the station; industry previews use 250 m.",
+    "Static track and signal visibility updates only when cameras, preview visibility, view distance or geometry change.",
+    "Culled running gear retains wheel distance and restores current pose/animation on reentry.",
+    "Remaining rendering cost includes visible track draw calls and terrain/tree primitives; these tests do not establish a single cause for every long frame."
+  ]
+}

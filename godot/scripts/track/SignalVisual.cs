@@ -7,6 +7,8 @@ namespace TransportSandbox;
 
 public partial class SignalVisual : Node3D
 {
+    internal uint? RenderLayers;
+    internal Vector3? CullAnchor;
     private readonly MeshInstance3D[] _lamps = new MeshInstance3D[3];
     private readonly StandardMaterial3D[] _lit = new StandardMaterial3D[3];
     private readonly StandardMaterial3D _dark;
@@ -75,6 +77,8 @@ public partial class SignalVisual : Node3D
 
 public partial class SignalRenderer : Node3D
 {
+    public RenderViews? Views;
+    private int _viewRevision = -1;
     public TrackNetwork Network = null!;
     public Func<bool>? DirectionVisibility;
     private readonly Dictionary<SignalKey, (RailSignalKind Kind, SignalVisual Visual)> _visuals = new();
@@ -93,6 +97,7 @@ public partial class SignalRenderer : Node3D
         var origin = camera.ProjectRayOrigin(mouse); var direction = camera.ProjectRayNormal(mouse);
         SignalKey? found = null; float distance = float.PositiveInfinity;
         foreach (var (key, entry) in _visuals)
+            if (entry.Visual.Visible && ((entry.Visual.RenderLayers ?? RenderViews.MainLayer) & camera.CullMask) != 0)
             foreach (var mesh in entry.Visual.GetChildren().OfType<MeshInstance3D>())
             {
                 var inverse = mesh.GlobalTransform.AffineInverse(); var local = inverse * origin; var ray = inverse.Basis * direction;
@@ -117,6 +122,7 @@ public partial class SignalRenderer : Node3D
         foreach (var key in _removed)
         { RemoveChild(_visuals[key].Visual); _visuals[key].Visual.QueueFree(); _visuals.Remove(key); }
         bool arrows = DirectionVisibility?.Invoke() == true;
+        int revision = Views?.Refresh() ?? -1;
         foreach (var (key, signal) in Network.Signals)
         {
             if (!Network.Nodes.TryGetValue(key.Node, out var node)) continue;
@@ -126,7 +132,16 @@ public partial class SignalRenderer : Node3D
                 var visual = new SignalVisual(signal.Kind); AddChild(visual); _visuals[key] = view = (signal.Kind, visual);
             }
             view.Visual.Place(node, key.Side); view.Visual.SetAspect(signal.Aspect);
+            if (Views != null && (revision != _viewRevision || view.Visual.RenderLayers == null || view.Visual.CullAnchor != node.Position))
+            {
+                view.Visual.CullAnchor = node.Position;
+                uint layers = Views.Layers(node.Position + Vector3.Up * 2, 3);
+                if (view.Visual.Visible != (layers != 0)) view.Visual.Visible = layers != 0;
+                if (view.Visual.RenderLayers != layers)
+                { RenderViews.SetLayers(view.Visual, layers); view.Visual.RenderLayers = layers; }
+            }
             if (view.Visual.DirectionArrow.Visible != arrows) view.Visual.DirectionArrow.Visible = arrows;
         }
+        _viewRevision = revision;
     }
 }

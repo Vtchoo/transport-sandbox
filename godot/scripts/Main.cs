@@ -10,6 +10,7 @@ public partial class Main : Node3D
 	public MenuUI MenuUI = null!;
 	public CanvasLayer Interface = new();
 	public TerrainWorld World = null!;
+	public RenderViews RenderViews = null!;
 	public TerrainGenerator Generator = null!;
 	public TrackNetwork TrackNetwork = null!;
 	public TrackRenderer TrackRenderer = null!;
@@ -81,6 +82,8 @@ public partial class Main : Node3D
 		};
 		World.SetMeta("physics_mode", settings.Physics);
 		AddChild(World);
+		RenderViews = new(Camera, () => World.RenderRings * TerrainWorld.Chunk);
+		Camera.CullMask &= ~TransportSandbox.RenderViews.RemoteLayer;
 		TrackNetwork = new() { Space = Camera.Space };
 		TreeClearance = new()
 		{
@@ -90,6 +93,7 @@ public partial class Main : Node3D
 		AddChild(TreeClearance);
 		TrackRenderer = new()
 		{
+			Views = RenderViews,
 			Network = TrackNetwork,
 			Camera = Camera
 		};
@@ -125,6 +129,7 @@ public partial class Main : Node3D
 		Interface.AddChild(HUD);
 		Trains = new()
 		{
+			RenderViews = RenderViews,
 			UseAiModelledVehicles = UseAiModelledVehicles,
 			HoPhysics = settings.Physics == "ho",
 			SoundSettings = SoundSettings,
