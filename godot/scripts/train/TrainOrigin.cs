@@ -34,7 +34,10 @@ public partial class TrainEditor
             {
                 try
                 {
+                    var oldPoses = parked.Poses;
                     parked.Poses = Placement.Poses(Builder.Get(parked.Id), parked.Position, parked.Route == null ? null : parked.Route.Sample);
+                    for (int i = 0; i < Math.Min(oldPoses.Length, parked.Poses.Length); i++)
+                        parked.Poses[i] = parked.Poses[i] with { BodyRoll = oldPoses[i].BodyRoll };
                     _unsupportedOrigins.Remove(parked.Id);
                 }
                 catch (InvalidOperationException)

@@ -959,5 +959,369 @@
         }
       }
     ]
+  },
+  {
+    "id": "br-apt-p-dts",
+    "name": "APT-P driving trailer second",
+    "aiCreated": true,
+    "kind": "coach",
+    "length": 21.44,
+    "width": 2.72,
+    "height": 3.515,
+    "bogieCenters": 17.4,
+    "bodySupports": {
+      "front": 6.68,
+      "rear": -10.72
+    },
+    "runningGearWheelRadius": 0.39,
+    "physics": {
+      "massKg": 33700,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 69.44444444444444
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/ai/apt-p/br-apt-p-dts-1435.tscn"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/ai/apt-p/br-apt-p-dts.svg",
+    "connections": {
+      "front": {
+        "type": "coupler"
+      },
+      "rear": {
+        "type": "apt-p-articulated",
+        "sharedBogie": true,
+        "gap": 0
+      }
+    },
+    "tilt": {
+      "maxAngleRadians": 0.15707963267948966,
+      "rateRadiansPerSecond": 0.08726646259971647,
+      "pivotHeight": 1.8,
+      "compensation": 1
+    },
+    "cargo": {
+      "capacities": {
+        "passengers": 52
+      }
+    }
+  },
+  {
+    "id": "br-apt-p-ts",
+    "name": "APT-P trailer second",
+    "aiCreated": true,
+    "kind": "coach",
+    "length": 21,
+    "width": 2.72,
+    "height": 3.515,
+    "bogieCenters": 21,
+    "bodySupports": {
+      "front": 10.5,
+      "rear": -10.5
+    },
+    "runningGearWheelRadius": 0.39,
+    "physics": {
+      "massKg": 24000,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 69.44444444444444
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/ai/apt-p/br-apt-p-ts-1435.tscn"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/ai/apt-p/br-apt-p-ts.svg",
+    "connections": {
+      "front": {
+        "type": "apt-p-articulated",
+        "sharedBogie": true,
+        "gap": 0
+      },
+      "rear": {
+        "type": "apt-p-articulated",
+        "sharedBogie": true,
+        "gap": 0
+      }
+    },
+    "tilt": {
+      "maxAngleRadians": 0.15707963267948966,
+      "rateRadiansPerSecond": 0.08726646259971647,
+      "pivotHeight": 1.8,
+      "compensation": 1
+    },
+    "cargo": {
+      "capacities": {
+        "passengers": 72
+      }
+    }
+  },
+  {
+    "id": "br-apt-p-trsb",
+    "name": "APT-P restaurant/buffet second",
+    "aiCreated": true,
+    "kind": "coach",
+    "length": 21,
+    "width": 2.72,
+    "height": 3.515,
+    "bogieCenters": 21,
+    "bodySupports": {
+      "front": 10.5,
+      "rear": -10.5
+    },
+    "runningGearWheelRadius": 0.39,
+    "physics": {
+      "massKg": 26750,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 69.44444444444444
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/ai/apt-p/br-apt-p-trsb-1435.tscn"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/ai/apt-p/br-apt-p-trsb.svg",
+    "connections": {
+      "front": {
+        "type": "apt-p-articulated",
+        "sharedBogie": true,
+        "gap": 0
+      },
+      "rear": {
+        "type": "apt-p-articulated",
+        "sharedBogie": true,
+        "gap": 0
+      }
+    },
+    "tilt": {
+      "maxAngleRadians": 0.15707963267948966,
+      "rateRadiansPerSecond": 0.08726646259971647,
+      "pivotHeight": 1.8,
+      "compensation": 1
+    },
+    "cargo": {
+      "capacities": {
+        "passengers": 28
+      }
+    }
+  },
+  {
+    "id": "br-apt-p-tu",
+    "name": "APT-P unclassified trailer",
+    "aiCreated": true,
+    "kind": "coach",
+    "length": 21,
+    "width": 2.72,
+    "height": 3.515,
+    "bogieCenters": 21,
+    "bodySupports": {
+      "front": 10.5,
+      "rear": -10.5
+    },
+    "runningGearWheelRadius": 0.39,
+    "physics": {
+      "massKg": 24150,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 69.44444444444444
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/ai/apt-p/br-apt-p-tu-1435.tscn"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/ai/apt-p/br-apt-p-tu.svg",
+    "connections": {
+      "front": {
+        "type": "apt-p-articulated",
+        "sharedBogie": true,
+        "gap": 0
+      },
+      "rear": {
+        "type": "apt-p-articulated",
+        "sharedBogie": true,
+        "gap": 0
+      }
+    },
+    "tilt": {
+      "maxAngleRadians": 0.15707963267948966,
+      "rateRadiansPerSecond": 0.08726646259971647,
+      "pivotHeight": 1.8,
+      "compensation": 1
+    },
+    "cargo": {
+      "capacities": {
+        "passengers": 43
+      }
+    }
+  },
+  {
+    "id": "br-apt-p-tf",
+    "name": "APT-P trailer first",
+    "aiCreated": true,
+    "kind": "coach",
+    "length": 21,
+    "width": 2.72,
+    "height": 3.515,
+    "bogieCenters": 21,
+    "bodySupports": {
+      "front": 10.5,
+      "rear": -10.5
+    },
+    "runningGearWheelRadius": 0.39,
+    "physics": {
+      "massKg": 24300,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 69.44444444444444
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/ai/apt-p/br-apt-p-tf-1435.tscn"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/ai/apt-p/br-apt-p-tf.svg",
+    "connections": {
+      "front": {
+        "type": "apt-p-articulated",
+        "sharedBogie": true,
+        "gap": 0
+      },
+      "rear": {
+        "type": "apt-p-articulated",
+        "sharedBogie": true,
+        "gap": 0
+      }
+    },
+    "tilt": {
+      "maxAngleRadians": 0.15707963267948966,
+      "rateRadiansPerSecond": 0.08726646259971647,
+      "pivotHeight": 1.8,
+      "compensation": 1
+    },
+    "cargo": {
+      "capacities": {
+        "passengers": 47
+      }
+    }
+  },
+  {
+    "id": "br-apt-p-tbf",
+    "name": "APT-P brake trailer first",
+    "aiCreated": true,
+    "kind": "coach",
+    "length": 21.1,
+    "width": 2.72,
+    "height": 3.515,
+    "bogieCenters": 17.4,
+    "bodySupports": {
+      "front": 10.55,
+      "rear": -6.85
+    },
+    "runningGearWheelRadius": 0.39,
+    "physics": {
+      "massKg": 31900,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 69.44444444444444
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/ai/apt-p/br-apt-p-tbf-1435.tscn"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/ai/apt-p/br-apt-p-tbf.svg",
+    "connections": {
+      "front": {
+        "type": "apt-p-articulated",
+        "sharedBogie": true,
+        "gap": 0
+      },
+      "rear": {
+        "type": "apt-p-power-rake",
+        "gap": 0
+      }
+    },
+    "tilt": {
+      "maxAngleRadians": 0.15707963267948966,
+      "rateRadiansPerSecond": 0.08726646259971647,
+      "pivotHeight": 1.8,
+      "compensation": 1
+    },
+    "cargo": {
+      "capacities": {
+        "passengers": 25
+      }
+    }
+  },
+  {
+    "id": "br-apt-p-motor",
+    "name": "APT-P non-driving motor",
+    "aiCreated": true,
+    "kind": "locomotive",
+    "length": 20.4,
+    "width": 2.72,
+    "height": 4.7,
+    "bogieCenters": 13,
+    "bodySupports": {
+      "front": 6.5,
+      "rear": -6.5
+    },
+    "runningGearWheelRadius": 0.425,
+    "physics": {
+      "massKg": 67500,
+      "powerW": 2984000,
+      "tractiveEffortN": 165000,
+      "maxSpeedMps": 69.44444444444444
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/ai/apt-p/br-apt-p-motor-1435.tscn"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/ai/apt-p/br-apt-p-motor.svg",
+    "connections": {
+      "front": {
+        "type": "apt-p-power-rake",
+        "gap": 0
+      },
+      "rear": {
+        "type": "apt-p-motor-pair",
+        "gap": 0
+      }
+    },
+    "tilt": {
+      "maxAngleRadians": 0.15707963267948966,
+      "rateRadiansPerSecond": 0.08726646259971647,
+      "pivotHeight": 1.8,
+      "compensation": 1,
+      "stabilizedParts": [
+        {
+          "node": "motion_pantograph",
+          "position": [
+            0,
+            3.51,
+            -4.5
+          ]
+        }
+      ]
+    }
   }
 ]

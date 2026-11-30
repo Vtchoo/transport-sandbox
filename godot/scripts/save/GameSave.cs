@@ -58,7 +58,8 @@ public sealed class SavedTrain
 }
 public sealed record TrainWanderingSave(int Direction, int Station, int EndRouteIndex, int EndEdge,
     int ServicedStation, int ServicedIndex, double Distance, bool Servicing);
-public sealed record SavedPose(TrackVector Center, TrackVector Front, TrackVector Rear, TrackVector FrontDirection, TrackVector RearDirection, SavedPose[] Sections);
+public sealed record SavedPose(TrackVector Center, TrackVector Front, TrackVector Rear, TrackVector FrontDirection, TrackVector RearDirection, SavedPose[] Sections,
+    double BodyRoll = 0, TrackVector? BodyOrigin = null, bool FrontBogieVisible = true, bool RearBogieVisible = true);
 public sealed class SavedCamera
 {
     public TrackVector Position { get; set; }

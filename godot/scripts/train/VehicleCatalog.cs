@@ -19,6 +19,7 @@ public sealed class VehicleDefinition
     public string? ResolveLivery(string? id) => Liveries.Count == 0 ? null : Liveries.FirstOrDefault(l => l.Id == id)?.Id ?? Liveries[0].Id;
     public string DisplayName { get; }
     public bool AiCreated { get; }
+    public VehicleTiltDefinition? Tilt { get; }
     public string Kind { get; }
     public string Thumbnail { get; }
     public double Width { get; }
@@ -56,6 +57,7 @@ public sealed class VehicleDefinition
         var name = data.GetProperty("name").GetString()!;
         DisplayName = AiCreated && !name.StartsWith("[AI] ") ? "[AI] " + name : name;
         Kind = data.GetProperty("kind").GetString()!;
+        if (data.TryGetProperty("tilt", out var tilt)) Tilt = VehicleTiltDefinition.Read(tilt);
         if (data.TryGetProperty("cargo", out var cargo))
         {
             if (cargo.TryGetProperty("visual", out var visual)) CargoVisual = HopperProfile.Read(visual);

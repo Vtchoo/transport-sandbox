@@ -6,9 +6,12 @@ namespace TransportSandbox;
 public partial class TrainEditor
 {
     private SavedPose SavePose(VehiclePose p) => new(Network.Space.ToWorld(p.Center), Network.Space.ToWorld(p.Front), Network.Space.ToWorld(p.Rear),
-        TrackVector.From(p.FrontDirection), TrackVector.From(p.RearDirection), p.Sections.Select(SavePose).ToArray());
+        TrackVector.From(p.FrontDirection), TrackVector.From(p.RearDirection), p.Sections.Select(SavePose).ToArray(), p.BodyRoll,
+        p.BodyOrigin is { } origin ? Network.Space.ToWorld(origin) : null, p.FrontBogieVisible, p.RearBogieVisible);
     private VehiclePose LoadPose(SavedPose p) => new(Network.Space.ToLocal(p.Center), Network.Space.ToLocal(p.Front), Network.Space.ToLocal(p.Rear),
-        p.FrontDirection.Float(), p.RearDirection.Float(), p.Sections.Select(LoadPose).ToArray());
+        p.FrontDirection.Float(), p.RearDirection.Float(), p.Sections.Select(LoadPose).ToArray(),
+        BodyOrigin: p.BodyOrigin is { } origin ? Network.Space.ToLocal(origin) : null,
+        FrontBogieVisible: p.FrontBogieVisible, RearBogieVisible: p.RearBogieVisible, BodyRoll: p.BodyRoll);
     public void Capture(GameSave save)
     {
         save.NextTrain = Builder.NextTrainId; save.NextItem = Builder.NextItemId;

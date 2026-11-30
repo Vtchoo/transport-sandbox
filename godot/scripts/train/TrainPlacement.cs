@@ -7,7 +7,7 @@ namespace TransportSandbox;
 
 public readonly record struct TrainPosition(int Edge, double U, int Facing = 1, int RouteIndex = 0);
 public readonly record struct TrainSample(Vector3 Point, Vector3 Tangent, TrainPosition Position);
-public sealed record VehiclePose(Vector3 Center, Vector3 Front, Vector3 Rear, Vector3 FrontDirection, Vector3 RearDirection, VehiclePose[] Sections, ArticulatedPartPose[]? ArticulatedParts = null, Vector3? BodyOrigin = null, bool FrontBogieVisible = true, bool RearBogieVisible = true)
+public sealed record VehiclePose(Vector3 Center, Vector3 Front, Vector3 Rear, Vector3 FrontDirection, Vector3 RearDirection, VehiclePose[] Sections, ArticulatedPartPose[]? ArticulatedParts = null, Vector3? BodyOrigin = null, bool FrontBogieVisible = true, bool RearBogieVisible = true, double BodyRoll = 0)
 {
     public Vector3 BodyCenter => BodyOrigin ?? (Front + Rear) / 2;
     public Basis Basis => TrackRenderer.Frame(Front - Rear);
@@ -89,6 +89,7 @@ public sealed class TrainPlacement : IDisposable
         { var item = train.Items[i]; poses[i] = Pose(item.Definition, sample(position, offsets[i]).Position, item.Facing, sample); }
         if (TrainConnections.HasShared(train.Items))
             TrainConnections.Resolve(train.Items, offsets, poses, distance => sample(position, distance));
+        for (int i = 0; i < poses.Length; i++) poses[i] = VehicleTilt.Update(train.Items[i].Definition, poses[i], train.Speed);
         return poses;
     }
     public (TrainPosition Incoming, TrainPosition Combined) Append(TrainPosition position, double oldLength, double incomingLength, bool front, double gap = .12)

@@ -46,6 +46,12 @@ public partial class TestRunner : Node
                 case "exhaust":
                     ExhaustChecks.Run(Check, this);
                     break;
+                case "apt-p-author":
+                    AptPModels.Export();
+                    break;
+                case "apt-p":
+                    await AptPChecks.Run(Check, this, Frame);
+                    break;
                 case "union-pacific-author":
                     UnionPacificPassengerModels.Export();
                     break;

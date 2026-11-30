@@ -75,6 +75,8 @@ public static class WorldSaveStore
             if (!nodes.ContainsKey(signal.Node) || signal.Side is not (-1 or 1)) throw new InvalidDataException("Invalid saved signal");
         foreach (var train in save.Trains)
         {
+            bool ValidRoll(SavedPose p) => double.IsFinite(p.BodyRoll) && Math.Abs(p.BodyRoll) <= Math.PI / 4 && p.Sections.All(ValidRoll);
+            if (train.Poses.Any(p => !ValidRoll(p))) throw new InvalidDataException("Invalid saved suspension roll");
             if (train.Direction is not (-1 or 1) || !double.IsFinite(train.Speed) || train.Items.Any(i => i.Facing is not (-1 or 1)))
                 throw new InvalidDataException("Invalid saved train");
             if (train.Position is { } p && (!double.IsFinite(p.U) || p.U < 0 || p.U > 1 || p.Facing is not (-1 or 1)

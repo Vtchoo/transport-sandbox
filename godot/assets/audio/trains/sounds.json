@@ -75,6 +75,11 @@
         0.17
       ],
       "chuffWheelRadius": 0.8636
+    },
+    "br-apt-p-motor": {
+      "engine": "testing/electric.wav",
+      "engineProfile": "electric",
+      "horn": "testing/horn-electric.wav"
     }
   }
 }

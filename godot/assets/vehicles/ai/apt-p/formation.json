@@ -1,0 +1,55 @@
+{
+  "id": "apt-p",
+  "gauge": 1435,
+  "vehicles": [
+    {
+      "id": "br-apt-p-dts"
+    },
+    {
+      "id": "br-apt-p-ts"
+    },
+    {
+      "id": "br-apt-p-trsb"
+    },
+    {
+      "id": "br-apt-p-tu"
+    },
+    {
+      "id": "br-apt-p-tf"
+    },
+    {
+      "id": "br-apt-p-tbf"
+    },
+    {
+      "id": "br-apt-p-motor"
+    },
+    {
+      "id": "br-apt-p-motor",
+      "reversed": true
+    },
+    {
+      "id": "br-apt-p-tbf",
+      "reversed": true
+    },
+    {
+      "id": "br-apt-p-tf",
+      "reversed": true
+    },
+    {
+      "id": "br-apt-p-tu",
+      "reversed": true
+    },
+    {
+      "id": "br-apt-p-trsb",
+      "reversed": true
+    },
+    {
+      "id": "br-apt-p-ts",
+      "reversed": true
+    },
+    {
+      "id": "br-apt-p-dts",
+      "reversed": true
+    }
+  ]
+}

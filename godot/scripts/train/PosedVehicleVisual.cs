@@ -76,11 +76,14 @@ public partial class PosedVehicleVisual : Node3D
         Pose = pose;
         Position = pose.Center;
         ApplyParts(Definition, pose, "");
-        if (Vehicle.CargoFill != null) Vehicle.CargoFill.GlobalTransform = new(pose.Basis, pose.BodyCenter);
+        if (Vehicle.CargoFill != null) Vehicle.CargoFill.GlobalTransform = VehicleTilt.BodyTransform(Definition, pose);
     }
     private void ApplyParts(VehicleDefinition definition, VehiclePose pose, string prefix)
     {
-        Part(prefix + "body").GlobalTransform = new(pose.Basis, pose.BodyCenter);
+        Part(prefix + "body").GlobalTransform = VehicleTilt.BodyTransform(definition, pose);
+        if (definition.Tilt is { } tilt)
+            foreach (var stable in tilt.StabilizedParts)
+                Part(prefix + stable.Node).GlobalTransform = new(pose.Basis, pose.BodyCenter + pose.Basis * stable.Position);
         Part(prefix + "bogie_0").GlobalTransform = new(TrackRenderer.Frame(pose.FrontDirection), pose.Front);
         Part(prefix + "bogie_1").GlobalTransform = new(TrackRenderer.Frame(pose.RearDirection), pose.Rear);
         if (definition.FrontConnection.SharedBogie || definition.RearConnection.SharedBogie)

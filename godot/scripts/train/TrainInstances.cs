@@ -115,7 +115,11 @@ public partial class TrainInstances : Node3D
                         if (!Meshes(node).Any()) continue;
                         _templates[template] = mesh = Template(node);
                     }
-                    entries.Add(new(node, template, mesh, node.Name == "bogie_0" ? 1 : node.Name == "bogie_1" ? -1 : 0));
+                    int support = 0;
+                    for (Node? ancestor = node; ancestor != null && ancestor != vehicle.Vehicle.Model; ancestor = ancestor.GetParent())
+                        if (ancestor.Name == "bogie_0") { support = 1; break; }
+                        else if (ancestor.Name == "bogie_1") { support = -1; break; }
+                    entries.Add(new(node, template, mesh, support));
                 }
                 _parts[vehicle] = parts = entries.ToArray();
                 foreach (var leaf in Meshes(vehicle.Vehicle.Model)) leaf.Visible = false;

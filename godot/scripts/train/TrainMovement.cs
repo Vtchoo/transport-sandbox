@@ -275,6 +275,25 @@ public partial class TrainEditor
                 MotionChanged?.Invoke();
             }
         }
+        UpdateTilt(dt);
+    }
+    private void UpdateTilt(double dt)
+    {
+        foreach (var parked in Parked)
+        {
+            var train = Builder.Get(parked.Id);
+            for (int i = 0; i < parked.Poses.Length; i++)
+            {
+                var definition = train.Items[i].Definition;
+                if (definition.Tilt == null) continue;
+                var previous = parked.PreviousPoses?[i] ?? parked.Poses[i];
+                var next = VehicleTilt.Update(definition, parked.Poses[i], train.Speed, previous, dt);
+                if (next.BodyRoll != previous.BodyRoll) parked.VisualDirty = true;
+                if (next != parked.Poses[i] && ReferenceEquals(parked.Poses, parked.PreviousPoses))
+                    parked.Poses = (VehiclePose[])parked.Poses.Clone();
+                parked.Poses[i] = next;
+            }
+        }
     }
     internal static VehiclePose BlendPose(VehiclePose previous, VehiclePose current, float weight)
     {
@@ -291,6 +310,6 @@ public partial class TrainEditor
         return new(previous.Center.Lerp(current.Center, weight), previous.Front.Lerp(current.Front, weight), previous.Rear.Lerp(current.Rear, weight),
             previous.FrontDirection.Lerp(current.FrontDirection, weight).Normalized(), previous.RearDirection.Lerp(current.RearDirection, weight).Normalized(), sections,parts,
             current.BodyOrigin is { } origin ? (previous.BodyOrigin ?? previous.BodyCenter).Lerp(origin,weight) : null,
-            current.FrontBogieVisible, current.RearBogieVisible);
+            current.FrontBogieVisible, current.RearBogieVisible, previous.BodyRoll + (current.BodyRoll - previous.BodyRoll) * weight);
     }
 }

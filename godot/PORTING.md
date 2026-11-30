@@ -405,3 +405,25 @@ if (answer == DialogResult.Yes)
 `OK`, `OKCancel`, `YesNo`, `YesNoCancel`, `RetryCancel` and `AbortRetryIgnore` are supported. The dialog centres on screen, hides collapse/minimize controls and focuses the configured default button. Escape or the close button returns Cancel where available, No for Yes/No, and OK for a single OK button. Scene teardown resolves pending callers as Cancel. This is a game UI class; no Windows-only Forms dependency or blocking UI call is used.
 
 Clicking a train editor's trash button asks to delete the complete train, defaulting to No. Dropping an individual vehicle onto the same button retains the existing single-vehicle removal behavior. Empty trains can also be deleted. Trains must be stopped, checked both before confirmation and when deletion executes. Confirmed deletion clears the consist, placed visuals, cargo visit, reservations, window and camera following. The native `train` suite covers default focus, cancellation, Escape, empty/stopped/placed train deletion and cleanup.
+
+## Procedural APT-P and reusable tilt
+
+Seven separate Class 370 vehicle types now live under `assets/vehicles/ai/apt-p/`,
+with compatible articulated rake joints and separate central motor cars. They are
+AI-tagged catalog entries governed by the saved-world AI vehicle option. The
+reference 14-car assembly has eighteen unique bogies and is 293.880 m long.
+`tools/AptPModels.cs` bakes the native scenes; `scripts/register-godot-apt-p.mjs`
+registers physics, capacity, connections, thumbnails and temporary audio.
+
+`scripts/train/VehicleTilt.cs` implements optional per-definition tilt metadata:
+signed curvature, speed-dependent equilibrium angle, maximum roll, rate limit,
+suspension pivot and independently stabilized parts. No APT IDs appear in the
+runtime suspension code. The current APT limit is 9 degrees at 5 degrees/s. Bogies
+retain rail alignment; the power-car pantograph remains upright and centred.
+This first implementation is visual and keeps existing curve-speed limits.
+Shared bogie ownership now also suppresses animated descendants in the instancer.
+Pose saves retain roll, asymmetric body origins and shared-support visibility;
+render interpolation and origin shifts preserve roll. See the
+[asset notes](assets/vehicles/ai/apt-p/README.md) for sources, estimates and rebuild
+instructions. `--suite=apt-p` covers native integration and can also capture a
+rendered review when launched with a graphics renderer.
