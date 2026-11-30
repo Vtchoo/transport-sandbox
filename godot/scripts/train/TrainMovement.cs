@@ -275,12 +275,20 @@ public partial class TrainEditor
         foreach (var parked in Parked)
         {
             var train = Builder.Get(parked.Id);
+            var offsets = train.Offsets;
             for (int i = 0; i < parked.Poses.Length; i++)
             {
                 var definition = train.Items[i].Definition;
                 if (definition.Tilt == null) continue;
                 var previous = parked.PreviousPoses?[i] ?? parked.Poses[i];
-                var next = VehicleTilt.Update(definition, parked.Poses[i], train.Speed, previous, dt);
+                var item = train.Items[i];
+                double target = 0;
+                if (Math.Abs(train.Speed) >= .05)
+                {
+                    var path = new VehicleTiltRoutePath(RouteFor(parked), parked.Position, offsets[i], item.Facing);
+                    target = VehicleTilt.PreviewTarget(definition, parked.Poses[i], train.Speed * item.Facing, path);
+                }
+                var next = VehicleTilt.Update(definition, parked.Poses[i], train.Speed, previous, dt, target);
                 if (next.BodyRoll != previous.BodyRoll) parked.VisualDirty = true;
                 if (next != parked.Poses[i] && ReferenceEquals(parked.Poses, parked.PreviousPoses))
                     parked.Poses = (VehiclePose[])parked.Poses.Clone();

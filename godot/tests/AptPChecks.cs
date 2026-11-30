@@ -10,6 +10,7 @@ public static class AptPChecks
     public static async Task Run(Action<bool, string> check, Node parent, Func<Task> frame)
     {
         var catalog = VehicleCatalog.Load(); var stage = new Node3D(); parent.AddChild(stage);
+        VehicleTiltPreviewChecks.Run(check);
         var definition = catalog.Get(AptPModels.Driving);
         var motor = catalog.Get(AptPModels.Motor);
         try

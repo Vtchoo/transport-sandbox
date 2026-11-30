@@ -147,9 +147,23 @@ public sealed partial class TrainRoute
         var sample = located.Curve.SampleAt(located.Position.U);
         return new(sample.Point.Float(), sample.Forward.Float() * located.Position.Facing, located.Position);
     }
+    /// <summary>Read-only visual preview: follow known itinerary legs or unambiguous
+    /// continuation; never choose a branch, advance random state or materialize legs.</summary>
+    public bool TryPreviewSample(TrainPosition position, double distance, out TrainSample result)
+    {
+        try
+        {
+            var located = LocateOnCurve(position, distance, preview: true);
+            if (located.Curve == null) { result = default; return false; }
+            var sample = located.Curve.SampleAt(located.Position.U);
+            result = new(sample.Point.Float(), sample.Forward.Float() * located.Position.Facing, located.Position);
+            return true;
+        }
+        catch (InvalidOperationException) { result = default; return false; }
+    }
     /// <summary>Walk the exact itinerary without evaluating an unused point or frame.</summary>
     public TrainPosition Locate(TrainPosition position, double distance) => LocateOnCurve(position, distance).Position;
-    internal (TrainPosition Position, TrackCurve Curve) LocateOnCurve(TrainPosition position, double distance)
+    internal (TrainPosition Position, TrackCurve Curve) LocateOnCurve(TrainPosition position, double distance, bool preview = false)
     {
         if (!double.IsFinite(distance) || !double.IsFinite(position.U) || position.U < 0 || position.U > 1)
             throw new InvalidOperationException("Invalid train route position.");
@@ -188,9 +202,21 @@ public sealed partial class TrainRoute
             }
             else
             {
-                next = ChooseLeg(edge, node, step, travelled);
+                if (preview)
+                {
+                    TrackEdge? only = null;
+                    foreach (var option in network.Incident(node))
+                    {
+                        if (option.Id == edge.Id || option.Gauge != edge.Gauge || TrackNetwork.SideAt(option, node) == TrackNetwork.SideAt(edge, node)) continue;
+                        if (only != null) return (default, null!);
+                        only = option;
+                    }
+                    if (only == null) return (default, null!);
+                    next = (only.Id, (only.A == node ? 1 : -1) * step);
+                }
+                else next = ChooseLeg(edge, node, step, travelled);
             }
-            _legs[index + step] = next;
+            if (!preview) _legs[index + step] = next;
             index += step;
             leg = next;
             u = step * leg.Facing > 0 ? 0 : 1;

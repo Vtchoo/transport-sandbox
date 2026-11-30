@@ -1,0 +1,433 @@
+{
+  "date": "2026-11-30",
+  "purpose": "Measure native GPU/frame costs after the signal and train-sampling optimizations and identify graphics candidates without changing gameplay or visual quality.",
+  "hardware": {
+    "adapter": "AMD Radeon RX 6600",
+    "renderer": "OpenGL 3.3 Compatibility",
+    "engine": "Godot 4.7.2 .NET",
+    "logicalProcessors": 16
+  },
+  "method": [
+    "All runs sequential, real native renderer with vsync disabled. The user closed the competing game process before measurement. Tests used a complete independent copy of the latest saved world and region files.",
+    "Saved train-follow runs: 25 seconds each, following eight-vehicle passenger Dash 9 train 5, stage probes disabled, screenshot/audio capture disabled. Production terrain/tree streaming, simulation, lighting and shadows enabled.",
+    "Requested window sizes 1280x800 and 1920x1080. The OS clipped the latter window to a measured 1920x1061 viewport; report actual sizes rather than claiming exact 1080p.",
+    "GPU render times come from RenderingServer viewport timestamp queries; CPU render time is rendering submission, not total simulation CPU. Frame elapsed includes CPU/GPU scheduling and synchronization. Do not add these overlapping times.",
+    "Synthetic fleet: 500 moving Dash 9 plus seven-coach trains, 4000 vehicles, connected graph, 5,120 m rendering interest. 240 measured 60 Hz ticks after warmup. Every fifth tick instrumented; clean CPU tick mean excludes instrumented ticks. Terrain, trees and HUD excluded from this fixture.",
+    "Component isolation: fixed saved camera, 600 measured frames per case after world warmup and 120 fixed simulation warmup ticks. 1920x1080 fullscreen verified from actual viewport. Production simulation advances one 60 Hz tick per frame, so compared cases cover the same simulated interval.",
+    "Isolation hides one scene category at a time or disables all directional shadows only inside the test process. Track hiding includes the track renderer and its trackside children. Settings and original save remain unchanged.",
+    "Primitives/draw calls are Godot total rendering counters, including rendering passes, not unique visible model triangle counts. GPU timing is not a dedicated VRAM or utilization measurement."
+  ],
+  "savedTrainFollow": [
+    {
+      "label": "follow-1280x800",
+      "actualViewport": [
+        1280,
+        800
+      ],
+      "savedUtc": "2026-11-30T22:16:09.9225359Z",
+      "train": 5,
+      "seconds": 25,
+      "frames": {
+        "frames": 2908,
+        "mean": 8.565320770288855,
+        "p50": 8.1909,
+        "p95": 12.4085,
+        "p99": 15.4836,
+        "max": 48.659,
+        "rebases": 4,
+        "over50": 0,
+        "over100": 0
+      },
+      "render": {
+        "render.gpu": {
+          "mean": 5.8529525434462535,
+          "p95": 8.170000076293945,
+          "p99": 10.795999526977539,
+          "max": 11.998000144958496
+        },
+        "render.cpu": {
+          "mean": 2.1301887916321602,
+          "p95": 2.943000078201294,
+          "p99": 3.6610000133514404,
+          "max": 5.986000061035156
+        },
+        "render.setup": {
+          "mean": 0.09809112792297112,
+          "p95": 0.16,
+          "p99": 0.22,
+          "max": 1.383
+        },
+        "render.draw_calls": {
+          "mean": 1529.5147867950482,
+          "p95": 1777,
+          "p99": 1806,
+          "max": 1819
+        },
+        "render.primitives": {
+          "mean": 6264969.399931224,
+          "p95": 6853838,
+          "p99": 7033962,
+          "max": 7058984
+        }
+      },
+      "raw": "godot/.godot/gpu-profile/results/follow-1280x800.json"
+    },
+    {
+      "label": "follow-1920x1080",
+      "actualViewport": [
+        1920,
+        1061
+      ],
+      "savedUtc": "2026-11-30T22:16:09.9225359Z",
+      "train": 5,
+      "seconds": 25,
+      "frames": {
+        "frames": 2871,
+        "mean": 8.675640438871492,
+        "p50": 8.4747,
+        "p95": 11.8433,
+        "p99": 15.2124,
+        "max": 44.3613,
+        "rebases": 4,
+        "over50": 0,
+        "over100": 0
+      },
+      "render": {
+        "render.gpu": {
+          "mean": 5.8674994750705505,
+          "p95": 7.585000038146973,
+          "p99": 10.567000389099121,
+          "max": 13.300999641418457
+        },
+        "render.cpu": {
+          "mean": 2.15072727311326,
+          "p95": 2.872999906539917,
+          "p99": 3.569999933242798,
+          "max": 5.1620001792907715
+        },
+        "render.setup": {
+          "mean": 0.10146255660048763,
+          "p95": 0.157,
+          "p99": 0.228,
+          "max": 1.407
+        },
+        "render.draw_calls": {
+          "mean": 1578.6199930337862,
+          "p95": 1848,
+          "p99": 1874,
+          "max": 1886
+        },
+        "render.primitives": {
+          "mean": 6513925.455242076,
+          "p95": 7132206,
+          "p99": 7166710,
+          "max": 7168726
+        }
+      },
+      "raw": "godot/.godot/gpu-profile/results/follow-1920x1080.json"
+    }
+  ],
+  "nativeFleet": {
+    "trains": 500,
+    "vehicles": 4000,
+    "edges": 4996,
+    "signals": 2500,
+    "viewDistance": 5120,
+    "actualViewport": [
+      1920,
+      1061
+    ],
+    "cpuTickMs": {
+      "mean": 25.83621197916666,
+      "p95": 30.6429,
+      "p99": 31.6965,
+      "max": 32.3084
+    },
+    "metrics": {
+      "render.gpu": {
+        "mean": 0.9229708338777224,
+        "p95": 1.0010000467300415,
+        "p99": 1.0379999876022339,
+        "max": 1.2200000286102295
+      },
+      "render.cpu": {
+        "mean": 0.25994583231707413,
+        "p95": 0.3149999976158142,
+        "p99": 0.33799999952316284,
+        "max": 0.39800000190734863
+      },
+      "render.draw_calls": {
+        "mean": 96.4875,
+        "p95": 111,
+        "p99": 111,
+        "max": 111
+      },
+      "render.primitives": {
+        "mean": 266478.2083333333,
+        "p95": 290604,
+        "p99": 290608,
+        "max": 290608
+      },
+      "frame.wall": {
+        "mean": 27.43411625,
+        "p95": 32.3347,
+        "p99": 33.910000000000004,
+        "max": 40.176899999999996
+      },
+      "rendered.vehicles": {
+        "mean": 40.0,
+        "p95": 40,
+        "p99": 40,
+        "max": 40
+      }
+    },
+    "memoryAfter": {
+      "privateMiB": 7954.0625,
+      "residentMiB": 5764.4296875,
+      "managedMiB": 912.1495971679688,
+      "pageFaults.softAndHard": 2152171,
+      "system.availableMiB": 1022.02734375,
+      "system.ramLoadPercent": 93,
+      "system.commitUsedMiB": 30319.22265625,
+      "system.commitLimitMiB": 31025.0859375
+    },
+    "raw": "godot/.godot/gpu-profile/results/distributed-connected-500-native-view5120.json"
+  },
+  "savedCameraIsolation": [
+    {
+      "phase": "world-fixed",
+      "actualViewport": [
+        1920,
+        1080
+      ],
+      "samples": 600,
+      "metrics": {
+        "elapsed": {
+          "mean": 7.745723666666663,
+          "p95": 10.5017,
+          "p99": 14.7107,
+          "max": 18.1717
+        },
+        "render.gpu": {
+          "mean": 5.258414998849233,
+          "p95": 6.992000102996826,
+          "p99": 8.994000434875488,
+          "max": 9.33899974822998
+        },
+        "render.cpu": {
+          "mean": 2.0419783353805543,
+          "p95": 2.7820000648498535,
+          "p99": 4.4039998054504395,
+          "max": 6.290999889373779
+        },
+        "render.draw_calls": {
+          "mean": 1498.585,
+          "p95": 1601,
+          "p99": 1623,
+          "max": 1623
+        },
+        "render.primitives": {
+          "mean": 6340691.73,
+          "p95": 6346298,
+          "p99": 6346300,
+          "max": 6346300
+        }
+      },
+      "raw": "godot/.godot/gpu-profile/isolation/world-fixed.json"
+    },
+    {
+      "phase": "world-fixed-notrees",
+      "actualViewport": [
+        1920,
+        1080
+      ],
+      "samples": 600,
+      "metrics": {
+        "elapsed": {
+          "mean": 7.638545500000003,
+          "p95": 10.5056,
+          "p99": 12.233,
+          "max": 22.091
+        },
+        "render.gpu": {
+          "mean": 5.173309996128082,
+          "p95": 7.052999973297119,
+          "p99": 8.456999778747559,
+          "max": 8.680999755859375
+        },
+        "render.cpu": {
+          "mean": 1.9280333326260248,
+          "p95": 2.7760000228881836,
+          "p99": 3.8259999752044678,
+          "max": 4.788000106811523
+        },
+        "render.draw_calls": {
+          "mean": 1391.1616666666666,
+          "p95": 1493,
+          "p99": 1515,
+          "max": 1515
+        },
+        "render.primitives": {
+          "mean": 4189833.1366666667,
+          "p95": 4195240,
+          "p99": 4195240,
+          "max": 4195240
+        }
+      },
+      "raw": "godot/.godot/gpu-profile/isolation/world-fixed-notrees.json",
+      "gpuReductionMs": 0.08510500272115085
+    },
+    {
+      "phase": "world-fixed-noshadows",
+      "actualViewport": [
+        1920,
+        1080
+      ],
+      "samples": 600,
+      "metrics": {
+        "elapsed": {
+          "mean": 7.045307666666668,
+          "p95": 8.9683,
+          "p99": 10.5605,
+          "max": 16.9867
+        },
+        "render.gpu": {
+          "mean": 4.70510667403539,
+          "p95": 5.552000045776367,
+          "p99": 5.947999954223633,
+          "max": 6.591000080108643
+        },
+        "render.cpu": {
+          "mean": 1.7219750001033147,
+          "p95": 2.191999912261963,
+          "p99": 2.575000047683716,
+          "max": 3.072999954223633
+        },
+        "render.draw_calls": {
+          "mean": 1224.4333333333334,
+          "p95": 1290,
+          "p99": 1303,
+          "max": 1303
+        },
+        "render.primitives": {
+          "mean": 3357466.4766666666,
+          "p95": 3357475,
+          "p99": 3357477,
+          "max": 3357477
+        }
+      },
+      "raw": "godot/.godot/gpu-profile/isolation/world-fixed-noshadows.json",
+      "gpuReductionMs": 0.5533083248138428
+    },
+    {
+      "phase": "world-fixed-notracks",
+      "actualViewport": [
+        1920,
+        1080
+      ],
+      "samples": 600,
+      "metrics": {
+        "elapsed": {
+          "mean": 6.049920833333333,
+          "p95": 8.738,
+          "p99": 10.4383,
+          "max": 14.4873
+        },
+        "render.gpu": {
+          "mean": 4.2018783322970075,
+          "p95": 6.007999897003174,
+          "p99": 8.211000442504883,
+          "max": 8.425000190734863
+        },
+        "render.cpu": {
+          "mean": 1.015545000731945,
+          "p95": 1.3960000276565552,
+          "p99": 1.6929999589920044,
+          "max": 2.3940000534057617
+        },
+        "render.draw_calls": {
+          "mean": 763.535,
+          "p95": 861,
+          "p99": 885,
+          "max": 887
+        },
+        "render.primitives": {
+          "mean": 5672686.65,
+          "p95": 5677958,
+          "p99": 5677958,
+          "max": 5677960
+        }
+      },
+      "raw": "godot/.godot/gpu-profile/isolation/world-fixed-notracks.json",
+      "gpuReductionMs": 1.0565366665522253
+    },
+    {
+      "phase": "world-fixed-notrains",
+      "actualViewport": [
+        1920,
+        1080
+      ],
+      "samples": 600,
+      "metrics": {
+        "elapsed": {
+          "mean": 6.682175499999997,
+          "p95": 9.6978,
+          "p99": 12.3269,
+          "max": 17.0746
+        },
+        "render.gpu": {
+          "mean": 4.395429990688959,
+          "p95": 6.74399995803833,
+          "p99": 8.574000358581543,
+          "max": 8.840999603271484
+        },
+        "render.cpu": {
+          "mean": 1.3683066646258035,
+          "p95": 2.072999954223633,
+          "p99": 2.871999979019165,
+          "max": 4.739999771118164
+        },
+        "render.draw_calls": {
+          "mean": 1062.0183333333334,
+          "p95": 1064,
+          "p99": 1064,
+          "max": 1064
+        },
+        "render.primitives": {
+          "mean": 5784500,
+          "p95": 5784500,
+          "p99": 5784500,
+          "max": 5784500
+        }
+      },
+      "raw": "godot/.godot/gpu-profile/isolation/world-fixed-notrains.json",
+      "gpuReductionMs": 0.8629850081602735
+    }
+  ],
+  "findings": [
+    "Saved-world follow GPU mean ~5.85-5.87 ms, p99 ~10.57-10.80 ms. Frame means ~8.57-8.68 ms. Nearly doubling window pixel count did not materially increase measured GPU time in this scene.",
+    "The 500-train fixture rendered 40 nearby vehicle visuals, ~96 draw calls and ~266,478 primitives on average. GPU mean 0.923 ms versus 25.84 ms clean CPU per tick: it is CPU-limited, not GPU-limited.",
+    "Exact 1080p fixed-camera baseline: GPU mean 5.258 ms. Hiding tracks saved 1.057 ms, trains 0.864 ms, shadows 0.553 ms and trees 0.085 ms. Treat these single-run deltas as scene-specific, non-additive observations; the tiny tree delta may be noise.",
+    "Track hiding removed about 735 draw calls, train hiding about 437. Batching track surfaces/material submissions and improving train/track render LOD are candidates if graphics work becomes a priority.",
+    "Tree hiding removed ~2.15 million submitted primitives with little GPU-time benefit. Cutting tree density solely to improve this GPU result is not justified by these measurements.",
+    "All sampled GPU times stayed below 16.7 ms. The largest 44-49 ms follow-frame outliers were at trace startup, while corresponding GPU times were only 3.75-4.53 ms. Later 25-31 ms frames coincided with terrain uploads and sometimes gen0 GC; these are correlations, not proof of one CPU cause.",
+    "The native fleet used ~7.77 GiB private process memory, with system RAM load at 93% and ~1 GiB available. This is CPU/system-memory data, not VRAM. CPU and memory scaling remain more urgent than reducing shadow quality."
+  ],
+  "limitations": [
+    "One GPU, saved world and camera trajectory; other maps, camera framing, dense visible fleets, hardware and rendering backends will differ.",
+    "No matched pre-optimization native GPU baseline in this pass; results describe current performance, not a claimed before/after GPU speedup.",
+    "The synthetic fleet excludes terrain/scenery and enforces one simulation tick per measured rendered frame; frame-wall results are not a forecast for unconstrained production simulation with 500 trains.",
+    "No dedicated GPU VRAM/residency, bandwidth or occupancy counters captured. Background Windows work and driver scheduling introduce timing variance."
+  ],
+  "validation": [
+    "Build passed; existing MenuDiorama nullable warning remains.",
+    "Two train-follow, one native fleet and five component-isolation runs completed PASS.",
+    "GPU timestamps positive and nonzero; recorded actual viewport dimensions.",
+    "No gameplay, rendering defaults, model assets or browser files changed."
+  ],
+  "reproduce": [
+    "Godot --path godot --disable-vsync --resolution 1280x800 tests/runner.tscn -- --suite=follow-performance --save=<copied world> --seconds=25 --images=false --probes=false --output=res://.godot/gpu-profile/results",
+    "Godot --path godot --disable-vsync --resolution 1920x1080 tests/runner.tscn -- --suite=fleet-performance --trains=500 --frames=240 --connected=true --view-distance=5120 --output=res://.godot/gpu-profile/results",
+    "Godot --path godot --disable-vsync --fullscreen --resolution 1920x1080 tests/runner.tscn -- --suite=save-performance --save=<copied world> --phase=world-fixed --frames=600 --probes=false --output=res://.godot/gpu-profile/isolation (also world-fixed-notrees, -noshadows, -notracks, -notrains)"
+  ]
+}

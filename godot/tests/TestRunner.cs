@@ -53,6 +53,9 @@ public partial class TestRunner : Node
                 case "apt-p-author":
                     AptPModels.Export();
                     break;
+                case "tilt":
+                    VehicleTiltPreviewChecks.Run(Check);
+                    break;
                 case "apt-p":
                     await AptPChecks.Run(Check, this, Frame);
                     break;

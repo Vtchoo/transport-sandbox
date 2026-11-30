@@ -82,9 +82,16 @@ For APT-P this keeps the collector centred and upright as the body rolls.
 Its compensating linkage is represented by the independent collector transform;
 there is no procedural hydraulic linkage simulation.
 
-`VehicleTilt` estimates signed horizontal curvature from the support tangents,
-computes the equilibrium lean from speed squared / radius / gravity, and clamps
-and rate-limits the result. This is a visual suspension model, not a reproduction
+`VehicleTilt` previews signed horizontal curvature along each vehicle's selected
+route and computes equilibrium lean from speed squared / radius / gravity.
+A bounded backward pass starts the transition half an actuator slew-time early,
+so an S-bend approaches level near the curvature inflection instead of retaining
+the previous bend's lean. For the APT configuration the horizon is 1.8 seconds;
+its spatial distance follows speed. The physical 5-degree/s rate remains enforced.
+Forward and reverse travel use the vehicle's own orientation. Preview stops at
+undecided junctions and track ends and neither chooses paths nor changes route
+history, random state or reservations. It uses at most 33 stack-allocated targets
+and no per-sample delegates. This is a visual suspension model, not a reproduction
 of the historical hydraulic servo. The 9-degree maximum and 5-degree/s response
 come from the [British Rail December 1976 technical description](https://apt-p.com/PR19761213.htm).
 The 1.8 m pivot is a working authoring estimate. Bogies, shared joints, route
@@ -107,6 +114,8 @@ Godot --headless --path godot --editor --import
 Godot --headless --path godot tests/runner.tscn -- --suite=apt-p
 ```
 
+`tilt` checks predictive curve entries, S-bends, reverse-facing vehicles, actuator
+limits and read-only itinerary preview. Those checks are also included in `apt-p`.
 `apt-p` checks formation compatibility, dimensions, traction, capacities, unique
 bogies/wheelsets, turn direction for reversed vehicles, rate limiting, compensated
 pantographs, interpolation, production movement and save/origin behaviour.
