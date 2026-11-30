@@ -70,6 +70,16 @@ public static class TrackGeometryChecks
             }
             foreach (var lod in reference.GetProperty("lod").EnumerateArray())
                 check(geometry.Sleepers[0].Update(lod.GetProperty("distance").GetDouble()) == lod.GetProperty("count").GetInt32(), name + ": sleeper LOD hysteresis matches");
+            var combined = TrackSurface.Combine("Merged", geometry.Surfaces);
+            check(combined.Vertices.SequenceEqual(geometry.Surfaces.SelectMany(s => s.Vertices))
+                && combined.Normals.SequenceEqual(geometry.Surfaces.SelectMany(s => s.Normals)),
+                name + ": batching preserves every vertex and normal");
+            int offset = 0, at = 0;
+            foreach (var surface in geometry.Surfaces)
+            {
+                check(surface.Indices.All(i => combined.Indices[at++] == i + offset), name + ": batching preserves triangle winding and topology");
+                offset += surface.Vertices.Length;
+            }
         }
     }
 }

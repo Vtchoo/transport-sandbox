@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace TransportSandbox;
 
@@ -50,7 +51,12 @@ public partial class TrackVisual : Node3D
         var ballast = Material("77766b", 1, 0, .25f);
         var slab = Material("94918a", .95f, 0, .45f);
         var edge = Material("e9ce75", .95f, 0, .45f);
-        foreach (var surface in geometry.Surfaces)
+        string Role(TrackSurface s) => s.Name == "Ballast" ? "Ballast" : s.Name.StartsWith("PlatformEdge") ? "PlatformEdge" : s.Name.StartsWith("Platform") ? "Platform" : "Rail";
+        // Opaque surfaces with the same material need only one draw. Preserve the
+        // separate preview surfaces so transparent sorting behaves as before.
+        var surfaces = preview ? geometry.Surfaces : geometry.Surfaces.GroupBy(Role)
+            .Select(g => TrackSurface.Combine(g.Key, g)).ToArray();
+        foreach (var surface in surfaces)
         {
             var material = surface.Name == "Ballast" ? ballast : surface.Name.StartsWith("PlatformEdge") ? edge : surface.Name.StartsWith("Platform") ? slab : steel;
             var mesh = surface.CreateMesh();

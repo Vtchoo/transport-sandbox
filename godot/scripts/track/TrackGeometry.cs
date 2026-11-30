@@ -84,9 +84,25 @@ public sealed class TrackCurve
 
 public sealed record TrackSurface(string Name, Vector3[] Vertices, Vector3[] Normals, int[] Indices)
 {
+    public static TrackSurface Combine(string name, IEnumerable<TrackSurface> surfaces)
+    {
+        var source = surfaces.ToArray();
+        var vertices = new Vector3[source.Sum(s => s.Vertices.Length)];
+        var normals = new Vector3[vertices.Length];
+        var indices = new int[source.Sum(s => s.Indices.Length)];
+        int vertex = 0, index = 0;
+        foreach (var surface in source)
+        {
+            Array.Copy(surface.Vertices, 0, vertices, vertex, surface.Vertices.Length);
+            Array.Copy(surface.Normals, 0, normals, vertex, surface.Normals.Length);
+            foreach (int i in surface.Indices) indices[index++] = i + vertex;
+            vertex += surface.Vertices.Length;
+        }
+        return new(name, vertices, normals, indices);
+    }
     public ArrayMesh CreateMesh()
     {
-        var arrays = new Godot.Collections.Array();
+        using var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = Vertices;
         arrays[(int)Mesh.ArrayType.Normal] = Normals;

@@ -16,6 +16,9 @@ public static class RenderDistanceChecks
             return network.ConnectNodes(a, b)!;
         }
         var near = Edge(0, 100); var far = Edge(10000, 500); var beyond = Edge(10500, 200);
+        network.SetSignal(near.A, 1, RailSignalKind.Normal);
+        var remoteSignalTrack = Edge(10250, 50);
+        network.SetSignal(remoteSignalTrack.A, 1, RailSignalKind.Chain);
         var camera = new WorldCamera { Position = new(0, 20, 50) }; parent.AddChild(camera); camera.SetProcess(false);
         float range = 100; var interest = new RenderViews(camera, () => range);
         camera.CullMask &= ~RenderViews.RemoteLayer;
@@ -38,6 +41,9 @@ public static class RenderDistanceChecks
         {
             var local = Place(near); var remote = Place(far);
             editor.AdvanceMovement(0); renderer._Process(0);
+            renderer.Signals._Process(0);
+            check(renderer.Signals.Instances.GetChildren().OfType<MultiMeshInstance3D>().All(b => b.Layers == RenderViews.MainLayer),
+                "Distant signals have no rendered instances");
             check(local.Visuals[0].RenderLayers == RenderViews.MainLayer && remote.Visuals[0].RenderLayers == 0,
                 "Train visuals outside view distance are excluded from instancing");
             int stable = interest.Refresh();
@@ -47,12 +53,18 @@ public static class RenderDistanceChecks
             var train = editor.Builder.Get(remote.Id);
             preview.Train(train, remote, editor.Catalog, parent.GetViewport().World3D); open = true;
             editor.AdvanceMovement(0); renderer._Process(0);
+            renderer.Signals._Process(0);
+            check(renderer.Signals.Instances.GetChildren().OfType<MultiMeshInstance3D>().Any(b => b.Layers == RenderViews.RemoteLayer),
+                "Remote viewports retain signal instances on the remote layer");
             check(remote.Visuals[0].RenderLayers == RenderViews.RemoteLayer && renderer.Holders[far.Id].Visible && !renderer.Holders[beyond.Id].Visible,
                 "A remote train viewport retains only nearby track and trains, without a physics tick");
             check(preview.Camera.Far == 100 && (camera.CullMask & RenderViews.RemoteLayer) == 0
                 && editor.Instances.GetChildren().OfType<MultiMeshInstance3D>().Any(b => b.Layers == RenderViews.RemoteLayer),
                 "Remote batches use a separate layer and the train viewport has a 100 metre far plane");
             open = false; preview.Suspend(); editor.AdvanceMovement(0); renderer._Process(0);
+            renderer.Signals._Process(0);
+            check(!renderer.Signals.Instances.GetChildren().OfType<MultiMeshInstance3D>().Any(b => b.Layers == RenderViews.RemoteLayer),
+                "Closing a remote viewport releases its signal instances");
             check(remote.Visuals[0].RenderLayers == 0 && !renderer.Holders[far.Id].Visible,
                 "Closing or suspending the remote view releases its rendering interest");
             train.Running = true; double u = remote.Position.U;

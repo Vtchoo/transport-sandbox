@@ -1,0 +1,535 @@
+﻿{
+    "date":  "2026-11-29",
+    "saveUtc":  "2026-11-30T00:15:36.5059139Z",
+    "hardware":  "RX 6600, GL Compatibility, 16 logical processors",
+    "method":  "Sequential native runs, 1280x800, vsync disabled, copied save, warmed terrain. 120 simulation warmup ticks, then 240 measured fixed 60 Hz simulation ticks, one per rendered frame. No live save writes.",
+    "baseline":  {
+                     "elapsed":  {
+                                     "mean":  14.068424583333336,
+                                     "p95":  17.9926,
+                                     "p99":  19.4202,
+                                     "max":  28.54
+                                 },
+                     "render.cpu":  {
+                                        "mean":  6.704458343982696,
+                                        "p95":  10.052000045776367,
+                                        "p99":  11.991000175476074,
+                                        "max":  13.222999572753906
+                                    },
+                     "render.gpu":  {
+                                        "mean":  9.863958324988683,
+                                        "p95":  13.01099967956543,
+                                        "p99":  14.184000015258789,
+                                        "max":  17.100000381469727
+                                    },
+                     "render.setup":  {
+                                          "mean":  0.12511666666666668,
+                                          "p95":  0.313,
+                                          "p99":  0.412,
+                                          "max":  0.464
+                                      },
+                     "render.draw_calls":  {
+                                               "mean":  2874.266666666667,
+                                               "p95":  2885,
+                                               "p99":  2887,
+                                               "max":  2888
+                                           },
+                     "render.primitives":  {
+                                               "mean":  6396503.466666667,
+                                               "p95":  6528845,
+                                               "p99":  6528847,
+                                               "max":  6528847
+                                           },
+                     "scene.nodes":  {
+                                         "mean":  27959.441666666666,
+                                         "p95":  28087,
+                                         "p99":  28088,
+                                         "max":  28088
+                                     },
+                     "signals.render.update":  {
+                                                   "mean":  0.16123708333333328,
+                                                   "p95":  0.3235,
+                                                   "p99":  0.5405,
+                                                   "max":  2.8239
+                                               },
+                     "track.render.update":  {
+                                                 "mean":  0.008862499999999997,
+                                                 "p95":  0.0237,
+                                                 "p99":  0.0299,
+                                                 "max":  0.0361
+                                             },
+                     "train.update":  {
+                                          "mean":  4.683159166666666,
+                                          "p95":  6.8112,
+                                          "p99":  7.6711,
+                                          "max":  14.4073
+                                      },
+                     "terrain":  {
+                                     "mean":  0.29868416666666664,
+                                     "p95":  0.8614,
+                                     "p99":  2.9934,
+                                     "max":  3.6577
+                                 },
+                     "trees.pump":  {
+                                        "mean":  0.05017875000000002,
+                                        "p95":  0.1168,
+                                        "p99":  0.1314,
+                                        "max":  0.1711
+                                    },
+                     "allocated.bytes":  {
+                                             "mean":  132894.63333333333,
+                                             "p95":  171120,
+                                             "p99":  181016,
+                                             "max":  238784
+                                         }
+                 },
+    "isolationBefore":  {
+                            "world-fixed-nosleepers":  {
+                                                           "elapsed":  {
+                                                                           "mean":  13.35101666666667,
+                                                                           "p95":  18.6911,
+                                                                           "p99":  24.4052,
+                                                                           "max":  32.7551
+                                                                       },
+                                                           "render.cpu":  {
+                                                                              "mean":  6.165954175591469,
+                                                                              "p95":  11.008000373840332,
+                                                                              "p99":  13.520000457763672,
+                                                                              "max":  18.423999786376953
+                                                                          },
+                                                           "render.gpu":  {
+                                                                              "mean":  9.6299791375796,
+                                                                              "p95":  13.75,
+                                                                              "p99":  17.854000091552734,
+                                                                              "max":  23.472999572753906
+                                                                          },
+                                                           "render.setup":  {
+                                                                                "mean":  0.11692916666666665,
+                                                                                "p95":  0.283,
+                                                                                "p99":  0.378,
+                                                                                "max":  0.469
+                                                                            },
+                                                           "render.draw_calls":  {
+                                                                                     "mean":  2844.2125,
+                                                                                     "p95":  2866,
+                                                                                     "p99":  2866,
+                                                                                     "max":  2868
+                                                                                 },
+                                                           "render.primitives":  {
+                                                                                     "mean":  6480320.216666667,
+                                                                                     "p95":  6516541,
+                                                                                     "p99":  6516541,
+                                                                                     "max":  6516541
+                                                                                 },
+                                                           "scene.nodes":  {
+                                                                               "mean":  28088.708333333332,
+                                                                               "p95":  28090,
+                                                                               "p99":  28090,
+                                                                               "max":  28090
+                                                                           },
+                                                           "signals.render.update":  {
+                                                                                         "mean":  0.1487495833333333,
+                                                                                         "p95":  0.3276,
+                                                                                         "p99":  0.5252,
+                                                                                         "max":  0.5785
+                                                                                     },
+                                                           "track.render.update":  {
+                                                                                       "mean":  0.008004166666666668,
+                                                                                       "p95":  0.0233,
+                                                                                       "p99":  0.0378,
+                                                                                       "max":  0.0399
+                                                                                   },
+                                                           "train.update":  {
+                                                                                "mean":  4.742507083333333,
+                                                                                "p95":  7.2838,
+                                                                                "p99":  8.8554,
+                                                                                "max":  14.6313
+                                                                            },
+                                                           "terrain":  {
+                                                                           "mean":  0.11841416666666667,
+                                                                           "p95":  0.3151,
+                                                                           "p99":  0.4067,
+                                                                           "max":  0.4573
+                                                                       },
+                                                           "trees.pump":  {
+                                                                              "mean":  0.05193750000000002,
+                                                                              "p95":  0.1235,
+                                                                              "p99":  0.172,
+                                                                              "max":  0.2017
+                                                                          },
+                                                           "allocated.bytes":  {
+                                                                                   "mean":  126413.66666666667,
+                                                                                   "p95":  164568,
+                                                                                   "p99":  170432,
+                                                                                   "max":  179952
+                                                                               }
+                                                       },
+                            "world-fixed-nosignals":  {
+                                                          "elapsed":  {
+                                                                          "mean":  9.981065416666672,
+                                                                          "p95":  13.7384,
+                                                                          "p99":  14.9848,
+                                                                          "max":  28.8602
+                                                                      },
+                                                          "render.cpu":  {
+                                                                             "mean":  3.5464333266019823,
+                                                                             "p95":  6.566999912261963,
+                                                                             "p99":  8.435999870300293,
+                                                                             "max":  8.78600025177002
+                                                                         },
+                                                          "render.gpu":  {
+                                                                             "mean":  6.975412493944168,
+                                                                             "p95":  8.770999908447266,
+                                                                             "p99":  10.446999549865723,
+                                                                             "max":  11.61299991607666
+                                                                         },
+                                                          "render.setup":  {
+                                                                               "mean":  0.0957625,
+                                                                               "p95":  0.253,
+                                                                               "p99":  0.319,
+                                                                               "max":  0.388
+                                                                           },
+                                                          "render.draw_calls":  {
+                                                                                    "mean":  1861.0791666666667,
+                                                                                    "p95":  1883,
+                                                                                    "p99":  1883,
+                                                                                    "max":  1885
+                                                                                },
+                                                          "render.primitives":  {
+                                                                                    "mean":  6445266.958333333,
+                                                                                    "p95":  6481965,
+                                                                                    "p99":  6481969,
+                                                                                    "max":  6481969
+                                                                                },
+                                                          "scene.nodes":  {
+                                                                              "mean":  28088.720833333333,
+                                                                              "p95":  28090,
+                                                                              "p99":  28090,
+                                                                              "max":  28090
+                                                                          },
+                                                          "signals.render.update":  {
+                                                                                        "mean":  0.13440291666666668,
+                                                                                        "p95":  0.2874,
+                                                                                        "p99":  0.3596,
+                                                                                        "max":  0.4457
+                                                                                    },
+                                                          "track.render.update":  {
+                                                                                      "mean":  0.005442083333333334,
+                                                                                      "p95":  0.0121,
+                                                                                      "p99":  0.0179,
+                                                                                      "max":  0.0216
+                                                                                  },
+                                                          "train.update":  {
+                                                                               "mean":  4.419690416666664,
+                                                                               "p95":  6.5397,
+                                                                               "p99":  7.1103,
+                                                                               "max":  22.8689
+                                                                           },
+                                                          "terrain":  {
+                                                                          "mean":  0.09899583333333337,
+                                                                          "p95":  0.2588,
+                                                                          "p99":  0.3063,
+                                                                          "max":  0.3654
+                                                                      },
+                                                          "trees.pump":  {
+                                                                             "mean":  0.04547583333333336,
+                                                                             "p95":  0.101,
+                                                                             "p99":  0.1184,
+                                                                             "max":  0.17
+                                                                         },
+                                                          "allocated.bytes":  {
+                                                                                  "mean":  122570.3,
+                                                                                  "p95":  160208,
+                                                                                  "p99":  167920,
+                                                                                  "max":  177408
+                                                                              }
+                                                      },
+                            "world-fixed-notracks":  {
+                                                         "elapsed":  {
+                                                                         "mean":  6.617110833333331,
+                                                                         "p95":  8.9871,
+                                                                         "p99":  9.4119,
+                                                                         "max":  17.0402
+                                                                     },
+                                                         "render.cpu":  {
+                                                                            "mean":  1.41096249644955,
+                                                                            "p95":  3.7109999656677246,
+                                                                            "p99":  4.239999771118164,
+                                                                            "max":  4.573999881744385
+                                                                        },
+                                                         "render.gpu":  {
+                                                                            "mean":  4.65128750304381,
+                                                                            "p95":  5.775000095367432,
+                                                                            "p99":  7.310999870300293,
+                                                                            "max":  8.119999885559082
+                                                                        },
+                                                         "render.setup":  {
+                                                                              "mean":  0.07490833333333331,
+                                                                              "p95":  0.18,
+                                                                              "p99":  0.311,
+                                                                              "max":  0.375
+                                                                          },
+                                                         "render.draw_calls":  {
+                                                                                   "mean":  836.0875,
+                                                                                   "p95":  858,
+                                                                                   "p99":  858,
+                                                                                   "max":  860
+                                                                               },
+                                                         "render.primitives":  {
+                                                                                   "mean":  5574800.525,
+                                                                                   "p95":  5607917,
+                                                                                   "p99":  5611757,
+                                                                                   "max":  5611757
+                                                                               },
+                                                         "scene.nodes":  {
+                                                                             "mean":  28088.733333333334,
+                                                                             "p95":  28090,
+                                                                             "p99":  28090,
+                                                                             "max":  28090
+                                                                         },
+                                                         "signals.render.update":  {
+                                                                                       "mean":  0.11370416666666663,
+                                                                                       "p95":  0.2594,
+                                                                                       "p99":  0.3284,
+                                                                                       "max":  0.3524
+                                                                                   },
+                                                         "track.render.update":  {
+                                                                                     "mean":  0.003659583333333333,
+                                                                                     "p95":  0.0078,
+                                                                                     "p99":  0.0105,
+                                                                                     "max":  0.0183
+                                                                                 },
+                                                         "train.update":  {
+                                                                              "mean":  3.649697499999999,
+                                                                              "p95":  5.5556,
+                                                                              "p99":  6.0539,
+                                                                              "max":  14.1349
+                                                                          },
+                                                         "terrain":  {
+                                                                         "mean":  0.08162791666666665,
+                                                                         "p95":  0.2081,
+                                                                         "p99":  0.2736,
+                                                                         "max":  0.3521
+                                                                     },
+                                                         "trees.pump":  {
+                                                                            "mean":  0.036980416666666675,
+                                                                            "p95":  0.0799,
+                                                                            "p99":  0.1115,
+                                                                            "max":  0.1761
+                                                                        },
+                                                         "allocated.bytes":  {
+                                                                                 "mean":  117675.66666666667,
+                                                                                 "p95":  155744,
+                                                                                 "p99":  159960,
+                                                                                 "max":  182256
+                                                                             }
+                                                     }
+                        },
+    "signalInstancingOnly":  {
+                                 "elapsed":  {
+                                                 "mean":  10.48259333333333,
+                                                 "p95":  13.548,
+                                                 "p99":  19.6108,
+                                                 "max":  21.1514
+                                             },
+                                 "render.cpu":  {
+                                                    "mean":  4.03927083114783,
+                                                    "p95":  6.8470001220703125,
+                                                    "p99":  8.678000450134277,
+                                                    "max":  9.979999542236328
+                                                },
+                                 "render.gpu":  {
+                                                    "mean":  7.34471667210261,
+                                                    "p95":  9.423999786376953,
+                                                    "p99":  10.951000213623047,
+                                                    "max":  13.036999702453613
+                                                },
+                                 "render.setup":  {
+                                                      "mean":  0.10172500000000005,
+                                                      "p95":  0.265,
+                                                      "p99":  0.439,
+                                                      "max":  0.585
+                                                  },
+                                 "render.draw_calls":  {
+                                                           "mean":  2093.2125,
+                                                           "p95":  2115,
+                                                           "p99":  2115,
+                                                           "max":  2117
+                                                       },
+                                 "render.primitives":  {
+                                                           "mean":  6496483.025,
+                                                           "p95":  6532707,
+                                                           "p99":  6532711,
+                                                           "max":  6532711
+                                                       },
+                                 "scene.nodes":  {
+                                                     "mean":  28258.708333333332,
+                                                     "p95":  28260,
+                                                     "p99":  28260,
+                                                     "max":  28260
+                                                 },
+                                 "signals.render.update":  {
+                                                               "mean":  0.16251624999999995,
+                                                               "p95":  0.3207,
+                                                               "p99":  1.6083,
+                                                               "max":  2.3804
+                                                           },
+                                 "track.render.update":  {
+                                                             "mean":  0.005866250000000002,
+                                                             "p95":  0.0133,
+                                                             "p99":  0.0196,
+                                                             "max":  0.0199
+                                                         },
+                                 "train.update":  {
+                                                      "mean":  4.3808870833333335,
+                                                      "p95":  6.7973,
+                                                      "p99":  8.5979,
+                                                      "max":  14.5121
+                                                  },
+                                 "terrain":  {
+                                                 "mean":  0.09953083333333333,
+                                                 "p95":  0.2566,
+                                                 "p99":  0.3342,
+                                                 "max":  0.3567
+                                             },
+                                 "trees.pump":  {
+                                                    "mean":  0.04639541666666666,
+                                                    "p95":  0.1106,
+                                                    "p99":  0.1351,
+                                                    "max":  0.1585
+                                                },
+                                 "allocated.bytes":  {
+                                                         "mean":  123207.3,
+                                                         "p95":  159960,
+                                                         "p99":  166840,
+                                                         "max":  177968
+                                                     }
+                             },
+    "final":  {
+                  "elapsed":  {
+                                  "mean":  9.84784583333334,
+                                  "p95":  13.6648,
+                                  "p99":  16.1622,
+                                  "max":  22.821
+                              },
+                  "render.cpu":  {
+                                     "mean":  3.486274989446004,
+                                     "p95":  6.068999767303467,
+                                     "p99":  7.085999965667725,
+                                     "max":  7.659999847412109
+                                 },
+                  "render.gpu":  {
+                                     "mean":  7.296908315022787,
+                                     "p95":  9.03600025177002,
+                                     "p99":  10.795000076293945,
+                                     "max":  12.628999710083008
+                                 },
+                  "render.setup":  {
+                                       "mean":  0.0929583333333333,
+                                       "p95":  0.228,
+                                       "p99":  0.335,
+                                       "max":  0.398
+                                   },
+                  "render.draw_calls":  {
+                                            "mean":  1846.0791666666667,
+                                            "p95":  1868,
+                                            "p99":  1868,
+                                            "max":  1870
+                                        },
+                  "render.primitives":  {
+                                            "mean":  6496002.008333334,
+                                            "p95":  6532697,
+                                            "p99":  6532705,
+                                            "max":  6532705
+                                        },
+                  "scene.nodes":  {
+                                      "mean":  27971.720833333333,
+                                      "p95":  27973,
+                                      "p99":  27973,
+                                      "max":  27973
+                                  },
+                  "signals.render.update":  {
+                                                "mean":  0.1609141666666666,
+                                                "p95":  0.2734,
+                                                "p99":  1.63,
+                                                "max":  4.1158
+                                            },
+                  "track.render.update":  {
+                                              "mean":  0.00493,
+                                              "p95":  0.0106,
+                                              "p99":  0.0182,
+                                              "max":  0.0188
+                                          },
+                  "train.update":  {
+                                       "mean":  4.4122125,
+                                       "p95":  6.8662,
+                                       "p99":  8.6313,
+                                       "max":  14.1524
+                                   },
+                  "terrain":  {
+                                  "mean":  0.08845291666666673,
+                                  "p95":  0.1662,
+                                  "p99":  0.2433,
+                                  "max":  0.3221
+                              },
+                  "trees.pump":  {
+                                     "mean":  0.04291125000000002,
+                                     "p95":  0.0851,
+                                     "p99":  0.1261,
+                                     "max":  0.1605
+                                 },
+                  "allocated.bytes":  {
+                                          "mean":  122417.56666666667,
+                                          "p95":  160336,
+                                          "p99":  166408,
+                                          "max":  177408
+                                      }
+              },
+    "movingAfter":  {
+                        "frames":  3646,
+                        "mean":  8.191315331870522,
+                        "p50":  7.8115,
+                        "p95":  12.4164,
+                        "p99":  15.0656,
+                        "max":  48.395,
+                        "rebases":  3,
+                        "over50":  0,
+                        "over100":  0
+                    },
+    "changes":  [
+                    "Signals share box/sphere/arrow geometry and materials; repeated parts use MultiMesh in stable 256 m cells, separated by material, mesh, render layer and shadow setting.",
+                    "Unchanged signals reuse instance buffers. Exact mesh picking, signal aspects, placement previews, arrows and shadows are preserved.",
+                    "Opaque track surfaces with the same material are merged per segment. Sleeper positions, batch size, LOD and shadow settings are unchanged."
+                ],
+    "limitations":  [
+                        "CPU and GPU times overlap and must not be added. Counts and frame times depend on camera, resolution and save.",
+                        "Diagnostic probes are enabled for fixed comparisons; the moving run has probes and image readbacks disabled.",
+                        "Moving-camera improvement is modest where few signals are visible. Startup and occasional terrain/scheduling spikes remain.",
+                        "Native signal tests validate all geometry/material transforms through late rebases; headless skips GPU buffer readback because its dummy renderer returns identity."
+                    ],
+    "raw":  "godot/.godot/track-profile",
+    "tests":  [
+                  "dotnet build PASS (existing nullable warning)",
+                  "core headless PASS",
+                  "signal-visuals headless and native PASS",
+                  "render-distance headless PASS",
+                  "signals headless PASS",
+                  "train native PASS",
+                  "30-second moving follow on old and newer copied saves PASS"
+              ],
+    "latestSaveVerification":  {
+                                   "saveUtc":  "2026-11-30T00:56:28.4496195Z",
+                                   "summary":  {
+                                                   "frames":  4006,
+                                                   "mean":  7.451390389415883,
+                                                   "p50":  6.6571,
+                                                   "p95":  14.5691,
+                                                   "p99":  18.1116,
+                                                   "max":  48.0144,
+                                                   "rebases":  3,
+                                                   "over50":  0,
+                                                   "over100":  0
+                                               },
+                                   "method":  "Copied the newer live world metadata; generated terrain in the test directory only. 30 seconds following train 5, 1280x800, probes disabled. Different train starting state, so this is a verification, not a before/after comparison."
+                               }
+}
