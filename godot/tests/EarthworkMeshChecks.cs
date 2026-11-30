@@ -43,6 +43,8 @@ public static class EarthworkMeshChecks
                 var normals = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
                 var colors = arrays[(int)Mesh.ArrayType.Color].AsColorArray();
                 var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+                check(data["mesh_bytes"].AsInt64() == 2L * (vertices.LongLength * 40 + indices.LongLength * 4),
+                    "Worker buffer accounting preserves the cache estimate without copying native arrays back to managed memory");
                 check(vertices.Length == sample.GetProperty("vertexCount").GetInt32() && indices.Length == sample.GetProperty("indexCount").GetInt32(), "Adaptive leaf/fan/skirt counts match original");
                 uint hash = 2166136261;
                 foreach (int index in indices)

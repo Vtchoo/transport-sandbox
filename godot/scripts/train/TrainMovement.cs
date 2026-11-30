@@ -46,7 +46,7 @@ public partial class TrainEditor
         _interpolatedRendering = interpolate;
         _detourBudget = 2;
         foreach (var parked in Parked) parked.DetourCooldown = Math.Max(0, parked.DetourCooldown - Math.Clamp(delta, 0, .1));
-        PrepareRouting();
+        using (FrameProbe.Measure("routing.prepare")) PrepareRouting();
         // Track edits are safety events, even on a render frame without a simulation tick.
         foreach (var parked in Parked)
         {
@@ -237,7 +237,7 @@ public partial class TrainEditor
                 VehiclePose[] poses;
                 using (FrameProbe.Measure("poses")) poses = Placement.Poses(train, position, route.Sample);
                 bool overlaps;
-                using (FrameProbe.Measure("collision.validate")) overlaps = Occupied(train, poses, Parked);
+                using (FrameProbe.Measure("collision.validate")) overlaps = _collisions.Overlaps(train, poses);
                 if (overlaps)
                 {
                     train.Speed = 0;

@@ -1,0 +1,677 @@
+{
+  "date": "2026-11-29",
+  "scope": "Non-rendering follow-up; baseline already includes the earlier view-distance improvements.",
+  "saveSha256": "c41f4069182addb4210c3e63c080c1ac15974fb23403e893c6b5e9d1883e7a44",
+  "renderer": "Godot 4.7.2 Compatibility / OpenGL, AMD Radeon RX 6600",
+  "resolution": [
+    1280,
+    800
+  ],
+  "trains": 10,
+  "vehicles": 96,
+  "method": "Same copied snapshot, sequential runs, 1200 CPU updates after 120 warmup updates; one fixed 60 Hz tick per CPU sample. Rendered follow uses train 5 (passenger Dash 9, initial speed 102.7 km/h). Baseline trace 60 seconds, final traces 30 seconds. Warm comparison uses seconds 3..29; full summaries retain startup spikes. All timings are observations, not an FPS guarantee. Nested scopes overlap. Allocation counters cover the main thread, include measurement overhead, and exclude worker allocations. No writes to the original world.",
+  "cpuBefore": {
+    "elapsed": {
+      "mean": 5.492249999999999,
+      "p95": 8.3738,
+      "p99": 10.7459,
+      "max": 17.0998
+    },
+    "substeps": {
+      "mean": 3.2672542500000024,
+      "p95": 4.3427,
+      "p99": 6.0767,
+      "max": 14.6538
+    },
+    "collision.validate": {
+      "mean": 1.1487321666666686,
+      "p95": 1.4107999999999998,
+      "p99": 1.6690000000000003,
+      "max": 2.6289999999999996
+    },
+    "collision.index": {
+      "mean": 0.015110666666666675,
+      "p95": 0.0326,
+      "p99": 0.0694,
+      "max": 0.1322
+    },
+    "curve.batch": {
+      "mean": 0.7401769166666655,
+      "p95": 0.9736,
+      "p99": 1.3095,
+      "max": 2.043
+    },
+    "grade.batch": {
+      "mean": 0.05397325000000002,
+      "p95": 0.0836,
+      "p99": 0.1671,
+      "max": 1.2935
+    },
+    "signals.update": {
+      "mean": 0.14037491666666674,
+      "p95": 1.0083,
+      "p99": 1.6057,
+      "max": 5.7211
+    },
+    "orders.execute": {
+      "mean": 0.00619833333333335,
+      "p95": 0.0147,
+      "p99": 0.036699999999999997,
+      "max": 0.22120000000000004
+    },
+    "poses.apply": {
+      "mean": 1.659170166666666,
+      "p95": 3.4714,
+      "p99": 4.5046,
+      "max": 6.1488
+    },
+    "allocated.bytes": {
+      "mean": 102208.72,
+      "p95": 139928,
+      "p99": 146064,
+      "max": 197136
+    }
+  },
+  "cpuAfter": {
+    "elapsed": {
+      "mean": 4.054076499999997,
+      "p95": 6.167,
+      "p99": 8.2871,
+      "max": 17.2236
+    },
+    "substeps": {
+      "mean": 2.147914999999999,
+      "p95": 3.0357,
+      "p99": 4.2591,
+      "max": 14.0272
+    },
+    "collision.validate": {
+      "mean": 0.04429641666666652,
+      "p95": 0.0549,
+      "p99": 0.0737,
+      "max": 0.0945
+    },
+    "collision.index": {
+      "mean": 0.015580500000000014,
+      "p95": 0.027,
+      "p99": 0.0604,
+      "max": 2.4239
+    },
+    "curve.batch": {
+      "mean": 0.7414168333333332,
+      "p95": 0.9749,
+      "p99": 1.0575,
+      "max": 3.7222
+    },
+    "grade.batch": {
+      "mean": 0.052324083333333285,
+      "p95": 0.0767,
+      "p99": 0.1255,
+      "max": 1.7896
+    },
+    "signals.update": {
+      "mean": 0.13289983333333333,
+      "p95": 0.997,
+      "p99": 1.5294,
+      "max": 2.972
+    },
+    "orders.execute": {
+      "mean": 0.0056015833333333525,
+      "p95": 0.0127,
+      "p99": 0.030400000000000003,
+      "max": 0.19210000000000002
+    },
+    "poses.apply": {
+      "mean": 1.3820949166666658,
+      "p95": 2.8984,
+      "p99": 4.0917,
+      "max": 6.2405
+    },
+    "allocated.bytes": {
+      "mean": 94565.7,
+      "p95": 132008,
+      "p99": 137960,
+      "max": 191976
+    }
+  },
+  "parallelControlBeforeSpatialFix": {
+    "parallel": {
+      "elapsed": {
+        "mean": 4.670085416666667,
+        "p95": 6.4388,
+        "p99": 7.9575,
+        "max": 14.6884
+      },
+      "substeps": {
+        "mean": 2.7411902499999994,
+        "p95": 3.6487,
+        "p99": 4.4127,
+        "max": 12.9677
+      },
+      "collision.validate": {
+        "mean": 0.7392009166666673,
+        "p95": 0.8245,
+        "p99": 1.1596000000000002,
+        "max": 1.2008
+      },
+      "collision.index": {
+        "mean": 0.012210500000000027,
+        "p95": 0.0192,
+        "p99": 0.0315,
+        "max": 0.0514
+      },
+      "curve.batch": {
+        "mean": 0.7192135833333344,
+        "p95": 0.9446,
+        "p99": 1.0068,
+        "max": 1.1893
+      },
+      "grade.batch": {
+        "mean": 0.049629,
+        "p95": 0.0696,
+        "p99": 0.1195,
+        "max": 1.7809
+      },
+      "signals.update": {
+        "mean": 0.13132749999999993,
+        "p95": 0.9814,
+        "p99": 1.6337,
+        "max": 5.0008
+      },
+      "orders.execute": {
+        "mean": 0.004706583333333355,
+        "p95": 0.009699999999999999,
+        "p99": 0.020000000000000007,
+        "max": 0.20099999999999998
+      },
+      "poses.apply": {
+        "mean": 1.309198916666668,
+        "p95": 2.5455,
+        "p99": 3.3521,
+        "max": 5.8159
+      },
+      "allocated.bytes": {
+        "mean": 102485.26666666666,
+        "p95": 140104,
+        "p99": 146128,
+        "max": 197288
+      }
+    },
+    "serial": {
+      "elapsed": {
+        "mean": 6.065026666666671,
+        "p95": 8.0074,
+        "p99": 9.7574,
+        "max": 15.4305
+      },
+      "substeps": {
+        "mean": 4.159518083333331,
+        "p95": 5.0837,
+        "p99": 5.8299,
+        "max": 13.5892
+      },
+      "collision.validate": {
+        "mean": 0.7327075833333331,
+        "p95": 0.7969,
+        "p99": 0.9206000000000001,
+        "max": 1.1395
+      },
+      "collision.index": {
+        "mean": 0.012443333333333344,
+        "p95": 0.0206,
+        "p99": 0.0427,
+        "max": 0.0762
+      },
+      "curve.batch": {
+        "mean": 2.1320799166666657,
+        "p95": 2.2975,
+        "p99": 2.8806,
+        "max": 3.148
+      },
+      "grade.batch": {
+        "mean": 0.06975749999999972,
+        "p95": 0.0788,
+        "p99": 0.0998,
+        "max": 0.1286
+      },
+      "signals.update": {
+        "mean": 0.12093683333333329,
+        "p95": 0.9529,
+        "p99": 1.3754,
+        "max": 3.3263
+      },
+      "orders.execute": {
+        "mean": 0.003761749999999985,
+        "p95": 0.006999999999999999,
+        "p99": 0.0134,
+        "max": 0.17780000000000004
+      },
+      "poses.apply": {
+        "mean": 1.3965849166666682,
+        "p95": 2.6585,
+        "p99": 3.7926,
+        "max": 4.9982
+      },
+      "allocated.bytes": {
+        "mean": 98679.54666666666,
+        "p95": 136608,
+        "p99": 142720,
+        "max": 193792
+      }
+    }
+  },
+  "movingBefore": {
+    "allFrames": {
+      "frames": 5726,
+      "mean": 10.433584020258477,
+      "p50": 10.6201,
+      "p95": 15.6161,
+      "p99": 18.9449,
+      "max": 53.0154,
+      "rebases": 6,
+      "over50": 1,
+      "over100": 0
+    },
+    "windowSeconds": [
+      3,
+      29
+    ],
+    "measuredFrames": 2417,
+    "warmWindow": {
+      "elapsed": {
+        "mean": 10.713799586263963,
+        "p99": 18.9449,
+        "max": 30.7678
+      },
+      "substeps": {
+        "mean": 2.2337380637153497,
+        "p99": 5.9051,
+        "max": 16.8883
+      },
+      "collision.validate": {
+        "mean": 0.7568244931733554,
+        "p99": 1.7433,
+        "max": 10.396699999999997
+      },
+      "terrain": {
+        "mean": 0.3070067025237898,
+        "p99": 1.6497,
+        "max": 7.0718
+      },
+      "terrain.wanted.compute_and_apply": {
+        "mean": 0.00202594124948283,
+        "p99": 0,
+        "max": 4.1942
+      },
+      "terrain.mesh.upload": {
+        "mean": 0.01703822920976417,
+        "p99": 0.3013,
+        "max": 4.9627
+      },
+      "trees.pump": {
+        "mean": 0.025299213901530823,
+        "p99": 0.1316,
+        "max": 6.5306
+      },
+      "audio.update": {
+        "mean": 0.06875800579230451,
+        "p99": 0.193,
+        "max": 0.3084
+      },
+      "routing.prepare": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "signals.update": {
+        "mean": 0.11351601158460901,
+        "p99": 1.5378,
+        "max": 6.3927
+      },
+      "allocated.bytes": {
+        "mean": 134316.69011170874,
+        "p99": 312128,
+        "max": 2299752
+      },
+      "render.cpu": {
+        "mean": 1.1093223010107758,
+        "p99": 3.5429999828338623,
+        "max": 4.7779998779296875
+      },
+      "render.gpu": {
+        "mean": 6.128649978535107,
+        "p99": 7.5980000495910645,
+        "max": 10.116999626159668
+      }
+    },
+    "gcCollections": [
+      58,
+      16,
+      7
+    ],
+    "endRouting": {
+      "routing.searches": null,
+      "routing.hits": null,
+      "routing.workers": null,
+      "routing.queued": null
+    }
+  },
+  "movingAfter": {
+    "allFrames": {
+      "frames": 2962,
+      "mean": 10.076097501688063,
+      "p50": 9.5918,
+      "p95": 15.864,
+      "p99": 19.3042,
+      "max": 123.6354,
+      "rebases": 3,
+      "over50": 2,
+      "over100": 1
+    },
+    "windowSeconds": [
+      3,
+      29
+    ],
+    "measuredFrames": 2628,
+    "warmWindow": {
+      "elapsed": {
+        "mean": 9.847550456621004,
+        "p99": 18.9616,
+        "max": 29.9335
+      },
+      "substeps": {
+        "mean": 1.3886306697108066,
+        "p99": 4.2266,
+        "max": 14.6958
+      },
+      "collision.validate": {
+        "mean": 0.03344794520547945,
+        "p99": 0.10109999999999998,
+        "max": 0.6325000000000001
+      },
+      "terrain": {
+        "mean": 0.2930851217656012,
+        "p99": 1.2539,
+        "max": 8.52
+      },
+      "terrain.wanted.compute_and_apply": {
+        "mean": 0.0013725266362252665,
+        "p99": 0,
+        "max": 2.8538
+      },
+      "terrain.mesh.upload": {
+        "mean": 0.01497203196347032,
+        "p99": 0.2686,
+        "max": 4.4671
+      },
+      "trees.pump": {
+        "mean": 0.02671084474885845,
+        "p99": 0.1013,
+        "max": 5.0484
+      },
+      "routing.prepare": {
+        "mean": 0.0019412861491628615,
+        "p99": 0.0068,
+        "max": 0.0603
+      },
+      "signals.update": {
+        "mean": 0.10154166666666667,
+        "p99": 1.3963,
+        "max": 3.0701
+      },
+      "allocated.bytes": {
+        "mean": 119895.13546423135,
+        "p99": 191488,
+        "max": 617544
+      },
+      "render.cpu": {
+        "mean": 1.1361834082066378,
+        "p99": 3.5840001106262207,
+        "max": 5.113999843597412
+      },
+      "render.gpu": {
+        "mean": 5.993614153412016,
+        "p99": 7.776000022888184,
+        "max": 11.317000389099121
+      },
+      "audio.doubleCountedDiagnostic": {
+        "mean": 0.13722176560121765,
+        "p99": 0.398,
+        "max": 0.6206
+      }
+    },
+    "gcCollections": [
+      26,
+      9,
+      4
+    ],
+    "endRouting": {
+      "routing.searches": 4,
+      "routing.hits": 12,
+      "routing.workers": 0,
+      "routing.queued": 0
+    }
+  },
+  "withoutProbesBefore": {
+    "allFrames": {
+      "frames": 2991,
+      "mean": 9.99476489468407,
+      "p50": 10.2726,
+      "p95": 15.0522,
+      "p99": 18.6215,
+      "max": 47.8432,
+      "rebases": 3,
+      "over50": 0,
+      "over100": 0
+    },
+    "windowSeconds": [
+      3,
+      29
+    ],
+    "measuredFrames": 2645,
+    "warmWindow": {
+      "elapsed": {
+        "mean": 9.79357538752363,
+        "p99": 18.2681,
+        "max": 30.5216
+      },
+      "substeps": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "collision.validate": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "terrain": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "terrain.wanted.compute_and_apply": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "terrain.mesh.upload": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "trees.pump": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "audio.update": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "routing.prepare": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "signals.update": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "allocated.bytes": {
+        "mean": 122247.71871455577,
+        "p99": 296640,
+        "max": 2388208
+      },
+      "render.cpu": {
+        "mean": 0.9933258983385811,
+        "p99": 3.2899999618530273,
+        "max": 4.502999782562256
+      },
+      "render.gpu": {
+        "mean": 5.957934217326808,
+        "p99": 7.742000102996826,
+        "max": 11.90999984741211
+      }
+    },
+    "gcCollections": [
+      26,
+      6,
+      4
+    ],
+    "endRouting": {
+      "routing.searches": null,
+      "routing.hits": null,
+      "routing.workers": null,
+      "routing.queued": null
+    }
+  },
+  "withoutProbesAfter": {
+    "allFrames": {
+      "frames": 3484,
+      "mean": 8.572644316877131,
+      "p50": 8.3076,
+      "p95": 12.645,
+      "p99": 15.6465,
+      "max": 43.5469,
+      "rebases": 3,
+      "over50": 0,
+      "over100": 0
+    },
+    "windowSeconds": [
+      3,
+      29
+    ],
+    "measuredFrames": 3042,
+    "warmWindow": {
+      "elapsed": {
+        "mean": 8.509722879684418,
+        "p99": 15.1759,
+        "max": 30.2257
+      },
+      "substeps": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "collision.validate": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "terrain": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "terrain.wanted.compute_and_apply": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "terrain.mesh.upload": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "trees.pump": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "audio.update": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "routing.prepare": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "signals.update": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "allocated.bytes": {
+        "mean": 105424.8704799474,
+        "p99": 177032,
+        "max": 603104
+      },
+      "render.cpu": {
+        "mean": 1.032341880636886,
+        "p99": 3.135999917984009,
+        "max": 4.7769999504089355
+      },
+      "render.gpu": {
+        "mean": 5.576359633393071,
+        "p99": 7.750999927520752,
+        "max": 8.538999557495117
+      }
+    },
+    "gcCollections": [
+      25,
+      6,
+      3
+    ],
+    "endRouting": {
+      "routing.searches": 4,
+      "routing.hits": 12,
+      "routing.workers": 0,
+      "routing.queued": 0
+    }
+  },
+  "changes": [
+    "Movement final overlap validation now queries the existing 64 m spatial index instead of comparing all cars across all trains. Actual collision decisions still use the same oriented rectangle test.",
+    "Index bounds cover the original 3D braking envelope and the exact horizontal section bounds used by overlap tests. Same-step accepted movement updates the index sequentially.",
+    "A conservative distance rejection avoids running SAT on distant car pairs in editing and placement paths too.",
+    "Terrain worker results carry the same byte estimate, avoiding copies of complete native vertex/index arrays solely to read their lengths. The native poll container is disposed each frame.",
+    "Opt-in routing.prepare scope and follow routing counters added; the existing audio.update scope is retained. Diagnostic audio-update and parallel toggles do not change gameplay defaults."
+  ],
+  "findings": [
+    "Collision validation was a sustained avoidable CPU cost. Mean dropped from about 1.15 ms to 0.044 ms per CPU update.",
+    "Parallel curve calculations remain beneficial: serial curve work measured about 2.13 ms versus 0.72 ms with workers in the same controlled workload.",
+    "In the settled trace, routing.prepare averaged about 0.002 ms and signal updates about 0.10 ms; the original baseline audio.update scope averaged about 0.07 ms. No persistent destination-search queue was observed.",
+    "Terrain work was usually small (about 0.29 ms mean), but uploads/mounts and tree publication had occasional spikes. This change removes avoidable upload allocations; it does not eliminate all native upload or destruction costs.",
+    "The first final profiled frame still reached 123.6 ms, dominated by startup train work; the warm window maximum was about 29.9 ms. Startup and cold/JIT effects are not evidence of sustained 30 FPS.",
+    "Probe-disabled control reduces instrumentation effects but still contains trace bookkeeping. Results vary with camera, resolution, driver and scheduling."
+  ],
+  "tests": [
+    "Build",
+    "signals (20,000 SAT reference comparisons, spatial overlap comparisons, existing 18,000 point-index comparisons, in-step movement, reservation and detour regressions)",
+    "terrain (exact mesh parity, byte-accounting equality, cache streaming)",
+    "train",
+    "train-parallel",
+    "saves"
+  ],
+  "rawDirectory": "godot/.godot/broad-profile/",
+  "reproduce": [
+    "Godot --headless --path godot tests/runner.tscn -- --suite=save-performance --phase=simulation --frames=1200 --save=<copied-world> --output=<output>",
+    "Godot --path godot --disable-vsync --resolution 1280x800 tests/runner.tscn -- --suite=follow-performance --train=5 --seconds=30 --images=false --save=<copied-world> --output=<output> --name=trace",
+    "Add --probes=false for the low-overhead control; --parallel=false or --audio-update=false isolate those subsystems in follow traces."
+  ],
+  "audioTimingCaveat": "The final probed trace temporarily nested two scopes with the same audio.update name. Its audio total is double-counted and is not used for timing comparisons. The duplicate scope was removed; the unchanged original audio scope in the baseline measured about 0.07 ms mean."
+}

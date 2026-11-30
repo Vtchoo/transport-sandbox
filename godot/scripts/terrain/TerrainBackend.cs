@@ -169,6 +169,8 @@ public partial class TerrainBackend : RefCounted
                 ["key"] = key,
                 ["segments"] = data.Segments,
                 ["revision"] = data.Revision,
+                // Compute accounting from managed worker buffers, before passing them to Godot.
+                ["mesh_bytes"] = 2L * (data.Vertices.LongLength * 40 + data.Indices.LongLength * 4),
                 ["arrays"] = arrays,
                 ["trees"] = ProvidePreparedTrees ? Array.Empty<float>() : data.Trees
             });

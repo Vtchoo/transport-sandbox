@@ -139,8 +139,8 @@ public partial class TerrainWorld : Node3D
         if (InitialReady != null) { if (!InitialReady()) return; InitialReady = null; }
         if (_stopping || !IsInstanceValid(Camera))
             return;
-        foreach (var data in Generator.Backend.Poll())
-            _completed.Enqueue(data);
+        using (var completed = (Godot.Collections.Array)Generator.Backend.Poll())
+            foreach (var data in completed) _completed.Enqueue(data.AsGodotDictionary());
         LastUploads = 0;
         var uploadTimer = Stopwatch.StartNew();
         while (_completed.Count > 0 && LastUploads < MaxUploadsPerFrame && uploadTimer.Elapsed.TotalMilliseconds < UploadBudgetMs)
@@ -163,7 +163,7 @@ public partial class TerrainWorld : Node3D
             var mesh = new ArrayMesh();
             using (FrameProbe.Measure("terrain.mesh.upload")) mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
             var trees = prepared?.Trees ?? Array.Empty<TreeData>();
-            long bytes = 2L * (arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array().LongLength * 40 + arrays[(int)Mesh.ArrayType.Index].AsInt32Array().LongLength * 4) + (prepared?.EstimatedBytes ?? trees.LongLength * 28);
+            long bytes = data["mesh_bytes"].AsInt64() + (prepared?.EstimatedBytes ?? trees.LongLength * 28);
             var cached = new CachedTerrainMesh(mesh, trees, bytes, prepared);
             if (Wanted.TryGetValue(key, out var tile) && tile.Segments == segments)
                 Mount(key, segments, cached);

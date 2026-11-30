@@ -143,6 +143,11 @@ public sealed class TrainPlacement : IDisposable
         }
         var delta = pb.BodyCenter - pa.BodyCenter;
         if (Math.Abs(delta.Y) > Math.Max(a.Height, b.Height)) return false;
+        // A rectangle fits inside the circle with radius half-length + half-width.
+        // Reject distant pairs before normalizing axes and allocating the SAT closure.
+        // Sectioned vehicles recurse above so their actual section centres are respected.
+        double reach = (a.Length + a.Width + b.Length + b.Width) / 2 + 2 * Math.Abs(margin) + .01;
+        if ((double)delta.X * delta.X + (double)delta.Z * delta.Z > reach * reach) return false;
         Vector3 Forward(VehiclePose p) { var v = p.Front - p.Rear; v.Y = 0; return v.Normalized(); }
         var af = Forward(pa); var bf = Forward(pb); var ar = new Vector3(af.Z, 0, -af.X); var br = new Vector3(bf.Z, 0, -bf.X);
         bool Separated(Vector3 axis)

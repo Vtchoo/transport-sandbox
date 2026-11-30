@@ -21,6 +21,8 @@ public static class FollowTrainPerformance
         bool capture = Option("images", "false") == "true", floating = Option("floating", "true") == "true";
         bool cameraLate = Option("camera-late", "false") == "true";
         bool probes = Option("probes", "true") != "false";
+        bool audioUpdates = Option("audio-update", "true") != "false";
+        bool parallel = Option("parallel", "true") != "false";
         bool audio = Option("audio", "false") == "true";
         bool interpolation = Option("interpolation", "true") != "false", testHorns = Option("test-horns", "false") == "true";
         AudioProfileCapture? recording = null;
@@ -35,6 +37,8 @@ public static class FollowTrainPerformance
         game.Camera.InputBlocked = false; game.TrackEditor.SetProcess(false); game.TrackEditor.SetProcessUnhandledInput(false); game.Trains.SetProcessUnhandledInput(false);
         game.Camera.FloatingOriginEnabled = floating;
         game.Trains.Audio.DiagnosticEnabled = audio;
+        game.Trains.Audio.SetProcess(audioUpdates);
+        game.Trains.ParallelCalculations = parallel;
         game.Trains.DiagnosticInterpolation = interpolation;
         game.Trains.Audio.DiagnosticDisableDoppler = Option("doppler", "true") == "false";
         if (layers != "all")
@@ -105,6 +109,10 @@ public static class FollowTrainPerformance
                     ["trees.operations"] = game.World.Trees.LastOperations, ["terrain.evictions"] = game.World.MeshCache.Evictions - previousEvictions,
                     ["train.batches"] = game.Trains.Instances.BatchCount
                 };
+                var routing = game.Trains.RoutingStats;
+                sample["routing.workers"] = routing.ActiveWorkers; sample["routing.queued"] = routing.Queued;
+                sample["routing.searches"] = routing.Searches; sample["routing.hits"] = routing.CacheHits;
+                sample["audio.active_vehicles"] = game.Trains.Audio.ActiveVehicles;
                 samples.Add(sample);
                 if (recording != null)
                 {
@@ -160,7 +168,7 @@ public static class FollowTrainPerformance
             var slowest = samples.OrderByDescending(s => s["elapsed"]).Take(25).ToArray();
             File.WriteAllText(Path.Combine(output, name + ".json"), JsonSerializer.Serialize(new
             {
-                save.SavedUtc, train = id, seconds, capture, floating, cameraLate, probes, audio, layers, interpolation, testHorns,
+                save.SavedUtc, train = id, seconds, capture, floating, cameraLate, probes, audio, audioUpdates, parallel, layers, interpolation, testHorns,
                 audioStartedUtc = recording?.StartedUtc, audioRate = AudioServer.GetMixRate(),
                 width = parent.GetViewport().GetVisibleRect().Size.X, height = parent.GetViewport().GetVisibleRect().Size.Y,
                 summary = new { frames = samples.Count, mean = values.Average(), p50 = values[values.Length / 2], p95 = values[(int)(values.Length * .95)], p99 = values[(int)(values.Length * .99)], max = values[^1], rebases, over50 = values.Count(v => v > 50), over100 = values.Count(v => v > 100) },
