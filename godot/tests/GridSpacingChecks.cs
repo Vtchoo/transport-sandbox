@@ -53,7 +53,7 @@ public static class GridSpacingChecks
             start.Axis = Vector3.Right;
             editor.BeginFrom(start.Id, 1);
             Shift(true);
-            check(editor.ConstrainPlacementPoint(rawPoint, true).DistanceTo(start.Position) < .001f, "Shift straight snap takes priority over the grid and cannot extend behind the chosen outgoing side");
+            check(editor.ConstrainPlacementPoint(rawPoint, true) == editor.GridOverlay.Snap(rawPoint), "Shift height mode anchors the candidate on the grid without projecting it onto the source axis");
             Shift(false);
             check(editor.PlacementPoint() == editor.GridOverlay.Snap(rawPoint), "Releasing Shift restores world grid snapping without resampling height");
             editor.Cancel();
@@ -85,12 +85,24 @@ public static class GridSpacingChecks
             Shift(true);
             editor._Input(new InputEventMouseMotion { Position = camera.UnprojectPosition(handle + new Vector3(2.3f, 0, 5)), ShiftPressed = true });
             renderer._Process(0);
-            check(Math.Abs(graph.Groups[a.Group].Offsets[pa.Id] - offset - 2.3f) < .01f && pa.Position.Y == original.Y && pa.Position.Z == original.Z && a.Position == anchor, "Spacing drag moves only that node laterally and ignores Shift/grid snapping");
-            check(renderer.Holders[other.Id].Geometry.Sleepers.Count == 0 && renderer.Holders[main.Id].Geometry.Sleepers.Count > 0, "Spacing drag simplifies only the moved node's connected tracks");
+            editor._Process(0);
+            check(graph.Groups[a.Group].Offsets[pa.Id] == offset && pa.Position == original && a.Position == anchor, "Spacing drag leaves the live network unchanged until release");
+            check(renderer.Preview.Visible && renderer.Holders[other.Id].Geometry.Sleepers.Count > 0 && renderer.Holders[main.Id].Geometry.Sleepers.Count > 0, "Spacing drag displays a ghost without rebuilding live tracks");
+            if (DisplayServer.GetName() != "headless")
+            {
+                renderer.AltitudeTags.SetAltitudesVisible(true);
+                camera.Current = true;
+                await frame(); await frame();
+                await parent.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                parent.GetViewport().GetTexture().GetImage().SavePng("res://.godot/track-edit-preview.png");
+                renderer.AltitudeTags.SetAltitudesVisible(false);
+            }
             editor._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false });
             Shift(false);
             renderer._Process(0);
+            check(Math.Abs(graph.Groups[a.Group].Offsets[pa.Id] - offset - 2.3f) < .01f && pa.Position.Y == original.Y && pa.Position.Z == original.Z && a.Position == anchor, "Release commits only the dragged node's lateral spacing, ignoring Shift/grid snapping");
             check(renderer.Holders[other.Id].Geometry.Sleepers.Count > 0, "Releasing the spacing handle restores normal track rendering");
+            TrackEditChecks.Run(check, graph, editor, renderer, camera, a, pa);
             var group = graph.Groups[a.Group];
             graph.SetParallelOffset(a, 12);
             check(a.Position == anchor && group.Offsets[a.Id] == 0, "Parallel group anchor cannot be moved by spacing adjustment");

@@ -21,6 +21,7 @@ public partial class TrackRenderer : Node3D
     public int Selected;
     public Node3D Markers = new();
     public SignalRenderer Signals = null!;
+    public TrackAltitudeTags AltitudeTags = null!;
     private readonly record struct RenderKey(TrackVector A, TrackVector B, TrackVector C, TrackVector D, int Gauge, string Platforms, bool RailsOnly, TrackSupport Support);
     private readonly Dictionary<int, RenderKey> _keys = new();
     private RenderKey[] _previewKeys = Array.Empty<RenderKey>();
@@ -32,6 +33,13 @@ public partial class TrackRenderer : Node3D
     private readonly Dictionary<int, uint> _bridgeLayers = new();
     public System.Collections.Generic.IEnumerable<int> SpacingNodes => _spacingHandles.Keys;
     public static StandardMaterial3D Material(Color color, float metal = 0) => new() { AlbedoColor = color, Metallic = metal, Roughness = 0.65f };
+    internal static StandardMaterial3D HandleMaterial(Color color) => new()
+    {
+        AlbedoColor = color,
+        ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        NoDepthTest = true,
+        RenderPriority = 20
+    };
     private void MarkDirty()
     {
         Dirty = true;
@@ -50,6 +58,8 @@ public partial class TrackRenderer : Node3D
             Visible = false
         };
         AddChild(Preview);
+        AltitudeTags = new() { Tracks = this };
+        AddChild(AltitudeTags);
     }
     public override void _ExitTree() { Network.Changed -= MarkDirty; Network.Space.Rebased -= Rebased; }
     private void Rebased(TrackVector worldShift)
@@ -155,14 +165,11 @@ public partial class TrackRenderer : Node3D
             line.SurfaceAddVertex(Network.Nodes[Selected].Position);
             line.SurfaceAddVertex(control);
             line.SurfaceEnd();
-            Markers.AddChild(new MeshInstance3D { Mesh = line, MaterialOverride = Material(new(1, 0.6f, 0.1f)) });
+            Markers.AddChild(new MeshInstance3D { Mesh = line, MaterialOverride = HandleMaterial(new(1, 0.6f, 0.1f)), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         }
         foreach (int id in SpacingHandleNodes())
         {
-            var material = Material(new("d19aff"));
-            material.ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded;
-            material.NoDepthTest = true;
-            material.RenderPriority = 20;
+            var material = HandleMaterial(new("d19aff"));
             var marker = new MeshInstance3D { Mesh = new SphereMesh { Radius = 1, Height = 2 }, MaterialOverride = material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             var line = new MeshInstance3D { Mesh = new ImmediateMesh(), MaterialOverride = material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             Markers.AddChild(marker);
@@ -211,7 +218,7 @@ public partial class TrackRenderer : Node3D
             mesh.SurfaceEnd();
         }
     }
-    private void Marker(Vector3 point, float radius, Color color) => Markers.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = radius, Height = radius * 2 }, Position = point, MaterialOverride = Material(color) });
+    private void Marker(Vector3 point, float radius, Color color) => Markers.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = radius, Height = radius * 2 }, Position = point, MaterialOverride = HandleMaterial(color), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
     public void ShowPreview(Vector3[] points, int gauge = 1435, TrackSupport support = TrackSupport.Fill) => ShowPreviews(new[] { points }, gauge, support);
     public void ShowPreviews(Vector3[][] curves, int gauge = 1435, TrackSupport support = TrackSupport.Fill)
     {
@@ -242,6 +249,22 @@ public partial class TrackRenderer : Node3D
             _previewKeys = keys;
         }
         Preview.Visible = true;
+    }
+    public void ShowEditPreview(TrackEditPreview edit)
+    {
+        foreach (var child in Preview.GetChildren()) { Preview.RemoveChild(child); child.QueueFree(); }
+        _previewKeys = Array.Empty<RenderKey>();
+        foreach (int id in edit.Edges)
+        {
+            var edge = edit.Graph.Edges[id];
+            var ghost = new TrackVisual(new TrackGeometry(edit.Graph.Controls(edge), edge.Gauge, edge.Platforms, preview: true), preview: true);
+            // The terrain stays untouched until release, so cut previews must remain visible through it.
+            foreach (var mesh in ghost.GetChildren().OfType<MeshInstance3D>())
+                if (mesh.MaterialOverride is StandardMaterial3D material)
+                { material.NoDepthTest = true; material.RenderPriority = 10; material.ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded; }
+            Preview.AddChild(ghost);
+        }
+        Preview.Show();
     }
     public TrackHit? Closest(Camera3D camera, Vector2 mouse, float maximum = 14)
     {

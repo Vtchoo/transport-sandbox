@@ -28,7 +28,7 @@ public partial class GameHUD : Control
     public Button BuildButton = null!, VehiclesButton = null!, TrainsButton = null!, StationsButton = null!, CameraButton = null!, ViewButton = null!, MenuButton = null!;
     public Button IndustriesButton = null!;
     public GameWindow ViewWindow = null!, SettingsWindow = null!;
-    public CheckBox Contours = null!;
+    public CheckBox Contours = null!, TrackAltitudes = null!;
     public OptionButton ContourInterval = null!, CameraMode = null!;
     public Label Hint = null!, ContourLegend = null!;
     private HBoxContainer _top = null!;
@@ -180,6 +180,9 @@ public partial class GameHUD : Control
         ViewWindow.Body.AddChild(ContourInterval);
         ContourLegend = UiSkin.Label(ViewWindow.Body, "", 11, "b5c3b1");
         ContourLegend.AutowrapMode = TextServer.AutowrapMode.Word;
+        TrackAltitudes = new() { Text = "Show track altitudes", TooltipText = "Metres above sea level at nodes and segment midpoints (within 800 m)." };
+        ViewWindow.Body.AddChild(TrackAltitudes);
+        TrackAltitudes.Toggled += _ => ApplyView();
         Contours.Toggled += _ => ApplyView();
         ContourInterval.ItemSelected += _ => ApplyView();
     }
@@ -187,6 +190,7 @@ public partial class GameHUD : Control
     {
         int interval = Intervals[ContourInterval.Selected];
         World.ShowContours(Contours.ButtonPressed);
+        Editor.Renderer.AltitudeTags.SetAltitudesVisible(TrackAltitudes.ButtonPressed);
         World.SetContourInterval(interval);
         ContourLegend.Text = $"Bold contours every {interval * 5} m, measured from sea level. Trees are hidden while contours are shown.";
         SavePreferences();
@@ -353,6 +357,7 @@ public partial class GameHUD : Control
         if (file.Load(PreferencesFile) == Error.Ok)
         {
             Contours.SetPressedNoSignal(file.GetValue("view", "contours", false).AsBool());
+            TrackAltitudes.SetPressedNoSignal(file.GetValue("view", "track_altitudes", false).AsBool());
             int index = Array.IndexOf(Intervals, file.GetValue("view", "interval", 10).AsInt32());
             ContourInterval.Select(index >= 0 ? index : 1);
             Camera.SetFreeMode(file.GetValue("camera", "free", false).AsBool());
@@ -363,6 +368,7 @@ public partial class GameHUD : Control
     {
         using var file = new ConfigFile();
         file.SetValue("view", "contours", Contours.ButtonPressed);
+        file.SetValue("view", "track_altitudes", TrackAltitudes.ButtonPressed);
         file.SetValue("view", "interval", Intervals[ContourInterval.Selected]);
         file.SetValue("camera", "free", Camera.FreeMode);
         file.Save(PreferencesFile);

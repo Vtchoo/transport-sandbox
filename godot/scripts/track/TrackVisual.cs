@@ -61,7 +61,8 @@ public partial class TrackVisual : Node3D
             var material = surface.Name == "Ballast" ? ballast : surface.Name.StartsWith("PlatformEdge") ? edge : surface.Name.StartsWith("Platform") ? slab : steel;
             var mesh = surface.CreateMesh();
             _bounds = _bounds.Merge(mesh.GetAabb());
-            AddChild(new MeshInstance3D { Name = surface.Name, Mesh = mesh, MaterialOverride = material });
+            AddChild(new MeshInstance3D { Name = surface.Name, Mesh = mesh, MaterialOverride = material,
+                CastShadow = preview ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On });
         }
         var sleeperMesh = new BoxMesh { Size = geometry.SleeperSize, Material = Material("605346", .95f) };
         foreach (var batch in geometry.Sleepers)

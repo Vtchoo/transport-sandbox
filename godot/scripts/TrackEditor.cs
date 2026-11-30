@@ -60,6 +60,9 @@ public partial class TrackEditor : Node
     private sealed class DragState
     {
         public int Id; public Vector3 Point; public Vector2 Mouse; public TrackEdge? Edge; public bool Active, Spacing, Vertical; public float InitialOffset;
+        public TrackEditPreview Preview = null!;
+        public Vector3 Current;
+        public bool PreviewDirty;
     }
     private DragState? _drag;
     public bool IsDragging => _drag != null;
@@ -260,20 +263,22 @@ public partial class TrackEditor : Node
         if (spacing != 0)
             _lastGridSpacing = spacing;
         _parallelGhostKey = null;
-        Status.Text = spacing == 0 ? "World grid snap off." : $"World grid snap - {spacing} m. Existing nodes and Shift straight snap take priority.";
+        Status.Text = spacing == 0 ? "World grid snap off." : $"World grid snap - {spacing} m. Shift locks horizontal position for height adjustment.";
     }
     public void Cancel()
     {
+        Renderer.AltitudeTags.PendingPoint = null;
         if (_drag != null)
         {
             _drag = null;
             Renderer.Dragging = Renderer.SpacingDrag = false;
-            Renderer.Dirty = true;
+            Renderer.Preview.Hide();
         }
         ClearPlatformPreview();
         ClearSignalPreview();
         GridOverlay.Hide();
         Source = 0;
+        _heightLock = null;
         BuildingParallel = false;
         _parallelGhostKey = null;
         EndAngle = 0;
@@ -288,15 +293,20 @@ public partial class TrackEditor : Node
         if (IsInstanceValid(Renderer.Preview))
             Renderer.Preview.Hide();
         if (IsInstanceValid(Status))
-            Status.Text = Mode == "station" ? "Hover beside an existing track, then click to build a platform." : "Click to place a node. Shift: straight alignment. Z/X: end direction.";
+            Status.Text = Mode == "station" ? "Hover beside an existing track, then click to build a platform." : "Click to place a node. Shift: adjust height. Z/X: end direction.";
     }
     public override void _Process(double delta)
     {
+        Renderer.AltitudeTags.PendingPoint = null;
         _previewLength.Hide();
         if (!Enabled || Windows.HasModal || _drag != null)
         {
             if (_drag != null)
-                GridOverlay.ShowAt(Network.Nodes[_drag.Id].Position, Enabled && !Windows.HasModal && Mode == "track");
+            {
+                GridOverlay.ShowAt(_drag.Current, Enabled && !Windows.HasModal && Mode == "track");
+                Renderer.AltitudeTags.PendingPoint = Network.Space.ToWorld(_drag.Current);
+                if (_drag.PreviewDirty) { Renderer.ShowEditPreview(_drag.Preview); _drag.PreviewDirty = false; }
+            }
             else
                 GridOverlay.Hide();
             NodeMenu.Hide();
@@ -358,9 +368,10 @@ public partial class TrackEditor : Node
         if (Source != 0 && Network.Nodes.ContainsKey(Source))
         {
             var end = PlacementPoint();
-            Network.Nodes.TryGetValue(node, out var snap);
+            Network.Nodes.TryGetValue(_heightLock.HasValue ? 0 : node, out var snap);
             if (snap != null && snap.Id != Source)
                 end = snap.Position;
+            Renderer.AltitudeTags.PendingPoint = Network.Space.ToWorld(end);
             if (BuildingParallel)
             {
                 var key = (Source, SourceSide, snap?.Id ?? 0, end.Snapped(Vector3.One * .1f), EndAngle);
@@ -397,6 +408,7 @@ public partial class TrackEditor : Node
     }
     private void GraphChanged()
     {
+        if (_drag != null) Cancel();
         _confirmation = "";
         _segmentConfirmation = "";
         _midpoints.Clear();
@@ -410,7 +422,8 @@ public partial class TrackEditor : Node
     {
         var shift = worldShift.Float();
         _midpoints.Clear(); _parallelGhostKey = null;
-        if (_drag != null) _drag.Point -= shift;
+        if (_drag != null) { _drag.Point -= shift; _drag.Current -= shift; _drag.Preview.Rebase(shift); }
+        if (_heightLock is { } height) _heightLock = height - shift;
         if (PendingSplit is { } split) PendingSplit = split with { Point = split.Point - shift };
         if (HoverSegment is { } hover) HoverSegment = hover with { Point = hover.Point - shift };
         if (PlatformTarget is { } platform) PlatformTarget = platform with { Point = platform.Point - shift };
@@ -522,22 +535,23 @@ public partial class TrackEditor : Node
         }
         return found;
     }
-    public Vector3 PlacementPoint()
+    private Vector3? _heightLock;
+    private Vector2 _heightMouse;
+    public Vector3 PlacementPoint() => ConstrainPlacementPoint(Camera.GroundPoint(Generator) + Vector3.Up * .2f, Input.IsPhysicalKeyPressed(Key.Shift));
+    internal Vector3 ConstrainPlacementPoint(Vector3 point, bool vertical, Vector2? pointer = null)
     {
-        var point = Camera.GroundPoint(Generator) + Vector3.Up * 0.2f;
-        return ConstrainPlacementPoint(point, Input.IsPhysicalKeyPressed(Key.Shift));
-    }
-    internal Vector3 ConstrainPlacementPoint(Vector3 point, bool straight)
-    {
-        if (Source != 0 && straight)
+        if (vertical)
         {
-            var start = Network.Nodes[Source];
-            float along = SourceSide * Math.Max(0, (point - start.Position).Dot(start.Axis) * SourceSide);
-            return start.Position + start.Axis * along;
+            var mouse = pointer ?? GetViewport().GetMousePosition();
+            if (_heightLock == null) { _heightLock = GridOverlay.Snap(point); _heightMouse = mouse; }
+            var locked = _heightLock.Value;
+            locked.Y += (_heightMouse.Y - mouse.Y) * UnitsPerPixel(locked);
+            return locked;
         }
-        point = GridOverlay.Snap(point);
-        return point;
+        _heightLock = null;
+        return GridOverlay.Snap(point);
     }
+    private float UnitsPerPixel(Vector3 point) => Math.Max(1, Camera.Position.DistanceTo(point)) * 2 * Mathf.Tan(Mathf.DegToRad(Camera.Fov / 2)) / Math.Max(1, GetViewport().GetVisibleRect().Size.Y);
     public Vector3[] PreviewControls(Vector3 point, TrackNode? target = null)
     {
         var start = Network.Nodes[Source];
@@ -552,6 +566,7 @@ public partial class TrackEditor : Node
     }
     public bool Place(Vector3 point, int targetId = 0)
     {
+        _heightLock = null;
         if (Source == 0)
         {
             if (targetId != 0)
@@ -709,7 +724,11 @@ public partial class TrackEditor : Node
         var handle = PickHandle(mouse.Position);
         int spacing = PickSpacing(mouse.Position);
         if (Source != 0 && handle == null && spacing == 0 && node != Source)
-            Place(node != 0 ? Network.Nodes[node].Position : PlacementPoint(), node);
+        {
+            var point = PlacementPoint();
+            if (_heightLock.HasValue) node = 0;
+            Place(node != 0 ? Network.Nodes[node].Position : point, node);
+        }
         else if (spacing != 0)
         {
             Renderer.Selected = spacing;
@@ -752,19 +771,31 @@ public partial class TrackEditor : Node
             Edge = edge,
             Spacing = spacing,
             Vertical = !spacing && Input.IsPhysicalKeyPressed(Key.Shift),
-            InitialOffset = spacing ? Network.Groups[Network.Nodes[id].Group].Offsets[id] : 0
+            InitialOffset = spacing ? Network.Groups[Network.Nodes[id].Group].Offsets[id] : 0,
+            Current = point,
+            Preview = new(Network, id, edge?.Id, spacing)
         };
     }
     public override void _Input(InputEvent input)
     {
+        if (_drag == null && Enabled && Mode == "track" && !Windows.HasModal && input is InputEventKey { Keycode: Key.Shift, Echo: false } height)
+        {
+            if (height.Pressed) ConstrainPlacementPoint(Camera.GroundPoint(Generator) + Vector3.Up * .2f, true);
+            else _heightLock = null;
+        }
         if (_drag == null)
             return;
+        if (input is InputEventKey { Keycode: Key.Escape, Pressed: true })
+        { Cancel(); GetViewport().SetInputAsHandled(); return; }
         if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false })
         {
+            var finished = _drag;
             _drag = null;
+            if (finished.Active) finished.Preview.Apply(Network);
+            Renderer.AltitudeTags.PendingPoint = null;
             Renderer.Dragging = false;
             Renderer.SpacingDrag = false;
-            Renderer.Dirty = true;
+            Renderer.Preview.Hide();
             GetViewport().SetInputAsHandled();
         }
         else if (input is InputEventMouseMotion motion)
@@ -772,14 +803,12 @@ public partial class TrackEditor : Node
             if (!_drag.Active && motion.Position.DistanceTo(_drag.Mouse) < 4)
                 return;
             _drag.Active = true;
-            Renderer.Dragging = true;
-            Renderer.SpacingDrag = _drag.Spacing;
-            var node = Network.Nodes[_drag.Id];
+            var node = _drag.Preview.Graph.Nodes[_drag.Id];
             bool vertical = !_drag.Spacing && (motion.ShiftPressed || Input.IsPhysicalKeyPressed(Key.Shift));
             if (_drag.Vertical != vertical)
             {
                 _drag.Vertical = vertical;
-                _drag.Point = _drag.Edge != null ? Network.Controls(_drag.Edge)[_drag.Edge.A == node.Id ? 1 : 2] : node.Position;
+                _drag.Point = _drag.Current;
                 _drag.Mouse = motion.Position;
                 GetViewport().SetInputAsHandled();
                 return;
@@ -787,7 +816,7 @@ public partial class TrackEditor : Node
             var point = _drag.Point;
             if (vertical)
             {
-                float units = Math.Max(1, Camera.Position.DistanceTo(point)) * 2 * Mathf.Tan(Mathf.DegToRad(Camera.Fov / 2)) / Math.Max(1, GetViewport().GetVisibleRect().Size.Y);
+                float units = UnitsPerPixel(point);
                 point.Y += (_drag.Mouse.Y - motion.Position.Y) * units;
             }
             else
@@ -801,14 +830,15 @@ public partial class TrackEditor : Node
             if (_drag.Spacing)
             {
                 var group = Network.Groups[node.Group];
-                Network.SetParallelOffset(node, _drag.InitialOffset + (point - _drag.Point).Dot(TrackNetwork.Right(group.Axis)));
+                _drag.Preview.Update(point, _drag.InitialOffset + (point - _drag.Point).Dot(TrackNetwork.Right(group.Axis)));
                 Status.Text = "Parallel spacing - lateral movement only.";
             }
             else if (_drag.Edge != null)
-                Network.SetHandle(_drag.Edge, node.Id, point);
+                _drag.Preview.Update(point);
             else
-                Network.MoveNode(node, vertical ? point : GridOverlay.Snap(point));
-            GridOverlay.ShowAt(node.Position, Enabled && Mode == "track");
+                _drag.Preview.Update(vertical ? point : GridOverlay.Snap(point));
+            _drag.Current = _drag.Edge != null ? point : _drag.Preview.Graph.Nodes[node.Id].Position;
+            _drag.PreviewDirty = true;
             GetViewport().SetInputAsHandled();
         }
     }
@@ -949,12 +979,13 @@ public partial class TrackEditor : Node
     {
         if (!IsInstanceValid(_splitMarker))
         {
-            var mat = TrackRenderer.Material(new(0.9f, 0.7f, 0.15f, 0.5f));
+            var mat = TrackRenderer.HandleMaterial(new(0.9f, 0.7f, 0.15f, 0.5f));
             mat.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
             _splitMarker = new()
             {
                 Mesh = new SphereMesh { Radius = 0.7f, Height = 1.4f },
-                MaterialOverride = mat
+                MaterialOverride = mat,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
             };
             Renderer.AddChild(_splitMarker);
         }

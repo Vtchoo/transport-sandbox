@@ -800,6 +800,12 @@ public partial class TestRunner : Node
         editor.Toolbar.SetBounds(new(24, 85, 330, 460));
         hud.ViewButton.EmitSignal(Button.SignalName.Pressed);
         Check(manager.Active == hud.ViewWindow && hud.ViewWindow.Visible, "View opens a separate stacked window");
+        Check(!hud.TrackAltitudes.ButtonPressed && !main.TrackRenderer.AltitudeTags.Visible, "Track altitude tags default to hidden");
+        hud.TrackAltitudes.ButtonPressed = true;
+        Check(main.TrackRenderer.AltitudeTags.Visible, "View options enable track altitude tags");
+        using (var preferences = new ConfigFile())
+            Check(preferences.Load(hud.PreferencesFile) == Error.Ok && preferences.GetValue("view", "track_altitudes", false).AsBool(), "Track altitude visibility is persisted with view preferences");
+        hud.TrackAltitudes.ButtonPressed = false;
         hud.Contours.ButtonPressed = true;
         hud.ContourInterval.Select(2);
         hud.ContourInterval.EmitSignal(OptionButton.SignalName.ItemSelected, 2L);
