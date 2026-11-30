@@ -163,7 +163,7 @@ public partial class TrainEditor
                 if (Network.Signals.Count > 0)
                 {
                     if (command.Hold) Interlocking.ReleasePending(train.Id);
-                    var signal = Interlocking.Limit(new(train.Id, route, parked.Position, length, direction), lookahead, commit: !command.Hold);
+                    var signal = Interlocking.Limit(new(train.Id, route, parked.Position, length, direction), lookahead, commit: !command.Hold, stopDistance: command.StopDistance);
                     if (!command.Hold && TryTrafficDetour(parked, train, signal, lookahead))
                     {
                         route = RouteFor(parked);
@@ -172,7 +172,7 @@ public partial class TrainEditor
                         stationAtEnd = !route.BlockedAhead && double.IsFinite(command.StopDistance) && Math.Abs(endClearance - command.StopDistance) < .1;
                         clearance = Math.Max(0, endClearance - (stationAtEnd ? 0 : 2));
                         free = Math.Min(clearance, command.StopDistance);
-                        signal = Interlocking.Limit(new(train.Id, route, parked.Position, length, direction), lookahead);
+                        signal = Interlocking.Limit(new(train.Id, route, parked.Position, length, direction), lookahead, commit: !command.Hold, stopDistance: command.StopDistance);
                     }
                     free = Math.Min(free, signal.Distance);
                     reverseAtSignal = signal.CanReverse && signal.Distance < .05;

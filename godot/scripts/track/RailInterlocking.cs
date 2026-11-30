@@ -223,17 +223,27 @@ public sealed partial class RailInterlocking : IDisposable
         visited.Remove(signal.Key);
         return green ? red && signal.Kind == RailSignalKind.Chain ? RailSignalAspect.Blue : RailSignalAspect.Green : RailSignalAspect.Red;
     }
-    public SignalLimit Limit(SignalTrain train, double lookahead, bool commit = true)
+    public SignalLimit Limit(SignalTrain train, double lookahead, bool commit = true, double stopDistance = double.PositiveInfinity)
     {
         using var probe = FrameProbe.Measure("signals.limit");
         if (_network.Signals.Count == 0) return new(double.PositiveInfinity, "");
         var leading = train.Route.Sample(train.Position, train.Direction * train.Length / 2).Position;
+        // A scheduled stop is a reservation boundary, not permission to enter its exit block.
+        // Prune old pending grants from saved games too; entered protection stays until the tail clears.
+        if (commit && stopDistance <= lookahead && _leases.Any(l => l.Train == train.Id && !l.Entered))
+        {
+            var beforeStop = train.Route.Trace(leading, train.Direction, Math.Max(0, stopDistance))
+                .Where(s => s.ReachesNode && s.Distance + s.Length < stopDistance - .001)
+                .Select(s => new SignalKey(s.Node, s.Side)).ToHashSet();
+            _leases.RemoveAll(l => l.Train == train.Id && !l.Entered && !beforeStop.Contains(l.Signal));
+        }
         var spans = train.Route.Trace(leading, train.Direction, double.PositiveInfinity).GetEnumerator();
         using (spans)
         {
             while (spans.MoveNext())
             {
                 var span = spans.Current; double distance = span.Distance + span.Length;
+                if (distance >= stopDistance - .001) break;
                 if (distance > lookahead || !span.ReachesNode) break;
                 var key = new SignalKey(span.Node, span.Side);
                 if (_network.SignalMask(key.Node) == 3 && !_network.Signals.ContainsKey(new(key.Node, 1))) continue;
@@ -242,14 +252,14 @@ public sealed partial class RailInterlocking : IDisposable
                 if (_leases.Any(lease => lease.Train == train.Id && lease.Signal == key
                     && (lease.Entered || lease.Route == train.Route && lease.PlanRevision == train.Route.PlanRevision && lease.Direction == train.Direction)))
                 { if (commit) signal.Aspect = RailSignalAspect.Green; continue; }
-                if (!Reserve(train, signal, span, commit, out string reason))
+                if (!Reserve(train, signal, span, commit, stopDistance - distance, out string reason))
                 { if (commit) signal.Aspect = RailSignalAspect.Red; return new(Math.Max(0, distance - 2), "Waiting at " + signal.Kind.ToString().ToLowerInvariant() + " signal: " + reason); }
                 if (commit) signal.Aspect = RailSignalAspect.Green;
             }
         }
         return new(double.PositiveInfinity, "");
     }
-    private bool Reserve(SignalTrain train, TrackSignal entry, RouteSpan approach, bool commit, out string reason)
+    private bool Reserve(SignalTrain train, TrackSignal entry, RouteSpan approach, bool commit, double stopDistance, out string reason)
     {
         reason = "No normal exit on the chosen route";
         TrainPosition start;
@@ -264,6 +274,12 @@ public sealed partial class RailInterlocking : IDisposable
             var span = spans.Current;
             if (kind == RailSignalKind.Path) edges.Add(span.Edge.Id);
             else edges = _blocks[_block[span.Edge.Id]]; // Immutable until the next map rebuild; avoid copying a whole block per segment.
+            if (span.Distance + span.Length >= stopDistance - .001)
+            {
+                // A station is a valid planned stopping point inside this protected block.
+                // Still check the complete normal/chain block, or the chosen path up to that point.
+                units.Add((key, edges)); return Acquire(train, units, commit, out reason);
+            }
             if (kind == RailSignalKind.Normal)
             {
                 // Admission depends on clear blocks, not whether this train fits between signals.

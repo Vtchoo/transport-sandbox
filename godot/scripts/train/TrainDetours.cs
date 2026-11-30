@@ -31,7 +31,7 @@ public partial class TrainEditor
             var platform = Detours.FindStation(Network, Placement, input, targets, stop, train.Orders.RoutingPolicy,
                 edge => Interlocking.DetourEdgeClear(edge, train.Id),
                 alternative => Interlocking.CanDetour(train.Id, before, alternative.States)
-                    && Interlocking.Limit(input with { Route = alternative.Route }, lookahead, commit: false).Distance > blocked.Distance + 1,
+                    && Interlocking.Limit(input with { Route = alternative.Route }, lookahead, commit: false, stopDistance: alternative.Distance).Distance > blocked.Distance + 1,
                 _pathfinder.ConflictCount);
             if (platform != null)
             {
@@ -51,7 +51,8 @@ public partial class TrainEditor
             train.Orders.Items.Count == 0 ? null : train.Orders.RoutingPolicy,
             edge => Interlocking.DetourEdgeClear(edge, train.Id),
             detour => Interlocking.CanDetour(train.Id, detour.Before, detour.After)
-                && Interlocking.Limit(input with { Route = detour.Route }, lookahead, commit: false).Distance > blocked.Distance + 1,
+                && Interlocking.Limit(input with { Route = detour.Route }, lookahead, commit: false,
+                    stopDistance: train.Orders.Current?.Kind == TrainOrderKind.Station ? stop + detour.ExtraDistance : double.PositiveInfinity).Distance > blocked.Distance + 1,
             _pathfinder.ConflictCount);
         if (candidate == null) return false;
         // The old occupied occurrence and all history remain fixed. Only future indices shift.
@@ -110,8 +111,10 @@ public partial class TrainEditor
         if (oldTruncated || newTruncated) return;
         if (!Interlocking.CanDetour(train.Id, oldStates, newStates)) return;
         var input = new SignalTrain(train.Id, route, parked.Position, train.Length, direction);
-        var oldLimit = Interlocking.Limit(input, lookahead, commit: false);
-        var newLimit = Interlocking.Limit(input with { Route = candidate }, lookahead, commit: false);
+        var oldLimit = Interlocking.Limit(input, lookahead, commit: false,
+            stopDistance: order.Kind == TrainOrderKind.Station ? journey.Distance : double.PositiveInfinity);
+        var newLimit = Interlocking.Limit(input with { Route = candidate }, lookahead, commit: false,
+            stopDistance: order.Kind == TrainOrderKind.Station ? planned.Distance + entrance.Distance : double.PositiveInfinity);
         if (newLimit.CanReverse || newLimit.Distance < oldLimit.Distance) return;
         // PlanOrder already cleared detour annotations: this is now the normal destination plan.
         planned.Distance += entrance.Distance;

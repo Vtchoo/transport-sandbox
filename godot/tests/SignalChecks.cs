@@ -5,6 +5,40 @@ namespace TransportSandbox.Tests;
 
 public static class SignalChecks
 {
+    private static void StationStops(Action<bool, string> check)
+    {
+        foreach (int direction in new[] { 1, -1 })
+            foreach (var kind in new[] { RailSignalKind.Normal, RailSignalKind.Chain, RailSignalKind.Path })
+            {
+                var network = new TrackNetwork(); var line = Line(network, 0);
+                int entryNode = direction > 0 ? 1 : 5;
+                network.SetSignal(line.Nodes[entryNode].Id, direction, kind);
+                network.SetSignal(line.Nodes[3].Id, direction, RailSignalKind.Normal);
+                network.SetSignal(line.Nodes[6 - entryNode].Id, direction, RailSignalKind.Normal);
+                using var placement = new TrainPlacement(network); using var control = new RailInterlocking(network, placement);
+                var position = new TrainPosition(line.Edges[direction > 0 ? 0 : 5].Id, .5);
+                var route = new TrainRoute(placement, position, 1);
+                var itinerary = direction > 0 ? line.Edges : line.Edges.Reverse().ToArray();
+                route.SetPath(position, direction, itinerary.Select(e => RailRouter.StateId(e.Id, direction)).ToArray());
+                var train = new SignalTrain(1, route, position, 20, direction);
+                var blocker = Train(placement, 2, line.Edges, direction > 0 ? 4 : 1);
+                control.Update(new[] { train, blocker });
+                string label = $"{kind}, direction {direction}";
+                check(double.IsPositiveInfinity(control.Limit(train, 500, commit: false, stopDistance: 240).Distance)
+                    && control.ReservationCount == 0, label + ": occupied outbound block does not block arrival or mutate a candidate check");
+                check(double.IsPositiveInfinity(control.Limit(train, 500, stopDistance: 240).Distance)
+                    && control.SaveReservations().All(l => l.Signal.Node != line.Nodes[3].Id),
+                    label + ": arrival reserves its protected approach but not the signal at the stopping endpoint");
+                check(control.ReservationCount > 0, label + ": station approach still has signal protection");
+                check(double.IsFinite(control.Limit(train, 500).Distance), label + ": departure still waits for occupied outbound track");
+                control.Update(new[] { train });
+                check(double.IsPositiveInfinity(control.Limit(train, 500).Distance)
+                    && control.SaveReservations().Any(l => l.Signal.Node == line.Nodes[3].Id), label + ": departure acquires the exit when clear");
+                control.Limit(train, 500, stopDistance: 240);
+                check(control.SaveReservations().All(l => l.Entered || l.Signal.Node != line.Nodes[3].Id),
+                    label + ": restored premature pending exit leases are removed on approach");
+            }
+    }
     private static (TrackNode[] Nodes, TrackEdge[] Edges) Line(TrackNetwork network, float x, int count = 7)
     {
         var nodes = Enumerable.Range(0, count).Select(i => network.AddNode(new(x, 0, i * 100))).ToArray();
@@ -20,6 +54,7 @@ public static class SignalChecks
     }
     public static void Run(Action<bool, string> check)
     {
+        StationStops(check);
         CrossingOptimizationChecks.Run(check);
         var network = new TrackNetwork(); var line = Line(network, 0);
         check(Math.Abs(TrackNetwork.DefaultParallelSpacing(1435) - 5) < 1e-6 && TrackNetwork.DefaultParallelSpacing(914) < 5,

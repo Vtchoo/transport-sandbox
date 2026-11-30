@@ -135,6 +135,9 @@ public partial class TestRunner : Node
                     await SavePerformance.Run(Frame, this, _args.GetValueOrDefault("phase", "simulation"), _args.GetValueOrDefault("save", "res://.godot/stutter-profile"));
                     await Frames(); GC.Collect(); GC.WaitForPendingFinalizers(); await Frames();
                     break;
+                case "station-reservation-save":
+                    await StationReservationChecks.Run(Check, Frame, this, _args.GetValueOrDefault("save"));
+                    break;
                 case "station-traffic-save":
                     await StationTrafficChecks.Saved(Check, Frame, this, _args.GetValueOrDefault("save", "res://.godot/station-traffic-repro"));
                     break;
