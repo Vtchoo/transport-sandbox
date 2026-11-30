@@ -1,0 +1,2728 @@
+{
+  "date": "2026-11-30",
+  "purpose": "Measure current fleet scaling without changing gameplay or writing saves.",
+  "hardware": "RX 6600, GL Compatibility, 16 logical processors, approximately 15.15 GiB usable physical RAM; other user applications remained open.",
+  "method": [
+    "Synthetic fleets: one Dash 9 and seven ATSF passenger coaches per train, 1435 mm gauge, production models and simulation.",
+    "Distributed: independent 1800 m corridors, 300 m track segments, normal signals, distinct station orders. Each measured train is moving.",
+    "Junction: groups of 16 trains on four queued lanes, path and chain entrance signals, shared junction and two station tracks. Starts adjusted so trains actually reach red signals. Moving counts describe the lighter waiting workload.",
+    "CPU runs: headless, one fixed 1/60 second simulation tick per sample, 120 warmup ticks minimum and routing warmup deadline 45 seconds; 240 samples, 120 for supplementary connected/default-view cases. Includes production train update and explicit audio update.",
+    "Every fifth CPU tick is instrumented, other ticks form cleanSummary. Five is coprime with the 12-tick aspect refresh. Stage means use instrumented samples including zero durations on ticks without a periodic job. Nested stage times overlap.",
+    "Native runs: sequential 1280x800, vsync disabled, 600 m local rendering interest; supplementary 5120 m default-distance control. Original four-tick cadence native files are used for rendering/memory observations, not stage attribution or primary CPU comparisons.",
+    "No terrain, trees, industries, cargo transfers or HUD. Results are simulation tick costs and isolated rendering costs, not full-game FPS. All cases were sequential; no profiling processes were run concurrently.",
+    "Memory values are MiB. Private memory is committed memory; resident is working set. Page-fault counts combine soft and hard faults and do not prove disk paging. Allocated bytes cover the main thread only, not worker allocations.",
+    "Background application memory changed between runs. System memory load is a snapshot of the development machine, not a fixed laboratory condition."
+  ],
+  "cpu": [
+    {
+      "layout": "distributed",
+      "connected": false,
+      "trains": 100,
+      "vehicles": 800,
+      "edges": 600,
+      "signals": 500,
+      "simulationSeconds": 4,
+      "sampleTicks": 240,
+      "probeEvery": 5,
+      "cpu": {
+        "tick.cpu": {
+          "mean": 14.788205208333332,
+          "p95": 23.4893,
+          "p99": 26.528,
+          "max": 27.1657
+        },
+        "moving": {
+          "mean": 100,
+          "p95": 100,
+          "p99": 100,
+          "max": 100
+        },
+        "waiting": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "speed.mean.mps": {
+          "mean": 25.242828136011408,
+          "p95": 29.528897350411498,
+          "p99": 29.792221758086185,
+          "max": 29.81744907079812
+        },
+        "rendered.vehicles": {
+          "mean": 8,
+          "p95": 8,
+          "p99": 8,
+          "max": 8
+        },
+        "allocated.bytes": {
+          "mean": 451165.625,
+          "p95": 542200,
+          "p99": 547768,
+          "max": 548864
+        },
+        "route.workers": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "route.queued": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      },
+      "stages": {
+        "curve.batch": {
+          "mean": 4.848697916666667,
+          "p95": 5.3614,
+          "p99": 5.3718,
+          "max": 5.3718
+        },
+        "poses": {
+          "mean": 3.3117416666666677,
+          "p95": 3.364899999999999,
+          "p99": 3.381599999999999,
+          "max": 3.381599999999999
+        },
+        "collision": {
+          "mean": 3.1302708333333324,
+          "p95": 3.8681000000000005,
+          "p99": 3.8951999999999996,
+          "max": 3.8951999999999996
+        },
+        "collision.update": {
+          "mean": 0.8810874999999996,
+          "p95": 0.9127000000000005,
+          "p99": 0.9482999999999994,
+          "max": 0.9482999999999994
+        },
+        "collision.validate": {
+          "mean": 0.3693687500000001,
+          "p95": 0.38480000000000003,
+          "p99": 0.39280000000000015,
+          "max": 0.39280000000000015
+        },
+        "collision.index": {
+          "mean": 0.07838541666666667,
+          "p95": 0.0823,
+          "p99": 0.1144,
+          "max": 0.1144
+        },
+        "signals.update": {
+          "mean": 1.0080458333333333,
+          "p95": 10.0149,
+          "p99": 11.0238,
+          "max": 11.0238
+        },
+        "signals.aspects": {
+          "mean": 0.8072354166666668,
+          "p95": 9.7966,
+          "p99": 10.8119,
+          "max": 10.8119
+        },
+        "signals.footprints": {
+          "mean": 0.14582083333333334,
+          "p95": 0.1625,
+          "p99": 0.2254,
+          "max": 0.2254
+        },
+        "signals.limit": {
+          "mean": 0.12318124999999998,
+          "p95": 0.2061,
+          "p99": 0.23410000000000003,
+          "max": 0.23410000000000003
+        },
+        "grade.batch": {
+          "mean": 0.22939374999999998,
+          "p95": 0.3854,
+          "p99": 0.389,
+          "max": 0.389
+        },
+        "poses.apply": {
+          "mean": 0.213875,
+          "p95": 0.2832,
+          "p99": 0.3073,
+          "max": 0.3073
+        },
+        "instances.sync": {
+          "mean": 0.07869583333333331,
+          "p95": 0.1107,
+          "p99": 0.1206,
+          "max": 0.1206
+        },
+        "audio.update": {
+          "mean": 0.08418958333333336,
+          "p95": 0.0999,
+          "p99": 0.1074,
+          "max": 0.1074
+        },
+        "orders.execute": {
+          "mean": 0.02199999999999998,
+          "p95": 0.028700000000000007,
+          "p99": 0.03260000000000004,
+          "max": 0.03260000000000004
+        },
+        "routing.prepare": {
+          "mean": 0.004654166666666667,
+          "p95": 0.0018,
+          "p99": 0.1893,
+          "max": 0.1893
+        }
+      },
+      "memoryBefore": {
+        "privateMiB": 67.08203125,
+        "residentMiB": 142.7265625,
+        "managedMiB": 3.9193038940429688,
+        "pageFaults.softAndHard": 43623,
+        "system.availableMiB": 6247.40625,
+        "system.ramLoadPercent": 59,
+        "system.commitUsedMiB": 20973.08984375,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfterSetup": {
+        "privateMiB": 748.3046875,
+        "residentMiB": 826.83984375,
+        "managedMiB": 29.756515502929688,
+        "pageFaults.softAndHard": 233779,
+        "system.availableMiB": 5592.98828125,
+        "system.ramLoadPercent": 63,
+        "system.commitUsedMiB": 21620.3828125,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfter": {
+        "privateMiB": 745.69140625,
+        "residentMiB": 823.69921875,
+        "managedMiB": 43.20799255371094,
+        "pageFaults.softAndHard": 234001,
+        "system.availableMiB": 5599.484375,
+        "system.ramLoadPercent": 63,
+        "system.commitUsedMiB": 21613.1953125,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "routingStart": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 64,
+        "CacheBytes": 16384,
+        "Searches": 100,
+        "CacheHits": 100,
+        "LastBuildMs": 16.5464,
+        "IntegratedEdges": 500,
+        "Components": 100,
+        "ReusedComponents": 0
+      },
+      "routingEnd": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 64,
+        "CacheBytes": 16384,
+        "Searches": 100,
+        "CacheHits": 100,
+        "LastBuildMs": 16.5464,
+        "IntegratedEdges": 500,
+        "Components": 100,
+        "ReusedComponents": 0
+      },
+      "routingReadyMs": 1149.4791,
+      "warmupMs": 2021.0929,
+      "setupMs": 3006.5898,
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/corrected/distributed-100-cpu.json"
+    },
+    {
+      "layout": "distributed",
+      "connected": false,
+      "trains": 250,
+      "vehicles": 2000,
+      "edges": 1500,
+      "signals": 1250,
+      "simulationSeconds": 4,
+      "sampleTicks": 240,
+      "probeEvery": 5,
+      "cpu": {
+        "tick.cpu": {
+          "mean": 38.578727083333305,
+          "p95": 88.0165,
+          "p99": 101.1681,
+          "max": 101.9053
+        },
+        "moving": {
+          "mean": 250,
+          "p95": 250,
+          "p99": 250,
+          "max": 250
+        },
+        "waiting": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "speed.mean.mps": {
+          "mean": 19.450018637393587,
+          "p95": 24.457679653935863,
+          "p99": 24.84956119518369,
+          "max": 24.888151868317493
+        },
+        "rendered.vehicles": {
+          "mean": 8,
+          "p95": 8,
+          "p99": 8,
+          "max": 8
+        },
+        "allocated.bytes": {
+          "mean": 1111443.6666666667,
+          "p95": 1337592,
+          "p99": 1349688,
+          "max": 1350648
+        },
+        "route.workers": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "route.queued": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      },
+      "stages": {
+        "curve.batch": {
+          "mean": 11.7993375,
+          "p95": 12.8802,
+          "p99": 13.2458,
+          "max": 13.2458
+        },
+        "poses": {
+          "mean": 9.180060416666665,
+          "p95": 9.381299999999994,
+          "p99": 9.4458,
+          "max": 9.4458
+        },
+        "collision": {
+          "mean": 6.185412499999998,
+          "p95": 7.5352000000000015,
+          "p99": 7.719099999999997,
+          "max": 7.719099999999997
+        },
+        "collision.update": {
+          "mean": 2.1450791666666635,
+          "p95": 2.2005999999999983,
+          "p99": 2.2336999999999994,
+          "max": 2.2336999999999994
+        },
+        "collision.validate": {
+          "mean": 0.9047666666666642,
+          "p95": 0.9499999999999977,
+          "p99": 1.045199999999999,
+          "max": 1.045199999999999
+        },
+        "collision.index": {
+          "mean": 0.22864166666666663,
+          "p95": 0.264,
+          "p99": 0.3343,
+          "max": 0.3343
+        },
+        "signals.update": {
+          "mean": 5.0649291666666665,
+          "p95": 52.1873,
+          "p99": 63.3378,
+          "max": 63.3378
+        },
+        "signals.aspects": {
+          "mean": 4.50470625,
+          "p95": 51.7072,
+          "p99": 62.7508,
+          "max": 62.7508
+        },
+        "signals.footprints": {
+          "mean": 0.3737854166666667,
+          "p95": 0.4222,
+          "p99": 2.5421,
+          "max": 2.5421
+        },
+        "signals.limit": {
+          "mean": 0.367,
+          "p95": 0.5009000000000001,
+          "p99": 0.5328999999999995,
+          "max": 0.5328999999999995
+        },
+        "grade.batch": {
+          "mean": 0.50674375,
+          "p95": 0.7111,
+          "p99": 0.7848,
+          "max": 0.7848
+        },
+        "poses.apply": {
+          "mean": 0.49210208333333333,
+          "p95": 0.6261,
+          "p99": 0.6357,
+          "max": 0.6357
+        },
+        "instances.sync": {
+          "mean": 0.1999395833333333,
+          "p95": 0.2552,
+          "p99": 0.2656,
+          "max": 0.2656
+        },
+        "audio.update": {
+          "mean": 0.2075604166666666,
+          "p95": 0.2341,
+          "p99": 0.2391,
+          "max": 0.2391
+        },
+        "orders.execute": {
+          "mean": 0.05887083333333332,
+          "p95": 0.0736,
+          "p99": 0.0766,
+          "max": 0.0766
+        },
+        "routing.prepare": {
+          "mean": 0.004485416666666666,
+          "p95": 0.0024,
+          "p99": 0.1402,
+          "max": 0.1402
+        }
+      },
+      "memoryBefore": {
+        "privateMiB": 67.1484375,
+        "residentMiB": 142.75,
+        "managedMiB": 3.9193038940429688,
+        "pageFaults.softAndHard": 43490,
+        "system.availableMiB": 6687.55859375,
+        "system.ramLoadPercent": 56,
+        "system.commitUsedMiB": 20938.3828125,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfterSetup": {
+        "privateMiB": 1697.54296875,
+        "residentMiB": 1758.37890625,
+        "managedMiB": 68.38130187988281,
+        "pageFaults.softAndHard": 481931,
+        "system.availableMiB": 5160.9765625,
+        "system.ramLoadPercent": 66,
+        "system.commitUsedMiB": 22471.1328125,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfter": {
+        "privateMiB": 1697.78125,
+        "residentMiB": 1757.203125,
+        "managedMiB": 63.96942901611328,
+        "pageFaults.softAndHard": 482262,
+        "system.availableMiB": 5178.50390625,
+        "system.ramLoadPercent": 66,
+        "system.commitUsedMiB": 22455.75,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "routingStart": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 64,
+        "CacheBytes": 16384,
+        "Searches": 250,
+        "CacheHits": 250,
+        "LastBuildMs": 40.5256,
+        "IntegratedEdges": 1250,
+        "Components": 250,
+        "ReusedComponents": 0
+      },
+      "routingEnd": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 64,
+        "CacheBytes": 16384,
+        "Searches": 250,
+        "CacheHits": 250,
+        "LastBuildMs": 40.5256,
+        "IntegratedEdges": 1250,
+        "Components": 250,
+        "ReusedComponents": 0
+      },
+      "routingReadyMs": 5861.1432,
+      "warmupMs": 5864.5747,
+      "setupMs": 7285.039,
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/corrected/distributed-250-cpu.json"
+    },
+    {
+      "layout": "distributed",
+      "connected": false,
+      "trains": 50,
+      "vehicles": 400,
+      "edges": 300,
+      "signals": 250,
+      "simulationSeconds": 4,
+      "sampleTicks": 240,
+      "probeEvery": 5,
+      "cpu": {
+        "tick.cpu": {
+          "mean": 7.6595354166666665,
+          "p95": 9.8558,
+          "p99": 11.2734,
+          "max": 11.7312
+        },
+        "moving": {
+          "mean": 50,
+          "p95": 50,
+          "p99": 50,
+          "max": 50
+        },
+        "waiting": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "speed.mean.mps": {
+          "mean": 27.51633312471601,
+          "p95": 31.10569278344539,
+          "p99": 31.204889651377744,
+          "max": 31.212852364591036
+        },
+        "rendered.vehicles": {
+          "mean": 8,
+          "p95": 8,
+          "p99": 8,
+          "max": 8
+        },
+        "allocated.bytes": {
+          "mean": 229987,
+          "p95": 274544,
+          "p99": 279408,
+          "max": 281104
+        },
+        "route.workers": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "route.queued": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      },
+      "stages": {
+        "curve.batch": {
+          "mean": 2.6972395833333347,
+          "p95": 3.0898,
+          "p99": 3.4062,
+          "max": 3.4062
+        },
+        "poses": {
+          "mean": 1.6595104166666659,
+          "p95": 1.6900999999999995,
+          "p99": 1.8250999999999995,
+          "max": 1.8250999999999995
+        },
+        "collision": {
+          "mean": 1.7535375,
+          "p95": 2.0892000000000004,
+          "p99": 2.2512000000000003,
+          "max": 2.2512000000000003
+        },
+        "collision.update": {
+          "mean": 0.4465624999999999,
+          "p95": 0.47019999999999984,
+          "p99": 0.49560000000000004,
+          "max": 0.49560000000000004
+        },
+        "collision.validate": {
+          "mean": 0.17918749999999997,
+          "p95": 0.18539999999999995,
+          "p99": 0.1938999999999999,
+          "max": 0.1938999999999999
+        },
+        "collision.index": {
+          "mean": 0.03723958333333335,
+          "p95": 0.0397,
+          "p99": 0.0526,
+          "max": 0.0526
+        },
+        "signals.update": {
+          "mean": 0.31387499999999996,
+          "p95": 2.5283,
+          "p99": 3.0422,
+          "max": 3.0422
+        },
+        "signals.aspects": {
+          "mean": 0.21329374999999998,
+          "p95": 2.4268,
+          "p99": 2.9395,
+          "max": 2.9395
+        },
+        "signals.footprints": {
+          "mean": 0.07504791666666664,
+          "p95": 0.083,
+          "p99": 0.1121,
+          "max": 0.1121
+        },
+        "signals.limit": {
+          "mean": 0.06221666666666665,
+          "p95": 0.11639999999999995,
+          "p99": 0.1295,
+          "max": 0.1295
+        },
+        "grade.batch": {
+          "mean": 0.12566249999999998,
+          "p95": 0.1541,
+          "p99": 0.1946,
+          "max": 0.1946
+        },
+        "poses.apply": {
+          "mean": 0.12545624999999996,
+          "p95": 0.1711,
+          "p99": 0.1795,
+          "max": 0.1795
+        },
+        "instances.sync": {
+          "mean": 0.04819583333333333,
+          "p95": 0.0577,
+          "p99": 0.0618,
+          "max": 0.0618
+        },
+        "audio.update": {
+          "mean": 0.05294791666666668,
+          "p95": 0.0697,
+          "p99": 0.1011,
+          "max": 0.1011
+        },
+        "orders.execute": {
+          "mean": 0.010754166666666667,
+          "p95": 0.013000000000000005,
+          "p99": 0.014800000000000002,
+          "max": 0.014800000000000002
+        },
+        "routing.prepare": {
+          "mean": 0.0033229166666666667,
+          "p95": 0.0008,
+          "p99": 0.1354,
+          "max": 0.1354
+        }
+      },
+      "memoryBefore": {
+        "privateMiB": 67.41015625,
+        "residentMiB": 143.03125,
+        "managedMiB": 3.9193038940429688,
+        "pageFaults.softAndHard": 43499,
+        "system.availableMiB": 6240.46484375,
+        "system.ramLoadPercent": 59,
+        "system.commitUsedMiB": 20984.2109375,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfterSetup": {
+        "privateMiB": 438.93359375,
+        "residentMiB": 522.796875,
+        "managedMiB": 16.960105895996094,
+        "pageFaults.softAndHard": 149920,
+        "system.availableMiB": 5875.74609375,
+        "system.ramLoadPercent": 62,
+        "system.commitUsedMiB": 21349.1796875,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfter": {
+        "privateMiB": 439.74609375,
+        "residentMiB": 523.7578125,
+        "managedMiB": 25.469215393066406,
+        "pageFaults.softAndHard": 150195,
+        "system.availableMiB": 5877.53515625,
+        "system.ramLoadPercent": 62,
+        "system.commitUsedMiB": 21344.7421875,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "routingStart": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 50,
+        "CacheBytes": 12800,
+        "Searches": 50,
+        "CacheHits": 50,
+        "LastBuildMs": 16.2616,
+        "IntegratedEdges": 250,
+        "Components": 50,
+        "ReusedComponents": 0
+      },
+      "routingEnd": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 50,
+        "CacheBytes": 12800,
+        "Searches": 50,
+        "CacheHits": 50,
+        "LastBuildMs": 16.2616,
+        "IntegratedEdges": 250,
+        "Components": 50,
+        "ReusedComponents": 0
+      },
+      "routingReadyMs": 428.7252,
+      "warmupMs": 1067.0796,
+      "setupMs": 1671.5641,
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/corrected/distributed-50-cpu.json"
+    },
+    {
+      "layout": "distributed",
+      "connected": false,
+      "trains": 500,
+      "vehicles": 4000,
+      "edges": 3000,
+      "signals": 2500,
+      "simulationSeconds": 4,
+      "sampleTicks": 240,
+      "probeEvery": 5,
+      "cpu": {
+        "tick.cpu": {
+          "mean": 87.13727187500005,
+          "p95": 300.0661,
+          "p99": 346.8616,
+          "max": 349.7355
+        },
+        "moving": {
+          "mean": 500,
+          "p95": 500,
+          "p99": 500,
+          "max": 500
+        },
+        "waiting": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "speed.mean.mps": {
+          "mean": 17.93498254563099,
+          "p95": 22.700965428009823,
+          "p99": 23.086114533055625,
+          "max": 23.12419394211393
+        },
+        "rendered.vehicles": {
+          "mean": 8,
+          "p95": 8,
+          "p99": 8,
+          "max": 8
+        },
+        "allocated.bytes": {
+          "mean": 2219720.5416666665,
+          "p95": 2674216,
+          "p99": 2696112,
+          "max": 2698080
+        },
+        "route.workers": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "route.queued": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      },
+      "stages": {
+        "curve.batch": {
+          "mean": 22.27825833333333,
+          "p95": 24.3496,
+          "p99": 29.2836,
+          "max": 29.2836
+        },
+        "poses": {
+          "mean": 16.809670833333353,
+          "p95": 19.370900000000027,
+          "p99": 22.05489999999998,
+          "max": 22.05489999999998
+        },
+        "collision": {
+          "mean": 12.499552083333318,
+          "p95": 14.441300000000005,
+          "p99": 15.7791,
+          "max": 15.7791
+        },
+        "collision.update": {
+          "mean": 4.496712500000006,
+          "p95": 4.588900000000003,
+          "p99": 5.350399999999996,
+          "max": 5.350399999999996
+        },
+        "collision.validate": {
+          "mean": 1.905329166666675,
+          "p95": 1.9972000000000083,
+          "p99": 2.497099999999999,
+          "max": 2.497099999999999
+        },
+        "collision.index": {
+          "mean": 0.6190458333333334,
+          "p95": 0.7271,
+          "p99": 0.7411,
+          "max": 0.7411
+        },
+        "signals.update": {
+          "mean": 20.621668749999998,
+          "p95": 224.5693,
+          "p99": 260.0541,
+          "max": 260.0541
+        },
+        "signals.aspects": {
+          "mean": 19.327625,
+          "p95": 223.3367,
+          "p99": 258.7003,
+          "max": 258.7003
+        },
+        "signals.footprints": {
+          "mean": 0.6863770833333334,
+          "p95": 0.8339,
+          "p99": 0.877,
+          "max": 0.877
+        },
+        "signals.limit": {
+          "mean": 1.033318750000004,
+          "p95": 1.2629000000000083,
+          "p99": 1.2861000000000071,
+          "max": 1.2861000000000071
+        },
+        "grade.batch": {
+          "mean": 0.8446395833333332,
+          "p95": 1.0386,
+          "p99": 1.166,
+          "max": 1.166
+        },
+        "poses.apply": {
+          "mean": 1.1972958333333328,
+          "p95": 1.3396,
+          "p99": 1.897,
+          "max": 1.897
+        },
+        "instances.sync": {
+          "mean": 0.6440645833333333,
+          "p95": 0.7691,
+          "p99": 0.8129,
+          "max": 0.8129
+        },
+        "audio.update": {
+          "mean": 0.6200937500000001,
+          "p95": 0.562,
+          "p99": 5.4569,
+          "max": 5.4569
+        },
+        "orders.execute": {
+          "mean": 0.15155208333333314,
+          "p95": 0.16799999999999987,
+          "p99": 0.1693999999999993,
+          "max": 0.1693999999999993
+        },
+        "routing.prepare": {
+          "mean": 0.005272916666666666,
+          "p95": 0.0026,
+          "p99": 0.1601,
+          "max": 0.1601
+        }
+      },
+      "memoryBefore": {
+        "privateMiB": 67.484375,
+        "residentMiB": 142.890625,
+        "managedMiB": 3.9193038940429688,
+        "pageFaults.softAndHard": 43490,
+        "system.availableMiB": 6564.03515625,
+        "system.ramLoadPercent": 57,
+        "system.commitUsedMiB": 21069.453125,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfterSetup": {
+        "privateMiB": 3297.328125,
+        "residentMiB": 3331.1953125,
+        "managedMiB": 123.53186798095703,
+        "pageFaults.softAndHard": 898310,
+        "system.availableMiB": 3504.28515625,
+        "system.ramLoadPercent": 77,
+        "system.commitUsedMiB": 24130.27734375,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfter": {
+        "privateMiB": 3297.21484375,
+        "residentMiB": 3331.484375,
+        "managedMiB": 113.78775787353516,
+        "pageFaults.softAndHard": 898624,
+        "system.availableMiB": 3493.28125,
+        "system.ramLoadPercent": 77,
+        "system.commitUsedMiB": 24148.0390625,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "routingStart": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 64,
+        "CacheBytes": 16384,
+        "Searches": 500,
+        "CacheHits": 500,
+        "LastBuildMs": 43.0054,
+        "IntegratedEdges": 2500,
+        "Components": 500,
+        "ReusedComponents": 0
+      },
+      "routingEnd": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 64,
+        "CacheBytes": 16384,
+        "Searches": 500,
+        "CacheHits": 500,
+        "LastBuildMs": 43.0054,
+        "IntegratedEdges": 2500,
+        "Components": 500,
+        "ReusedComponents": 0
+      },
+      "routingReadyMs": 24641.8412,
+      "warmupMs": 24645.36,
+      "setupMs": 16112.7807,
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/corrected/distributed-500-cpu.json"
+    },
+    {
+      "layout": "distributed",
+      "connected": true,
+      "trains": 500,
+      "vehicles": 4000,
+      "edges": 4996,
+      "signals": 2500,
+      "simulationSeconds": 2,
+      "sampleTicks": 120,
+      "probeEvery": 5,
+      "cpu": {
+        "tick.cpu": {
+          "mean": 99.26840312500002,
+          "p95": 471.7044,
+          "p99": 505.5936,
+          "max": 505.5936
+        },
+        "moving": {
+          "mean": 500,
+          "p95": 500,
+          "p99": 500,
+          "max": 500
+        },
+        "waiting": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "speed.mean.mps": {
+          "mean": 15.160799379367157,
+          "p95": 17.809525448687104,
+          "p99": 18.04240439288474,
+          "max": 18.04240439288474
+        },
+        "rendered.vehicles": {
+          "mean": 8,
+          "p95": 8,
+          "p99": 8,
+          "max": 8
+        },
+        "allocated.bytes": {
+          "mean": 2209369.6666666665,
+          "p95": 2669552,
+          "p99": 2674752,
+          "max": 2674752
+        },
+        "route.workers": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "route.queued": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      },
+      "stages": {
+        "curve.batch": {
+          "mean": 21.261229166666663,
+          "p95": 21.845,
+          "p99": 23.8562,
+          "max": 23.8562
+        },
+        "poses": {
+          "mean": 16.891000000000002,
+          "p95": 21.294699999999974,
+          "p99": 21.39999999999996,
+          "max": 21.39999999999996
+        },
+        "collision": {
+          "mean": 11.60132083333332,
+          "p95": 12.337799999999998,
+          "p99": 12.646300000000014,
+          "max": 12.646300000000014
+        },
+        "collision.update": {
+          "mean": 4.4359708333333465,
+          "p95": 4.589399999999993,
+          "p99": 4.829299999999996,
+          "max": 4.829299999999996
+        },
+        "collision.validate": {
+          "mean": 1.8314791666666765,
+          "p95": 1.9178000000000086,
+          "p99": 2.02050000000001,
+          "max": 2.02050000000001
+        },
+        "collision.index": {
+          "mean": 0.5830041666666667,
+          "p95": 0.6933,
+          "p99": 0.7129,
+          "max": 0.7129
+        },
+        "signals.update": {
+          "mean": 34.596916666666665,
+          "p95": 380.8028,
+          "p99": 418.3773,
+          "max": 418.3773
+        },
+        "signals.aspects": {
+          "mean": 33.19845,
+          "p95": 379.6662,
+          "p99": 417.0966,
+          "max": 417.0966
+        },
+        "signals.footprints": {
+          "mean": 0.6219458333333333,
+          "p95": 0.681,
+          "p99": 0.7235,
+          "max": 0.7235
+        },
+        "signals.limit": {
+          "mean": 1.0417208333333359,
+          "p95": 1.2535000000000058,
+          "p99": 1.286800000000006,
+          "max": 1.286800000000006
+        },
+        "grade.batch": {
+          "mean": 0.9036458333333334,
+          "p95": 1.1386,
+          "p99": 1.1704,
+          "max": 1.1704
+        },
+        "poses.apply": {
+          "mean": 1.1881499999999996,
+          "p95": 1.3296,
+          "p99": 1.3693,
+          "max": 1.3693
+        },
+        "instances.sync": {
+          "mean": 0.6215708333333333,
+          "p95": 0.7157,
+          "p99": 0.735,
+          "max": 0.735
+        },
+        "audio.update": {
+          "mean": 0.7441499999999999,
+          "p95": 0.5465,
+          "p99": 6.3944,
+          "max": 6.3944
+        },
+        "orders.execute": {
+          "mean": 0.14383750000000003,
+          "p95": 0.1653999999999994,
+          "p99": 0.17019999999999932,
+          "max": 0.17019999999999932
+        },
+        "routing.prepare": {
+          "mean": 0.008525,
+          "p95": 0.0027,
+          "p99": 0.1595,
+          "max": 0.1595
+        }
+      },
+      "memoryBefore": {
+        "privateMiB": 66.81640625,
+        "residentMiB": 142.40234375,
+        "managedMiB": 3.9283523559570312,
+        "pageFaults.softAndHard": 43138,
+        "system.availableMiB": 6308.6875,
+        "system.ramLoadPercent": 59,
+        "system.commitUsedMiB": 21187.4375,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfterSetup": {
+        "privateMiB": 3349.71875,
+        "residentMiB": 3381.765625,
+        "managedMiB": 181.4784164428711,
+        "pageFaults.softAndHard": 912310,
+        "system.availableMiB": 3485.5,
+        "system.ramLoadPercent": 77,
+        "system.commitUsedMiB": 24218.33984375,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfter": {
+        "privateMiB": 3357.71875,
+        "residentMiB": 3390.9140625,
+        "managedMiB": 175.80760192871094,
+        "pageFaults.softAndHard": 914915,
+        "system.availableMiB": 3468.50390625,
+        "system.ramLoadPercent": 77,
+        "system.commitUsedMiB": 24223.2265625,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "routingStart": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 64,
+        "CacheBytes": 10235904,
+        "Searches": 500,
+        "CacheHits": 500,
+        "LastBuildMs": 549.3391,
+        "IntegratedEdges": 4496,
+        "Components": 1,
+        "ReusedComponents": 0
+      },
+      "routingEnd": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 64,
+        "CacheBytes": 10235904,
+        "Searches": 500,
+        "CacheHits": 500,
+        "LastBuildMs": 549.3391,
+        "IntegratedEdges": 4496,
+        "Components": 1,
+        "ReusedComponents": 0
+      },
+      "routingReadyMs": 26602.4644,
+      "warmupMs": 26605.9702,
+      "setupMs": 15170.7564,
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/corrected/distributed-connected-500-cpu.json"
+    },
+    {
+      "layout": "junction",
+      "connected": false,
+      "trains": 100,
+      "vehicles": 800,
+      "edges": 168,
+      "signals": 126,
+      "simulationSeconds": 4,
+      "sampleTicks": 240,
+      "probeEvery": 5,
+      "cpu": {
+        "tick.cpu": {
+          "mean": 8.582183854166667,
+          "p95": 11.9811,
+          "p99": 12.4369,
+          "max": 13.0063
+        },
+        "moving": {
+          "mean": 39.625,
+          "p95": 100,
+          "p99": 100,
+          "max": 100
+        },
+        "waiting": {
+          "mean": 60.375,
+          "p95": 93,
+          "p99": 93,
+          "max": 93
+        },
+        "speed.mean.mps": {
+          "mean": 2.0884631381754137,
+          "p95": 4.228515696824619,
+          "p99": 4.6053693385509415,
+          "max": 4.6430125758635645
+        },
+        "rendered.vehicles": {
+          "mean": 84,
+          "p95": 84,
+          "p99": 84,
+          "max": 84
+        },
+        "allocated.bytes": {
+          "mean": 474230.4583333333,
+          "p95": 557808,
+          "p99": 576464,
+          "max": 577288
+        },
+        "route.workers": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "route.queued": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      },
+      "stages": {
+        "curve.batch": {
+          "mean": 4.189610416666665,
+          "p95": 4.3482,
+          "p99": 4.4094,
+          "max": 4.4094
+        },
+        "poses": {
+          "mean": 1.3622812500000003,
+          "p95": 3.351800000000001,
+          "p99": 3.4054999999999978,
+          "max": 3.4054999999999978
+        },
+        "collision": {
+          "mean": 0.2813854166666667,
+          "p95": 0.33320000000000016,
+          "p99": 0.33820000000000017,
+          "max": 0.33820000000000017
+        },
+        "collision.update": {
+          "mean": 0.3617979166666665,
+          "p95": 0.9092000000000001,
+          "p99": 0.9309999999999998,
+          "max": 0.9309999999999998
+        },
+        "collision.validate": {
+          "mean": 0.16942708333333334,
+          "p95": 0.4169,
+          "p99": 0.44289999999999996,
+          "max": 0.44289999999999996
+        },
+        "collision.index": {
+          "mean": 0.06260625000000004,
+          "p95": 0.0674,
+          "p99": 0.0735,
+          "max": 0.0735
+        },
+        "signals.update": {
+          "mean": 0.20458541666666671,
+          "p95": 0.6047,
+          "p99": 1.3025,
+          "max": 1.3025
+        },
+        "signals.aspects": {
+          "mean": 0.03808333333333333,
+          "p95": 0.4552,
+          "p99": 0.4645,
+          "max": 0.4645
+        },
+        "signals.footprints": {
+          "mean": 0.11313124999999997,
+          "p95": 0.0967,
+          "p99": 1.2512,
+          "max": 1.2512
+        },
+        "signals.limit": {
+          "mean": 0.72003125,
+          "p95": 0.8200000000000004,
+          "p99": 2.0378999999999996,
+          "max": 2.0378999999999996
+        },
+        "grade.batch": {
+          "mean": 0.2026875,
+          "p95": 0.2412,
+          "p99": 0.2426,
+          "max": 0.2426
+        },
+        "poses.apply": {
+          "mean": 0.4505416666666666,
+          "p95": 1.1176,
+          "p99": 1.375,
+          "max": 1.375
+        },
+        "instances.sync": {
+          "mean": 0.29078333333333345,
+          "p95": 0.3304,
+          "p99": 0.362,
+          "max": 0.362
+        },
+        "audio.update": {
+          "mean": 0.10835208333333331,
+          "p95": 0.128,
+          "p99": 0.1425,
+          "max": 0.1425
+        },
+        "orders.execute": {
+          "mean": 0.021720833333333314,
+          "p95": 0.02679999999999999,
+          "p99": 0.03170000000000004,
+          "max": 0.03170000000000004
+        },
+        "routing.prepare": {
+          "mean": 0.003677083333333333,
+          "p95": 0.0017,
+          "p99": 0.1422,
+          "max": 0.1422
+        }
+      },
+      "memoryBefore": {
+        "privateMiB": 67.22265625,
+        "residentMiB": 142.78125,
+        "managedMiB": 3.9193038940429688,
+        "pageFaults.softAndHard": 43545,
+        "system.availableMiB": 6324.3828125,
+        "system.ramLoadPercent": 59,
+        "system.commitUsedMiB": 20922.1875,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfterSetup": {
+        "privateMiB": 747.35546875,
+        "residentMiB": 825.3046875,
+        "managedMiB": 36.01831817626953,
+        "pageFaults.softAndHard": 233351,
+        "system.availableMiB": 5940.0625,
+        "system.ramLoadPercent": 61,
+        "system.commitUsedMiB": 21686.609375,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfter": {
+        "privateMiB": 742.16015625,
+        "residentMiB": 820.53125,
+        "managedMiB": 38.406898498535156,
+        "pageFaults.softAndHard": 233548,
+        "system.availableMiB": 5945.87109375,
+        "system.ramLoadPercent": 61,
+        "system.commitUsedMiB": 21676.37890625,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "routingStart": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 7,
+        "CacheBytes": 6272,
+        "Searches": 7,
+        "CacheHits": 100,
+        "LastBuildMs": 22.4455,
+        "IntegratedEdges": 56,
+        "Components": 7,
+        "ReusedComponents": 0
+      },
+      "routingEnd": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 7,
+        "CacheBytes": 6272,
+        "Searches": 7,
+        "CacheHits": 100,
+        "LastBuildMs": 22.4455,
+        "IntegratedEdges": 56,
+        "Components": 7,
+        "ReusedComponents": 0
+      },
+      "routingReadyMs": 280.8192,
+      "warmupMs": 1710.6095,
+      "setupMs": 3069.4586,
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/corrected/junction-100-cpu.json"
+    },
+    {
+      "layout": "junction",
+      "connected": false,
+      "trains": 250,
+      "vehicles": 2000,
+      "edges": 384,
+      "signals": 288,
+      "simulationSeconds": 4,
+      "sampleTicks": 240,
+      "probeEvery": 5,
+      "cpu": {
+        "tick.cpu": {
+          "mean": 23.11699062500001,
+          "p95": 32.2298,
+          "p99": 34.3361,
+          "max": 35.5572
+        },
+        "moving": {
+          "mean": 98.6875,
+          "p95": 250,
+          "p99": 250,
+          "max": 250
+        },
+        "waiting": {
+          "mean": 151.3125,
+          "p95": 234,
+          "p99": 234,
+          "max": 234
+        },
+        "speed.mean.mps": {
+          "mean": 1.9645534204229955,
+          "p95": 4.173489155476506,
+          "p99": 4.556059356838132,
+          "max": 4.594276500910565
+        },
+        "rendered.vehicles": {
+          "mean": 84,
+          "p95": 84,
+          "p99": 84,
+          "max": 84
+        },
+        "allocated.bytes": {
+          "mean": 1153492.4166666667,
+          "p95": 1346408,
+          "p99": 1390712,
+          "max": 1398568
+        },
+        "route.workers": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "route.queued": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      },
+      "stages": {
+        "curve.batch": {
+          "mean": 10.854037499999997,
+          "p95": 12.7627,
+          "p99": 13.4191,
+          "max": 13.4191
+        },
+        "poses": {
+          "mean": 3.461833333333334,
+          "p95": 8.4245,
+          "p99": 8.6402,
+          "max": 8.6402
+        },
+        "collision": {
+          "mean": 0.6935124999999996,
+          "p95": 0.8192999999999983,
+          "p99": 1.0748000000000009,
+          "max": 1.0748000000000009
+        },
+        "collision.update": {
+          "mean": 0.911627083333332,
+          "p95": 2.266199999999995,
+          "p99": 2.2996999999999974,
+          "max": 2.2996999999999974
+        },
+        "collision.validate": {
+          "mean": 0.4342916666666665,
+          "p95": 1.0501999999999998,
+          "p99": 1.138099999999999,
+          "max": 1.138099999999999
+        },
+        "collision.index": {
+          "mean": 0.19539999999999993,
+          "p95": 0.2295,
+          "p99": 0.2598,
+          "max": 0.2598
+        },
+        "signals.update": {
+          "mean": 0.60924375,
+          "p95": 2.7596,
+          "p99": 2.7688,
+          "max": 2.7688
+        },
+        "signals.aspects": {
+          "mean": 0.19643541666666667,
+          "p95": 2.3562,
+          "p99": 2.373,
+          "max": 2.373
+        },
+        "signals.footprints": {
+          "mean": 0.22791458333333334,
+          "p95": 0.2994,
+          "p99": 0.3754,
+          "max": 0.3754
+        },
+        "signals.limit": {
+          "mean": 3.158816666666666,
+          "p95": 3.2978999999999994,
+          "p99": 6.107599999999999,
+          "max": 6.107599999999999
+        },
+        "grade.batch": {
+          "mean": 0.46308541666666664,
+          "p95": 0.5811,
+          "p99": 0.6665,
+          "max": 0.6665
+        },
+        "poses.apply": {
+          "mean": 0.8889166666666665,
+          "p95": 1.6216,
+          "p99": 4.7861,
+          "max": 4.7861
+        },
+        "instances.sync": {
+          "mean": 0.4531854166666667,
+          "p95": 0.5837,
+          "p99": 0.7247,
+          "max": 0.7247
+        },
+        "audio.update": {
+          "mean": 0.24127500000000002,
+          "p95": 0.2973,
+          "p99": 0.3131,
+          "max": 0.3131
+        },
+        "orders.execute": {
+          "mean": 0.06816249999999997,
+          "p95": 0.09189999999999998,
+          "p99": 0.09809999999999998,
+          "max": 0.09809999999999998
+        },
+        "routing.prepare": {
+          "mean": 0.003958333333333334,
+          "p95": 0.0025,
+          "p99": 0.1262,
+          "max": 0.1262
+        }
+      },
+      "memoryBefore": {
+        "privateMiB": 67.078125,
+        "residentMiB": 142.625,
+        "managedMiB": 3.9193038940429688,
+        "pageFaults.softAndHard": 43724,
+        "system.availableMiB": 6623.21484375,
+        "system.ramLoadPercent": 57,
+        "system.commitUsedMiB": 21035.16015625,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfterSetup": {
+        "privateMiB": 1688.19140625,
+        "residentMiB": 1749.09765625,
+        "managedMiB": 64.9998550415039,
+        "pageFaults.softAndHard": 480958,
+        "system.availableMiB": 5084.4375,
+        "system.ramLoadPercent": 67,
+        "system.commitUsedMiB": 22547.66015625,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfter": {
+        "privateMiB": 1686.609375,
+        "residentMiB": 1747.48828125,
+        "managedMiB": 67.77882385253906,
+        "pageFaults.softAndHard": 481183,
+        "system.availableMiB": 5082.203125,
+        "system.ramLoadPercent": 67,
+        "system.commitUsedMiB": 22548.109375,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "routingStart": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 16,
+        "CacheBytes": 14336,
+        "Searches": 16,
+        "CacheHits": 250,
+        "LastBuildMs": 32.5078,
+        "IntegratedEdges": 102,
+        "Components": 16,
+        "ReusedComponents": 0
+      },
+      "routingEnd": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 16,
+        "CacheBytes": 14336,
+        "Searches": 16,
+        "CacheHits": 250,
+        "LastBuildMs": 32.5078,
+        "IntegratedEdges": 102,
+        "Components": 16,
+        "ReusedComponents": 0
+      },
+      "routingReadyMs": 851.4444,
+      "warmupMs": 4237.7029,
+      "setupMs": 7472.4509,
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/corrected/junction-250-cpu.json"
+    },
+    {
+      "layout": "junction",
+      "connected": false,
+      "trains": 50,
+      "vehicles": 400,
+      "edges": 96,
+      "signals": 72,
+      "simulationSeconds": 4,
+      "sampleTicks": 240,
+      "probeEvery": 5,
+      "cpu": {
+        "tick.cpu": {
+          "mean": 4.534982812499999,
+          "p95": 6.4096,
+          "p99": 7.5259,
+          "max": 9.2436
+        },
+        "moving": {
+          "mean": 20.052083333333332,
+          "p95": 50,
+          "p99": 50,
+          "max": 50
+        },
+        "waiting": {
+          "mean": 29.947916666666668,
+          "p95": 46,
+          "p99": 46,
+          "max": 46
+        },
+        "speed.mean.mps": {
+          "mean": 2.2874123242166484,
+          "p95": 4.340526181612754,
+          "p99": 4.7076440107255175,
+          "max": 4.744310084809357
+        },
+        "rendered.vehicles": {
+          "mean": 84,
+          "p95": 84,
+          "p99": 84,
+          "max": 84
+        },
+        "allocated.bytes": {
+          "mean": 247373.58333333334,
+          "p95": 295544,
+          "p99": 303992,
+          "max": 304856
+        },
+        "route.workers": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "route.queued": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      },
+      "stages": {
+        "curve.batch": {
+          "mean": 2.1631854166666664,
+          "p95": 2.2575,
+          "p99": 2.2744,
+          "max": 2.2744
+        },
+        "poses": {
+          "mean": 0.6795791666666666,
+          "p95": 1.6793999999999998,
+          "p99": 1.8214999999999988,
+          "max": 1.8214999999999988
+        },
+        "collision": {
+          "mean": 0.15469166666666664,
+          "p95": 0.18569999999999995,
+          "p99": 0.21569999999999998,
+          "max": 0.21569999999999998
+        },
+        "collision.update": {
+          "mean": 0.18642916666666665,
+          "p95": 0.46909999999999985,
+          "p99": 0.5143,
+          "max": 0.5143
+        },
+        "collision.validate": {
+          "mean": 0.08446041666666665,
+          "p95": 0.2059,
+          "p99": 0.24459999999999998,
+          "max": 0.24459999999999998
+        },
+        "collision.index": {
+          "mean": 0.029729166666666657,
+          "p95": 0.0309,
+          "p99": 0.033,
+          "max": 0.033
+        },
+        "signals.update": {
+          "mean": 0.08145208333333336,
+          "p95": 0.2237,
+          "p99": 0.2282,
+          "max": 0.2282
+        },
+        "signals.aspects": {
+          "mean": 0.013152083333333333,
+          "p95": 0.1567,
+          "p99": 0.16,
+          "max": 0.16
+        },
+        "signals.footprints": {
+          "mean": 0.04479791666666668,
+          "p95": 0.0483,
+          "p99": 0.0711,
+          "max": 0.0711
+        },
+        "signals.limit": {
+          "mean": 0.23596041666666676,
+          "p95": 0.2494,
+          "p99": 0.25399999999999995,
+          "max": 0.25399999999999995
+        },
+        "grade.batch": {
+          "mean": 0.09143333333333332,
+          "p95": 0.132,
+          "p99": 0.1351,
+          "max": 0.1351
+        },
+        "poses.apply": {
+          "mean": 0.32475,
+          "p95": 1.0023,
+          "p99": 1.1488,
+          "max": 1.1488
+        },
+        "instances.sync": {
+          "mean": 0.25919583333333335,
+          "p95": 0.2932,
+          "p99": 0.3285,
+          "max": 0.3285
+        },
+        "audio.update": {
+          "mean": 0.07572708333333333,
+          "p95": 0.0949,
+          "p99": 0.1084,
+          "max": 0.1084
+        },
+        "orders.execute": {
+          "mean": 0.010945833333333333,
+          "p95": 0.013600000000000003,
+          "p99": 0.017800000000000007,
+          "max": 0.017800000000000007
+        },
+        "routing.prepare": {
+          "mean": 0.0038583333333333334,
+          "p95": 0.0019,
+          "p99": 0.1537,
+          "max": 0.1537
+        }
+      },
+      "memoryBefore": {
+        "privateMiB": 67.4375,
+        "residentMiB": 142.92578125,
+        "managedMiB": 3.9193038940429688,
+        "pageFaults.softAndHard": 43575,
+        "system.availableMiB": 6260.87890625,
+        "system.ramLoadPercent": 59,
+        "system.commitUsedMiB": 20964.80859375,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfterSetup": {
+        "privateMiB": 436.99609375,
+        "residentMiB": 520.78125,
+        "managedMiB": 21.91362762451172,
+        "pageFaults.softAndHard": 149547,
+        "system.availableMiB": 5880.71875,
+        "system.ramLoadPercent": 62,
+        "system.commitUsedMiB": 21340.67578125,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfter": {
+        "privateMiB": 438.0546875,
+        "residentMiB": 521.7578125,
+        "managedMiB": 17.781158447265625,
+        "pageFaults.softAndHard": 149851,
+        "system.availableMiB": 5883.45703125,
+        "system.ramLoadPercent": 62,
+        "system.commitUsedMiB": 21342.75,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "routingStart": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 4,
+        "CacheBytes": 3584,
+        "Searches": 4,
+        "CacheHits": 50,
+        "LastBuildMs": 19.2896,
+        "IntegratedEdges": 40,
+        "Components": 4,
+        "ReusedComponents": 0
+      },
+      "routingEnd": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 4,
+        "CacheBytes": 3584,
+        "Searches": 4,
+        "CacheHits": 50,
+        "LastBuildMs": 19.2896,
+        "IntegratedEdges": 40,
+        "Components": 4,
+        "ReusedComponents": 0
+      },
+      "routingReadyMs": 155.5955,
+      "warmupMs": 953.4745,
+      "setupMs": 1643.3972,
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/corrected/junction-50-cpu.json"
+    },
+    {
+      "layout": "junction",
+      "connected": false,
+      "trains": 500,
+      "vehicles": 4000,
+      "edges": 768,
+      "signals": 576,
+      "simulationSeconds": 4,
+      "sampleTicks": 240,
+      "probeEvery": 5,
+      "cpu": {
+        "tick.cpu": {
+          "mean": 51.112265104166624,
+          "p95": 68.3415,
+          "p99": 72.9918,
+          "max": 73.0273
+        },
+        "moving": {
+          "mean": 200.46875,
+          "p95": 500,
+          "p99": 500,
+          "max": 500
+        },
+        "waiting": {
+          "mean": 299.53125,
+          "p95": 468,
+          "p99": 468,
+          "max": 468
+        },
+        "speed.mean.mps": {
+          "mean": 1.9537303358326852,
+          "p95": 4.201192715853514,
+          "p99": 4.58348438215206,
+          "max": 4.621674096973444
+        },
+        "rendered.vehicles": {
+          "mean": 84,
+          "p95": 84,
+          "p99": 84,
+          "max": 84
+        },
+        "allocated.bytes": {
+          "mean": 2283501.5,
+          "p95": 2658520,
+          "p99": 2746312,
+          "max": 2754168
+        },
+        "route.workers": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "route.queued": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      },
+      "stages": {
+        "curve.batch": {
+          "mean": 20.7411125,
+          "p95": 21.4339,
+          "p99": 21.4826,
+          "max": 21.4826
+        },
+        "poses": {
+          "mean": 6.824108333333332,
+          "p95": 16.512600000000017,
+          "p99": 16.622300000000017,
+          "max": 16.622300000000017
+        },
+        "collision": {
+          "mean": 1.3492583333333312,
+          "p95": 1.5560000000000085,
+          "p99": 1.712000000000001,
+          "max": 1.712000000000001
+        },
+        "collision.update": {
+          "mean": 1.8282666666666696,
+          "p95": 4.42270000000001,
+          "p99": 4.445900000000006,
+          "max": 4.445900000000006
+        },
+        "collision.validate": {
+          "mean": 0.8885937500000001,
+          "p95": 2.1584999999999988,
+          "p99": 2.1784999999999988,
+          "max": 2.1784999999999988
+        },
+        "collision.index": {
+          "mean": 0.4946229166666665,
+          "p95": 0.557,
+          "p99": 0.6652,
+          "max": 0.6652
+        },
+        "signals.update": {
+          "mean": 1.8617354166666662,
+          "p95": 10.3251,
+          "p99": 10.5787,
+          "max": 10.5787
+        },
+        "signals.aspects": {
+          "mean": 0.7836562499999999,
+          "p95": 9.3576,
+          "p99": 9.5593,
+          "max": 9.5593
+        },
+        "signals.footprints": {
+          "mean": 0.5385750000000001,
+          "p95": 0.5385,
+          "p99": 4.6753,
+          "max": 4.6753
+        },
+        "signals.limit": {
+          "mean": 11.029424999999994,
+          "p95": 11.242099999999994,
+          "p99": 11.893199999999993,
+          "max": 11.893199999999993
+        },
+        "grade.batch": {
+          "mean": 0.8036645833333332,
+          "p95": 0.9776,
+          "p99": 1.1653,
+          "max": 1.1653
+        },
+        "poses.apply": {
+          "mean": 1.5054874999999999,
+          "p95": 2.4943,
+          "p99": 2.6277,
+          "max": 2.6277
+        },
+        "instances.sync": {
+          "mean": 0.8177687499999998,
+          "p95": 0.9053,
+          "p99": 0.9329,
+          "max": 0.9329
+        },
+        "audio.update": {
+          "mean": 0.6127145833333333,
+          "p95": 0.5492,
+          "p99": 5.3347,
+          "max": 5.3347
+        },
+        "orders.execute": {
+          "mean": 0.14562083333333342,
+          "p95": 0.16579999999999978,
+          "p99": 0.19509999999999952,
+          "max": 0.19509999999999952
+        },
+        "routing.prepare": {
+          "mean": 0.0043625,
+          "p95": 0.0028,
+          "p99": 0.1271,
+          "max": 0.1271
+        }
+      },
+      "memoryBefore": {
+        "privateMiB": 66.91015625,
+        "residentMiB": 142.46875,
+        "managedMiB": 3.9193038940429688,
+        "pageFaults.softAndHard": 43365,
+        "system.availableMiB": 6635.7890625,
+        "system.ramLoadPercent": 57,
+        "system.commitUsedMiB": 20969.98828125,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfterSetup": {
+        "privateMiB": 3281.9453125,
+        "residentMiB": 3314.953125,
+        "managedMiB": 117.60560607910156,
+        "pageFaults.softAndHard": 894732,
+        "system.availableMiB": 3510.51171875,
+        "system.ramLoadPercent": 77,
+        "system.commitUsedMiB": 24131.48046875,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "memoryAfter": {
+        "privateMiB": 3279.359375,
+        "residentMiB": 3311.60546875,
+        "managedMiB": 117.23632049560547,
+        "pageFaults.softAndHard": 895154,
+        "system.availableMiB": 3523.95703125,
+        "system.ramLoadPercent": 77,
+        "system.commitUsedMiB": 24113.953125,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "routingStart": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 32,
+        "CacheBytes": 28672,
+        "Searches": 32,
+        "CacheHits": 500,
+        "LastBuildMs": 48.2655,
+        "IntegratedEdges": 206,
+        "Components": 32,
+        "ReusedComponents": 0
+      },
+      "routingEnd": {
+        "Revision": 0,
+        "BuildingGraph": false,
+        "ActiveWorkers": 0,
+        "Queued": 0,
+        "Cached": 32,
+        "CacheBytes": 28672,
+        "Searches": 32,
+        "CacheHits": 500,
+        "LastBuildMs": 48.2655,
+        "IntegratedEdges": 206,
+        "Components": 32,
+        "ReusedComponents": 0
+      },
+      "routingReadyMs": 2461.2552,
+      "warmupMs": 9363.1215,
+      "setupMs": 14461.4236,
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/corrected/junction-500-cpu.json"
+    }
+  ],
+  "nativeRendering": [
+    {
+      "layout": "distributed",
+      "trains": 100,
+      "vehicles": 800,
+      "width": 1280,
+      "height": 800,
+      "adapter": "AMD Radeon RX 6600",
+      "viewDistance": 600,
+      "probeEvery": 4,
+      "gpuAndVisibility": {
+        "render.gpu": {
+          "mean": 0.6839888900518417,
+          "p95": 0.7379999756813049,
+          "p99": 1.1740000247955322,
+          "max": 1.1770000457763672
+        },
+        "render.cpu": {
+          "mean": 0.17693888946539826,
+          "p95": 0.2540000081062317,
+          "p99": 0.3490000069141388,
+          "max": 0.5580000281333923
+        },
+        "render.draw_calls": {
+          "mean": 82.11666666666666,
+          "p95": 94,
+          "p99": 94,
+          "max": 94
+        },
+        "rendered.vehicles": {
+          "mean": 8,
+          "p95": 8,
+          "p99": 8,
+          "max": 8
+        },
+        "moving": {
+          "mean": 100,
+          "p95": 100,
+          "p99": 100,
+          "max": 100
+        },
+        "waiting": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      },
+      "memoryAfter": {
+        "privateMiB": 1752.79296875,
+        "residentMiB": 1585.1484375,
+        "managedMiB": 125.47245025634766,
+        "pageFaults.softAndHard": 465912,
+        "system.availableMiB": 3803.046875,
+        "system.ramLoadPercent": 75,
+        "system.commitUsedMiB": 22621.78515625,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/results/distributed-100-native.json"
+    },
+    {
+      "layout": "distributed",
+      "trains": 250,
+      "vehicles": 2000,
+      "width": 1280,
+      "height": 800,
+      "adapter": "AMD Radeon RX 6600",
+      "viewDistance": 600,
+      "probeEvery": 4,
+      "gpuAndVisibility": {
+        "render.gpu": {
+          "mean": 0.6898500008715523,
+          "p95": 0.7559999823570251,
+          "p99": 1.1579999923706055,
+          "max": 1.187000036239624
+        },
+        "render.cpu": {
+          "mean": 0.2310833333267106,
+          "p95": 0.34200000762939453,
+          "p99": 0.48100000619888306,
+          "max": 0.7490000128746033
+        },
+        "render.draw_calls": {
+          "mean": 80.95,
+          "p95": 94,
+          "p99": 94,
+          "max": 94
+        },
+        "rendered.vehicles": {
+          "mean": 8,
+          "p95": 8,
+          "p99": 8,
+          "max": 8
+        },
+        "moving": {
+          "mean": 250,
+          "p95": 250,
+          "p99": 250,
+          "max": 250
+        },
+        "waiting": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      },
+      "memoryAfter": {
+        "privateMiB": 3638.125,
+        "residentMiB": 3348.37890625,
+        "managedMiB": 277.2211227416992,
+        "pageFaults.softAndHard": 931657,
+        "system.availableMiB": 2054.2890625,
+        "system.ramLoadPercent": 86,
+        "system.commitUsedMiB": 24475.6171875,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/results/distributed-250-native.json"
+    },
+    {
+      "layout": "distributed",
+      "trains": 50,
+      "vehicles": 400,
+      "width": 1280,
+      "height": 800,
+      "adapter": "AMD Radeon RX 6600",
+      "viewDistance": 600,
+      "probeEvery": 4,
+      "gpuAndVisibility": {
+        "render.gpu": {
+          "mean": 0.6468277775579029,
+          "p95": 0.9470000267028809,
+          "p99": 1.0750000476837158,
+          "max": 1.1150000095367432
+        },
+        "render.cpu": {
+          "mean": 0.15297222290601994,
+          "p95": 0.2240000069141388,
+          "p99": 0.24400000274181366,
+          "max": 0.2630000114440918
+        },
+        "render.draw_calls": {
+          "mean": 82.11666666666666,
+          "p95": 94,
+          "p99": 94,
+          "max": 94
+        },
+        "rendered.vehicles": {
+          "mean": 8,
+          "p95": 8,
+          "p99": 8,
+          "max": 8
+        },
+        "moving": {
+          "mean": 50,
+          "p95": 50,
+          "p99": 50,
+          "max": 50
+        },
+        "waiting": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      },
+      "memoryAfter": {
+        "privateMiB": 1112.12109375,
+        "residentMiB": 980.8125,
+        "managedMiB": 60.48591613769531,
+        "pageFaults.softAndHard": 306325,
+        "system.availableMiB": 4390.0703125,
+        "system.ramLoadPercent": 71,
+        "system.commitUsedMiB": 22013.35546875,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/results/distributed-50-native.json"
+    },
+    {
+      "layout": "distributed",
+      "trains": 500,
+      "vehicles": 4000,
+      "width": 1280,
+      "height": 800,
+      "adapter": "AMD Radeon RX 6600",
+      "viewDistance": 600,
+      "probeEvery": 4,
+      "gpuAndVisibility": {
+        "render.gpu": {
+          "mean": 0.6273222217957178,
+          "p95": 0.6800000071525574,
+          "p99": 0.7549999952316284,
+          "max": 1.0260000228881836
+        },
+        "render.cpu": {
+          "mean": 0.24895555468069183,
+          "p95": 0.2980000078678131,
+          "p99": 0.32199999690055847,
+          "max": 0.37599998712539673
+        },
+        "render.draw_calls": {
+          "mean": 67.07777777777778,
+          "p95": 79,
+          "p99": 80,
+          "max": 80
+        },
+        "rendered.vehicles": {
+          "mean": 8,
+          "p95": 8,
+          "p99": 8,
+          "max": 8
+        },
+        "moving": {
+          "mean": 500,
+          "p95": 500,
+          "p99": 500,
+          "max": 500
+        },
+        "waiting": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      },
+      "memoryAfter": {
+        "privateMiB": 6719.7890625,
+        "residentMiB": 6176.921875,
+        "managedMiB": 562.978515625,
+        "pageFaults.softAndHard": 1697243,
+        "system.availableMiB": 312.9140625,
+        "system.ramLoadPercent": 97,
+        "system.commitUsedMiB": 27282.3203125,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/results/distributed-500-native.json"
+    },
+    {
+      "layout": "junction",
+      "trains": 100,
+      "vehicles": 800,
+      "width": 1280,
+      "height": 800,
+      "adapter": "AMD Radeon RX 6600",
+      "viewDistance": 600,
+      "probeEvery": 4,
+      "gpuAndVisibility": {
+        "render.gpu": {
+          "mean": 2.47714999516805,
+          "p95": 2.806999921798706,
+          "p99": 2.8489999771118164,
+          "max": 3.3429999351501465
+        },
+        "render.cpu": {
+          "mean": 0.2730888893206914,
+          "p95": 0.3700000047683716,
+          "p99": 0.41600000858306885,
+          "max": 0.4259999990463257
+        },
+        "render.draw_calls": {
+          "mean": 235.48333333333332,
+          "p95": 238,
+          "p99": 240,
+          "max": 240
+        },
+        "rendered.vehicles": {
+          "mean": 84,
+          "p95": 84,
+          "p99": 84,
+          "max": 84
+        },
+        "moving": {
+          "mean": 39.55,
+          "p95": 100,
+          "p99": 100,
+          "max": 100
+        },
+        "waiting": {
+          "mean": 60.45,
+          "p95": 93,
+          "p99": 93,
+          "max": 93
+        }
+      },
+      "memoryAfter": {
+        "privateMiB": 1441,
+        "residentMiB": 1320.296875,
+        "managedMiB": 60.10893249511719,
+        "pageFaults.softAndHard": 397964,
+        "system.availableMiB": 4051.609375,
+        "system.ramLoadPercent": 73,
+        "system.commitUsedMiB": 22324.28125,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/results/junction-100-native.json"
+    },
+    {
+      "layout": "junction",
+      "trains": 250,
+      "vehicles": 2000,
+      "width": 1280,
+      "height": 800,
+      "adapter": "AMD Radeon RX 6600",
+      "viewDistance": 600,
+      "probeEvery": 4,
+      "gpuAndVisibility": {
+        "render.gpu": {
+          "mean": 2.3999277816878424,
+          "p95": 2.7709999084472656,
+          "p99": 2.9830000400543213,
+          "max": 3.193000078201294
+        },
+        "render.cpu": {
+          "mean": 0.36615000085698235,
+          "p95": 0.4749999940395355,
+          "p99": 0.6159999966621399,
+          "max": 0.6200000047683716
+        },
+        "render.draw_calls": {
+          "mean": 235.48333333333332,
+          "p95": 238,
+          "p99": 240,
+          "max": 240
+        },
+        "rendered.vehicles": {
+          "mean": 84,
+          "p95": 84,
+          "p99": 84,
+          "max": 84
+        },
+        "moving": {
+          "mean": 98.5,
+          "p95": 250,
+          "p99": 250,
+          "max": 250
+        },
+        "waiting": {
+          "mean": 151.5,
+          "p95": 234,
+          "p99": 234,
+          "max": 234
+        }
+      },
+      "memoryAfter": {
+        "privateMiB": 2893.07421875,
+        "residentMiB": 2727.3828125,
+        "managedMiB": 120.05802917480469,
+        "pageFaults.softAndHard": 770758,
+        "system.availableMiB": 2742.21484375,
+        "system.ramLoadPercent": 82,
+        "system.commitUsedMiB": 23582.48046875,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/results/junction-250-native.json"
+    },
+    {
+      "layout": "junction",
+      "trains": 50,
+      "vehicles": 400,
+      "width": 1280,
+      "height": 800,
+      "adapter": "AMD Radeon RX 6600",
+      "viewDistance": 600,
+      "probeEvery": 4,
+      "gpuAndVisibility": {
+        "render.gpu": {
+          "mean": 2.424238884449005,
+          "p95": 2.7179999351501465,
+          "p99": 2.7980000972747803,
+          "max": 2.86899995803833
+        },
+        "render.cpu": {
+          "mean": 0.24611666633023155,
+          "p95": 0.3050000071525574,
+          "p99": 0.33899998664855957,
+          "max": 0.34599998593330383
+        },
+        "render.draw_calls": {
+          "mean": 235.48333333333332,
+          "p95": 238,
+          "p99": 240,
+          "max": 240
+        },
+        "rendered.vehicles": {
+          "mean": 84,
+          "p95": 84,
+          "p99": 84,
+          "max": 84
+        },
+        "moving": {
+          "mean": 20.1,
+          "p95": 50,
+          "p99": 50,
+          "max": 50
+        },
+        "waiting": {
+          "mean": 29.9,
+          "p95": 46,
+          "p99": 46,
+          "max": 46
+        }
+      },
+      "memoryAfter": {
+        "privateMiB": 954.84375,
+        "residentMiB": 848.33203125,
+        "managedMiB": 41.84197235107422,
+        "pageFaults.softAndHard": 274841,
+        "system.availableMiB": 4549.76171875,
+        "system.ramLoadPercent": 70,
+        "system.commitUsedMiB": 21814.81640625,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/results/junction-50-native.json"
+    },
+    {
+      "layout": "junction",
+      "trains": 500,
+      "vehicles": 4000,
+      "width": 1280,
+      "height": 800,
+      "adapter": "AMD Radeon RX 6600",
+      "viewDistance": 600,
+      "probeEvery": 4,
+      "gpuAndVisibility": {
+        "render.gpu": {
+          "mean": 2.441077783372667,
+          "p95": 2.5190000534057617,
+          "p99": 2.7300000190734863,
+          "max": 2.7679998874664307
+        },
+        "render.cpu": {
+          "mean": 0.3976388888226615,
+          "p95": 0.4490000009536743,
+          "p99": 0.47999998927116394,
+          "max": 0.4909999966621399
+        },
+        "render.draw_calls": {
+          "mean": 235.48333333333332,
+          "p95": 238,
+          "p99": 240,
+          "max": 240
+        },
+        "rendered.vehicles": {
+          "mean": 84,
+          "p95": 84,
+          "p99": 84,
+          "max": 84
+        },
+        "moving": {
+          "mean": 200.2,
+          "p95": 500,
+          "p99": 500,
+          "max": 500
+        },
+        "waiting": {
+          "mean": 299.8,
+          "p95": 468,
+          "p99": 468,
+          "max": 468
+        }
+      },
+      "memoryAfter": {
+        "privateMiB": 5341.9921875,
+        "residentMiB": 5077.0625,
+        "managedMiB": 219.83634185791016,
+        "pageFaults.softAndHard": 1392816,
+        "system.availableMiB": 1820.96484375,
+        "system.ramLoadPercent": 88,
+        "system.commitUsedMiB": 25895.96875,
+        "system.commitLimitMiB": 31025.0859375
+      },
+      "warnings": 0,
+      "unsupported": 0,
+      "raw": "godot/.godot/fleet-profile/results/junction-500-native.json"
+    }
+  ],
+  "defaultViewControl": {
+    "trains": 500,
+    "vehicles": 4000,
+    "viewDistance": 5120,
+    "simulationSeconds": 2,
+    "probeEvery": 5,
+    "cpu": {
+      "tick.cpu": {
+        "mean": 88.30112916666668,
+        "p95": 287.2447,
+        "p99": 312.8331,
+        "max": 312.8331
+      },
+      "moving": {
+        "mean": 500,
+        "p95": 500,
+        "p99": 500,
+        "max": 500
+      },
+      "waiting": {
+        "mean": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "speed.mean.mps": {
+        "mean": 15.160799379367157,
+        "p95": 17.809525448687104,
+        "p99": 18.04240439288474,
+        "max": 18.04240439288474
+      },
+      "rendered.vehicles": {
+        "mean": 72,
+        "p95": 72,
+        "p99": 72,
+        "max": 72
+      },
+      "allocated.bytes": {
+        "mean": 2223872.1666666665,
+        "p95": 2683992,
+        "p99": 2689384,
+        "max": 2689384
+      },
+      "route.workers": {
+        "mean": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "route.queued": {
+        "mean": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      }
+    },
+    "render": {
+      "render.gpu": {
+        "mean": 0.6469062492251396,
+        "p95": 0.6909999847412109,
+        "p99": 0.9300000071525574,
+        "max": 0.9300000071525574
+      },
+      "render.cpu": {
+        "mean": 0.27830208170538145,
+        "p95": 0.3449999988079071,
+        "p99": 0.3779999911785126,
+        "max": 0.3779999911785126
+      },
+      "render.draw_calls": {
+        "mean": 72.60416666666667,
+        "p95": 80,
+        "p99": 80,
+        "max": 80
+      },
+      "frame.wall": {
+        "mean": 90.62016250000003,
+        "p95": 289.6492,
+        "p99": 315.378,
+        "max": 315.378
+      }
+    },
+    "stages": {
+      "curve.batch": {
+        "mean": 21.57721666666667,
+        "p95": 22.4758,
+        "p99": 27.1342,
+        "max": 27.1342
+      },
+      "poses": {
+        "mean": 16.93932916666667,
+        "p95": 17.68350000000001,
+        "p99": 19.855200000000007,
+        "max": 19.855200000000007
+      },
+      "collision": {
+        "mean": 11.817149999999991,
+        "p95": 12.998100000000004,
+        "p99": 14.985300000000004,
+        "max": 14.985300000000004
+      },
+      "collision.update": {
+        "mean": 4.446666666666679,
+        "p95": 4.568200000000017,
+        "p99": 5.254000000000013,
+        "max": 5.254000000000013
+      },
+      "collision.validate": {
+        "mean": 1.8975708333333412,
+        "p95": 2.0198000000000023,
+        "p99": 2.4056000000000024,
+        "max": 2.4056000000000024
+      },
+      "collision.index": {
+        "mean": 0.6479333333333333,
+        "p95": 0.7172,
+        "p99": 0.7263,
+        "max": 0.7263
+      },
+      "signals.update": {
+        "mean": 19.148799999999998,
+        "p95": 206.8425,
+        "p99": 223.6913,
+        "max": 223.6913
+      },
+      "signals.aspects": {
+        "mean": 17.837041666666668,
+        "p95": 205.6446,
+        "p99": 222.4444,
+        "max": 222.4444
+      },
+      "signals.footprints": {
+        "mean": 0.6830750000000001,
+        "p95": 0.7712,
+        "p99": 1.0034,
+        "max": 1.0034
+      },
+      "signals.limit": {
+        "mean": 1.0403333333333362,
+        "p95": 1.2336000000000067,
+        "p99": 1.246600000000008,
+        "max": 1.246600000000008
+      },
+      "grade.batch": {
+        "mean": 0.7848041666666669,
+        "p95": 0.9368,
+        "p99": 0.9754,
+        "max": 0.9754
+      },
+      "poses.apply": {
+        "mean": 3.501504166666667,
+        "p95": 4.6323,
+        "p99": 7.9045,
+        "max": 7.9045
+      },
+      "instances.sync": {
+        "mean": 0.9205,
+        "p95": 1.1286,
+        "p99": 1.2154,
+        "max": 1.2154
+      },
+      "audio.update": {
+        "mean": 0.5321666666666667,
+        "p95": 0.6355,
+        "p99": 0.7798,
+        "max": 0.7798
+      },
+      "orders.execute": {
+        "mean": 0.14718333333333336,
+        "p95": 0.16390000000000013,
+        "p99": 0.17799999999999985,
+        "max": 0.17799999999999985
+      },
+      "routing.prepare": {
+        "mean": 0.008566666666666667,
+        "p95": 0.004,
+        "p99": 0.1435,
+        "max": 0.1435
+      }
+    },
+    "memoryAfter": {
+      "privateMiB": 6734.140625,
+      "residentMiB": 6189.33203125,
+      "managedMiB": 545.9837036132812,
+      "pageFaults.softAndHard": 1790201,
+      "system.availableMiB": 1706.8515625,
+      "system.ramLoadPercent": 88,
+      "system.commitUsedMiB": 27546.98046875,
+      "system.commitLimitMiB": 31025.0859375
+    },
+    "raw": "godot/.godot/fleet-profile/corrected/distributed-500-native-view5120.json"
+  },
+  "findings": [
+    "At 100 continuously moving eight-vehicle trains, CPU cost is already close to the 16.67 ms fixed-step budget; 250 and 500 exceed it substantially.",
+    "At 500 distributed trains the 12-tick global signal-aspect refresh reaches about 259 ms. It loops over occupied edges and reservations for each checked block; far-bound checks still leave a large number of pair comparisons.",
+    "Steady per-step curve lookahead, pose calculation and collision lookahead are also substantial. Installed route planning is cheap once settled.",
+    "The connected 500-train control uses a single component with 4996 short edges. It is reported separately from independent corridors.",
+    "Culling keeps rendering local, but retains far vehicle scene objects and track meshes. At 500 trains the native distributed process uses about 6.6 GiB private memory and total system physical load reaches 97%.",
+    "An initial connected fixture with huge unsplit row-wrap curves exceeded the 45-second graph-construction warmup; no trains moved, so its CPU result is excluded from fleet capacity. The diagnostic is preserved in godot/.godot/fleet-profile/long-link-graph-build.json."
+  ],
+  "nextCandidates": [
+    "Spatial or incremental block occupancy/reservation queries for signal aspects, rather than checking global traffic for every block.",
+    "Cached curve-speed data and fewer repeated route samples on unchanged track.",
+    "Parallel pure vehicle-pose calculations with sequential reservation and collision commits.",
+    "Create/cache distant track meshes and vehicle scene objects on demand; retain the complete simulation graph and train state."
+  ],
+  "validation": [
+    "dotnet build passed, existing unrelated nullable warning remains",
+    "All fleet runs completed without unsupported trains or warnings",
+    "No live save was read or modified; all fixtures are generated in memory",
+    "GPU and simulation runs were sequential"
+  ],
+  "rawDirectory": "godot/.godot/fleet-profile"
+}

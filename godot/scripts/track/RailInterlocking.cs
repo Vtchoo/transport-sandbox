@@ -40,12 +40,12 @@ public sealed partial class RailInterlocking : IDisposable
     public void RestoreReservations(SavedLease[] saved, SignalTrain[] trains)
     {
         Update(trains);
-        _leases.Clear();
+        ClearLeases();
         foreach (var item in saved)
         {
             var train = trains.FirstOrDefault(t => t.Id == item.Train);
             if (train == null || !_network.Signals.ContainsKey(item.Signal) || item.Edges.Any(e => !_network.Edges.ContainsKey(e))) continue;
-            _leases.Add(new(train, item.Signal, item.Edges.ToHashSet()) { Entered = item.Entered });
+            AddLease(new(train, item.Signal, item.Edges.ToHashSet()) { Entered = item.Entered });
         }
     }
     public RailInterlocking(TrackNetwork network, TrainPlacement placement)
@@ -54,7 +54,7 @@ public sealed partial class RailInterlocking : IDisposable
     public void Dispose() => _network.Changed -= Changed;
     private void Rebuild()
     {
-        _dirty = false; _block.Clear(); _blocks.Clear(); _incident.Clear(); _leases.Clear(); _crossings.Clear(); _bounds.Clear();
+        _dirty = false; _block.Clear(); _blocks.Clear(); _incident.Clear(); ClearLeases(); _crossings.Clear(); _bounds.Clear();
         _nextSignals.Clear();
         _outgoing.Clear();
         foreach (var edge in _network.Edges.Values)
@@ -80,11 +80,12 @@ public sealed partial class RailInterlocking : IDisposable
                 }
             }
         }
+        RebuildTrafficGeometry();
     }
     public void Update(IEnumerable<SignalTrain> trains)
     {
         using var probe = FrameProbe.Measure("signals.update");
-        if (_network.Signals.Count == 0) { _leases.Clear(); _occupied.Clear(); _footprints.Clear(); return; }
+        if (_network.Signals.Count == 0) { ClearLeases(); _occupied.Clear(); _footprints.Clear(); return; }
         bool rebuilt = _dirty;
         if (_dirty) { using var rebuildProbe = FrameProbe.Measure("signals.rebuild"); Rebuild(); }
         var byId = trains.ToDictionary(train => train.Id);
@@ -106,7 +107,7 @@ public sealed partial class RailInterlocking : IDisposable
             }
         }
         using (FrameProbe.Measure("signals.leases"))
-            _leases.RemoveAll(lease =>
+            RemoveLeases(lease =>
             {
                 if (!_footprints.TryGetValue(lease.Train, out var footprint)) return true;
                 var train = byId[lease.Train];
@@ -152,17 +153,16 @@ public sealed partial class RailInterlocking : IDisposable
     }
     private bool Clear(HashSet<int> edges, int train)
     {
+        if (_occupied.Count == 0 && _reservationOwners.Count == 0) return true;
         foreach (int edge in edges)
         {
-            foreach (var (occupied, owners) in _occupied)
+            foreach (int other in ConflictEdges(edge))
             {
-                bool otherOwner = false;
-                foreach (int owner in owners) if (owner != train) { otherOwner = true; break; }
-                if (otherOwner && Conflicts(edge, occupied)) return false;
+                if (_occupied.TryGetValue(other, out var occupied))
+                    foreach (int owner in occupied) if (owner != train) return false;
+                if (_reservationOwners.TryGetValue(other, out var reserved))
+                    foreach (int owner in reserved.Keys) if (owner != train) return false;
             }
-            foreach (var lease in _leases)
-                if (lease.Train != train)
-                    foreach (int other in lease.Edges) if (Conflicts(edge, other)) return false;
         }
         return true;
     }
@@ -173,7 +173,7 @@ public sealed partial class RailInterlocking : IDisposable
         changed.SymmetricExceptWith(newStates.Select(state => state / 2));
         return !_leases.Any(lease => lease.Train == train && lease.Entered && lease.Edges.Overlaps(changed));
     }
-    internal void ReleasePending(int train) => _leases.RemoveAll(lease => lease.Train == train && !lease.Entered);
+    internal void ReleasePending(int train) => RemoveLeases(lease => lease.Train == train && !lease.Entered);
     /// <summary>Directed exits of a signal block. Plain nodes are connections, never boundaries.</summary>
     private SignalKey?[] NextSignals(TrackEdge first, int from)
     {
@@ -235,7 +235,7 @@ public sealed partial class RailInterlocking : IDisposable
             var beforeStop = train.Route.Trace(leading, train.Direction, Math.Max(0, stopDistance))
                 .Where(s => s.ReachesNode && s.Distance + s.Length < stopDistance - .001)
                 .Select(s => new SignalKey(s.Node, s.Side)).ToHashSet();
-            _leases.RemoveAll(l => l.Train == train.Id && !l.Entered && !beforeStop.Contains(l.Signal));
+            RemoveLeases(l => l.Train == train.Id && !l.Entered && !beforeStop.Contains(l.Signal));
         }
         var spans = train.Route.Trace(leading, train.Direction, double.PositiveInfinity).GetEnumerator();
         using (spans)
@@ -306,7 +306,7 @@ public sealed partial class RailInterlocking : IDisposable
         if (!commit) return true;
         foreach (var unit in units)
             if (!_leases.Any(lease => lease.Train == train.Id && lease.Signal == unit.Key))
-                _leases.Add(new(train, unit.Key, unit.Edges));
+                AddLease(new(train, unit.Key, unit.Edges));
         return true;
     }
     private bool Conflicts(int a, int b)

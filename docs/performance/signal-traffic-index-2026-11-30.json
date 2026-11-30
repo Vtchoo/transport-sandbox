@@ -1,0 +1,245 @@
+{
+  "date": "2026-11-30",
+  "purpose": "Replace network-wide signal traffic scans with exact cached conflict neighbours and direct occupancy/reservation owner lookups.",
+  "implementation": [
+    "128 m XZ spatial grid built from absolute double-precision control-point bounds on track/signal changes. Query margin covers maximum gauge clearance.",
+    "Grid only filters candidates; existing Conflicts decides junction sides, signal boundaries, gauge clearance, vertical separation and spline crossings. Exact neighbours cached until topology/geometry changes.",
+    "AABBs spanning more than 4096 cells use a bounded-memory wide-edge/full-query fallback.",
+    "Occupied-edge owners rebuilt each physics tick as before. Reservation owners update immediately on acquisition, release and restore, with reference counts for overlapping leases.",
+    "All admission/reservation commits remain sequential on the main thread. Normal, chain, path, station stopping and 12-tick aspect-refresh rules unchanged.",
+    "The original full-scan comparison implementation and its switch were removed after validation. Runtime and benchmarks now use only the index; regression tests assert clearances directly."
+  ],
+  "method": [
+    "Sequential headless Godot 4.7.2 .NET runs, Debug C# build, production movement/routing/interlocking/poses/collision/audio update, 500 trains with eight vehicles each.",
+    "240 fixed 1/60 s ticks after routing settles and at least 120 warmup ticks. Clean timing excludes every fifth instrumented tick; five covers the 12-tick aspect cadence.",
+    "Connected corridors: one routing component, 4996 edges and 2500 signals. All 500 trains moving throughout the measured window.",
+    "Queued junctions: 768 edges and 576 signals; about 200 of 500 trains moving on average. This is a different, lighter workload.",
+    "Paired modes selected with --signal-index=false/true, separate output directories. Only *-clean outputs listed here are used; preliminary overlapping trials were discarded.",
+    "No terrain, scenery, HUD or GPU rendering in these fixtures. User save files are not modified."
+  ],
+  "results": [
+    {
+      "scenario": "distributed-connected-500-cpu",
+      "trains": 500,
+      "vehicles": 4000,
+      "edges": 4996,
+      "signals": 2500,
+      "runs": {
+        "legacy": {
+          "raw": "godot/.godot/signal-index-profile/legacy-clean/distributed-connected-500-cpu.json",
+          "tickCpuMs": {
+            "mean": 106.67299895833334,
+            "p95": 518.1646,
+            "p99": 608.135,
+            "max": 612.5473
+          },
+          "signalsUpdateMs": {
+            "mean": 39.98302291666666,
+            "p95": 431.7494,
+            "p99": 510.7963,
+            "max": 510.7963
+          },
+          "signalsAspectsMs": {
+            "mean": 38.46028125,
+            "p95": 430.528,
+            "p99": 509.326,
+            "max": 509.326
+          },
+          "mainThreadAllocatedBytesPerTick": 2219300,
+          "movingTrains": {
+            "mean": 500,
+            "p95": 500,
+            "p99": 500,
+            "max": 500
+          },
+          "memoryAfter": {
+            "privateMiB": 3355.75390625,
+            "residentMiB": 3386.0546875,
+            "managedMiB": 128.4088363647461,
+            "pageFaults.softAndHard": 918012,
+            "system.availableMiB": 3797.82421875,
+            "system.ramLoadPercent": 75,
+            "system.commitUsedMiB": 24207.28125,
+            "system.commitLimitMiB": 31025.0859375
+          },
+          "remainingStageMeansMs": {
+            "curve.batch": 22.599991666666668,
+            "poses": 16.930120833333365,
+            "collision": 12.512681249999991,
+            "signals.footprints": 0.9171791666666667
+          }
+        },
+        "indexed": {
+          "raw": "godot/.godot/signal-index-profile/indexed-clean/distributed-connected-500-cpu.json",
+          "tickCpuMs": {
+            "mean": 67.4165755208333,
+            "p95": 74.3594,
+            "p99": 77.0645,
+            "max": 82.5427
+          },
+          "signalsUpdateMs": {
+            "mean": 1.4773937499999998,
+            "p95": 2.1416,
+            "p99": 5.4379,
+            "max": 5.4379
+          },
+          "signalsAspectsMs": {
+            "mean": 0.05650625,
+            "p95": 0.6658,
+            "p99": 0.7052,
+            "max": 0.7052
+          },
+          "mainThreadAllocatedBytesPerTick": 2219345.9166666665,
+          "movingTrains": {
+            "mean": 500,
+            "p95": 500,
+            "p99": 500,
+            "max": 500
+          },
+          "memoryAfter": {
+            "privateMiB": 3357.32421875,
+            "residentMiB": 3388.80078125,
+            "managedMiB": 128.1165313720703,
+            "pageFaults.softAndHard": 918088,
+            "system.availableMiB": 3317.55078125,
+            "system.ramLoadPercent": 78,
+            "system.commitUsedMiB": 24512.75390625,
+            "system.commitLimitMiB": 31025.0859375
+          },
+          "remainingStageMeansMs": {
+            "curve.batch": 22.684179166666667,
+            "poses": 16.724354166666693,
+            "collision": 12.576716666666648,
+            "signals.footprints": 0.8057895833333332
+          }
+        }
+      },
+      "meanTickReductionPercent": 36.80071228974603
+    },
+    {
+      "scenario": "junction-500-cpu",
+      "trains": 500,
+      "vehicles": 4000,
+      "edges": 768,
+      "signals": 576,
+      "runs": {
+        "legacy": {
+          "raw": "godot/.godot/signal-index-profile/legacy-clean/junction-500-cpu.json",
+          "tickCpuMs": {
+            "mean": 51.53109166666669,
+            "p95": 69.3159,
+            "p99": 74.4702,
+            "max": 79.5133
+          },
+          "signalsUpdateMs": {
+            "mean": 1.7749166666666671,
+            "p95": 10.2824,
+            "p99": 10.4692,
+            "max": 10.4692
+          },
+          "signalsAspectsMs": {
+            "mean": 0.77425,
+            "p95": 9.2704,
+            "p99": 9.3973,
+            "max": 9.3973
+          },
+          "mainThreadAllocatedBytesPerTick": 2283493.0833333335,
+          "movingTrains": {
+            "mean": 200.46875,
+            "p95": 500,
+            "p99": 500,
+            "max": 500
+          },
+          "memoryAfter": {
+            "privateMiB": 3289.3125,
+            "residentMiB": 3319.98828125,
+            "managedMiB": 114.10609436035156,
+            "pageFaults.softAndHard": 896699,
+            "system.availableMiB": 3351.60546875,
+            "system.ramLoadPercent": 78,
+            "system.commitUsedMiB": 24358.015625,
+            "system.commitLimitMiB": 31025.0859375
+          },
+          "remainingStageMeansMs": {
+            "curve.batch": 21.152770833333335,
+            "poses": 6.89143541666668,
+            "collision": 1.359231249999998,
+            "signals.footprints": 0.4593041666666668
+          }
+        },
+        "indexed": {
+          "raw": "godot/.godot/signal-index-profile/indexed-clean/junction-500-cpu.json",
+          "tickCpuMs": {
+            "mean": 40.88981406249999,
+            "p95": 58.5862,
+            "p99": 61.1681,
+            "max": 79.3274
+          },
+          "signalsUpdateMs": {
+            "mean": 1.1457020833333333,
+            "p95": 1.9424,
+            "p99": 5.4746,
+            "max": 5.4746
+          },
+          "signalsAspectsMs": {
+            "mean": 0.008410416666666668,
+            "p95": 0.0945,
+            "p99": 0.1207,
+            "max": 0.1207
+          },
+          "mainThreadAllocatedBytesPerTick": 2283546.8333333335,
+          "movingTrains": {
+            "mean": 200.46875,
+            "p95": 500,
+            "p99": 500,
+            "max": 500
+          },
+          "memoryAfter": {
+            "privateMiB": 3287.078125,
+            "residentMiB": 3318.80078125,
+            "managedMiB": 113.0119400024414,
+            "pageFaults.softAndHard": 899173,
+            "system.availableMiB": 3490.7734375,
+            "system.ramLoadPercent": 77,
+            "system.commitUsedMiB": 24188.09375,
+            "system.commitLimitMiB": 31025.0859375
+          },
+          "remainingStageMeansMs": {
+            "curve.batch": 21.02388541666667,
+            "poses": 6.862512500000007,
+            "collision": 1.3307208333333305,
+            "signals.footprints": 0.5848333333333333
+          }
+        }
+      },
+      "meanTickReductionPercent": 20.650207981233393
+    }
+  ],
+  "checks": [
+    "dotnet build passed; pre-existing MenuDiorama nullable warning remains",
+    "signals: PASS",
+    "train-parallel: PASS",
+    "saves: PASS",
+    "signal-traffic: PASS (including final added wide-crossing and deletion cases)"
+  ],
+  "parityCoverage": [
+    "negative coordinates and spatial cell boundaries",
+    "wide-gauge parallel clearance",
+    "crossings and grade separation",
+    "curved control bounds beyond endpoints",
+    "huge-edge fallback crossing",
+    "origin rebases",
+    "geometry/signal edits and track deletion",
+    "same-owner exclusion and multiple owners",
+    "overlapping entered/pending reservation reference counts",
+    "empty unsignalled world"
+  ],
+  "limitations": [
+    "Synthetic per-tick CPU costs are not complete-game FPS. Connected fleet still exceeds a 16.7 ms simulation budget.",
+    "Cold conflict-neighbour discovery runs on the main thread and invalidates on network changes. This pass does not implement incremental topology rebuilds or event-driven signal-colour updates.",
+    "Curve speed batches, vehicle poses and collision checks remain substantial. This change does not solve distant scene/model memory retention.",
+    "Workload and system noise influence total timings, especially the smaller junction signal cost. Do not attribute its entire tick-time reduction to signal lookups.",
+    "No visual or shadow changes. Browser code remains unchanged."
+  ],
+  "reproduce": "Godot --headless --path godot tests/runner.tscn -- --suite=fleet-performance --trains=500 --frames=240 --connected=true --output=res://.godot/signal-index-profile/indexed-clean (current indexed version only; legacy comparison code was removed after these measurements; use --layout=junction without --connected for junction case)"
+}

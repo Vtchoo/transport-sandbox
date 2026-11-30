@@ -54,6 +54,7 @@ public static class SignalChecks
     }
     public static void Run(Action<bool, string> check)
     {
+        SignalTrafficChecks.Run(check);
         StationStops(check);
         CrossingOptimizationChecks.Run(check);
         var network = new TrackNetwork(); var line = Line(network, 0);

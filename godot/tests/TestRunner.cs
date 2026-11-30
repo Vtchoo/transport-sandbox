@@ -37,12 +37,16 @@ public partial class TestRunner : Node
             if (parts.Length == 2)
                 _args[parts[0]] = parts[1];
         }
-        GetTree().CreateTimer(_args.GetValueOrDefault("suite") is "earthwork-save-performance" or "save-performance" or "follow-performance" ? 240 : 45).Timeout += () => { if (!_finished) { GD.PushError("C# test/capture timed out"); GetTree().Quit(1); } };
+        GetTree().CreateTimer(_args.GetValueOrDefault("suite") is "earthwork-save-performance" or "save-performance" or "follow-performance" or "fleet-performance" ? 240 : 45).Timeout += () => { if (!_finished) { GD.PushError("C# test/capture timed out"); GetTree().Quit(1); } };
         try
         {
             string suite = _args.GetValueOrDefault("suite", "all");
             switch (suite)
             {
+                case "fleet-performance":
+                    await FleetPerformance.Run(this, Frame);
+                    await Frames(); GC.Collect(); GC.WaitForPendingFinalizers(); await Frames();
+                    break;
                 case "exhaust":
                     ExhaustChecks.Run(Check, this);
                     break;
@@ -149,6 +153,9 @@ public partial class TestRunner : Node
                     break;
                 case "station-traffic-save":
                     await StationTrafficChecks.Saved(Check, Frame, this, _args.GetValueOrDefault("save", "res://.godot/station-traffic-repro"));
+                    break;
+                case "signal-traffic":
+                    SignalTrafficChecks.Run(Check);
                     break;
                 case "signals":
                     SignalVisualChecks.Run(Check, this);
