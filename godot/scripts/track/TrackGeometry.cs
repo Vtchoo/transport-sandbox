@@ -38,6 +38,10 @@ public sealed class TrackCurve
     public TrackVector[] Controls { get; }
     private readonly double[] _parameters, _lengths;
     private readonly TrackVector _linear, _quadratic, _cubic;
+    internal (TrackVector Min, TrackVector Max) Bounds { get; }
+    // These headings are exactly axis-aligned even after the float conversion
+    // used by train samples. No radius approximation or tolerance is involved.
+    internal bool AxisAlignedStraight { get; }
     public double Length => _lengths[^1];
     internal int SampleCount => _lengths.Length;
     public TrackCurve(Vector3[] controls) : this(controls.Select(TrackVector.From).ToArray()) { }
@@ -46,6 +50,14 @@ public sealed class TrackCurve
         if (controls.Length != 4)
             throw new ArgumentException("A cubic track requires four control points.");
         Controls = controls.ToArray();
+        Bounds = (new(Controls.Min(p => p.X), Controls.Min(p => p.Y), Controls.Min(p => p.Z)),
+            new(Controls.Max(p => p.X), Controls.Max(p => p.Y), Controls.Max(p => p.Z)));
+        bool Increasing(Func<TrackVector, double> axis) =>
+            axis(Controls[0]) < axis(Controls[1]) && axis(Controls[1]) < axis(Controls[2]) && axis(Controls[2]) < axis(Controls[3]);
+        bool Monotonic(Func<TrackVector, double> axis) => Increasing(axis) || Increasing(p => -axis(p));
+        AxisAlignedStraight = Controls.All(p => p.Y == Controls[0].Y)
+            && (Controls.All(p => p.X == Controls[0].X) && Monotonic(p => p.Z)
+                || Controls.All(p => p.Z == Controls[0].Z) && Monotonic(p => p.X));
         var a = Controls[1] - Controls[0]; var b = Controls[2] - Controls[0]; var c = Controls[3] - Controls[0];
         _linear = a * 3;
         _quadratic = (b - a * 2) * 3;
@@ -78,6 +90,15 @@ public sealed class TrackCurve
             + (target - _lengths[low]) / span * (_parameters[high] - _parameters[low]);
     }
     public TrackVector PointAt(double u) => Point(Map(u));
+    public (TrackVector Point, TrackVector Forward) SampleAt(double u)
+    {
+        double t = Map(u);
+        // Preserve FrameAt's forward normalization and degenerate fallback,
+        // without constructing the two perpendicular axes trains do not use.
+        var forward = Tangent(t).Unit();
+        if (forward.LengthSquared < 1e-12) forward = new(0, 0, 1);
+        return (Point(t), forward);
+    }
     public TrackVector Tangent(double t) => (Point(Math.Min(1, t + .0001)) - Point(Math.Max(0, t - .0001))).Unit();
     public TrackFrame FrameAt(double u) => TrackFrame.From(Tangent(Map(u)));
 }

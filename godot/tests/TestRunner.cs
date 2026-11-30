@@ -130,6 +130,7 @@ public partial class TestRunner : Node
                     await Frames(); GC.Collect(); GC.WaitForPendingFinalizers(); await Frames();
                     break;
                 case "train-parallel":
+                    TrainSamplingChecks.Run(Check);
                     TrainParallelChecks.Run(Check);
                     await TrainParallelChecks.Integration(Check, Frame, this);
                     await Frames(); GC.Collect(); GC.WaitForPendingFinalizers(); await Frames();

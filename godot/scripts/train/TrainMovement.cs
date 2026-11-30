@@ -53,7 +53,8 @@ public partial class TrainEditor
             if (parked.SupportRevision == _revision) continue;
             parked.SupportRevision = _revision;
             var train = Builder.Get(parked.Id);
-            try { Placement.Poses(train, parked.Position, parked.Route == null ? null : parked.Route.Sample); }
+            try { Placement.Poses(train, parked.Position, parked.Route == null ? null : parked.Route.Sample,
+                parked.Route == null ? null : parked.Route.Locate); }
             catch (InvalidOperationException error)
             {
                 bool moving = !train.Stopped;
@@ -137,7 +138,7 @@ public partial class TrainEditor
             {
                 if (parked.SupportRevision != _revision)
                 {
-                    try { Placement.Poses(train, parked.Position, route.Sample); }
+                    try { Placement.Poses(train, parked.Position, route.Sample, route.Locate); }
                     catch (RouteBlocked) { throw new InvalidOperationException("Track supporting this train was disconnected."); }
                     parked.SupportRevision = _revision;
                 }
@@ -209,16 +210,8 @@ public partial class TrainEditor
                 using (FrameProbe.Measure("collision"))
                 {
                     if (Parked.Count > 1)
-                        for (double d = 0; d < free; d += 4)
-                        {
-                            var point = route.Sample(parked.Position, direction * (length / 2 + d)).Point;
-                            bool blocked = _collisions.Blocked(point, train.Items[0].Definition.Width, train.Id);
-                            if (blocked)
-                            {
-                                free = Math.Min(free, Math.Max(0, d - 5));
-                                break;
-                            }
-                        }
+                        free = _collisions.Clearance(route, parked.Position, direction, length / 2, free,
+                            train.Items[0].Definition.Width, train.Id);
                 }
                 double limit = Math.Min(work.CurveLimit, command.Hold ? 0 : Math.Sqrt(2 * braking * free));
                 var next = TrainPhysics.Step(definitions, Math.Abs(train.Speed), train.Running && !command.Hold, grade, HoPhysics, dt, limit, catalogMax);
@@ -235,7 +228,7 @@ public partial class TrainEditor
                 double distance = Math.Min(next.Distance, free);
                 var position = route.Sample(parked.Position, direction * distance).Position;
                 VehiclePose[] poses;
-                using (FrameProbe.Measure("poses")) poses = Placement.Poses(train, position, route.Sample);
+                using (FrameProbe.Measure("poses")) poses = Placement.Poses(train, position, route.Sample, route.Locate);
                 bool overlaps;
                 using (FrameProbe.Measure("collision.validate")) overlaps = _collisions.Overlaps(train, poses);
                 if (overlaps)

@@ -69,7 +69,7 @@ internal sealed class MovementWork
             double scan = Math.Min(Lookahead, Clearance);
             for (double d = -Length / 2; d <= Length / 2 + scan; d += 5)
             {
-                var location = Route.Sample(_position, Direction * d).Position;
+                var location = Route.Locate(_position, Direction * d);
                 double limit = TrainPhysics.CurveLimit(Route.TurnRadius(location), _ho);
                 CurveLimit = Math.Min(CurveLimit, Math.Sqrt(limit * limit + 2 * Braking * Math.Max(0, d - Length / 2)));
             }

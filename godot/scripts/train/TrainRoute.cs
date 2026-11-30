@@ -143,6 +143,14 @@ public sealed partial class TrainRoute
     }
     public TrainSample Sample(TrainPosition position, double distance)
     {
+        var located = LocateOnCurve(position, distance);
+        var sample = located.Curve.SampleAt(located.Position.U);
+        return new(sample.Point.Float(), sample.Forward.Float() * located.Position.Facing, located.Position);
+    }
+    /// <summary>Walk the exact itinerary without evaluating an unused point or frame.</summary>
+    public TrainPosition Locate(TrainPosition position, double distance) => LocateOnCurve(position, distance).Position;
+    internal (TrainPosition Position, TrackCurve Curve) LocateOnCurve(TrainPosition position, double distance)
+    {
         if (!double.IsFinite(distance) || !double.IsFinite(position.U) || position.U < 0 || position.U > 1)
             throw new InvalidOperationException("Invalid train route position.");
         int index = position.RouteIndex;
@@ -166,7 +174,7 @@ public sealed partial class TrainRoute
             {
                 u = Math.Clamp(u + direction * remaining / length, 0, 1);
                 int facing = leg.Facing * orientation;
-                return new(curve.PointAt(u).Float(), curve.FrameAt(u).Forward.Float() * facing, new(edge.Id, u, facing, index));
+                return (new(edge.Id, u, facing, index), curve);
             }
             remaining -= available;
             travelled += available;
@@ -260,15 +268,19 @@ public sealed partial class TrainRoute
     }
     public double TurnRadius(TrainPosition position)
     {
-        var center = Sample(position, 0);
+        var center = LocateOnCurve(position, 0);
+        // The old +/-2 m calculation is exactly infinite for this interior.
+        // Near endpoints still sample both legs, including a possible turnout.
+        if (center.Curve.AxisAlignedStraight && position.U * center.Curve.Length >= 2
+            && (1 - position.U) * center.Curve.Length >= 2) return double.PositiveInfinity;
         TrainSample Nearby(double d)
         {
             try
             {
                 return Sample(position, d);
             }
-            catch (RouteEnd) { return center; }
-            catch (RouteBlocked) { return center; }
+            catch (RouteEnd) { return Sample(position, 0); }
+            catch (RouteBlocked) { return Sample(position, 0); }
         }
         var a = Nearby(-2);
         var b = Nearby(2);

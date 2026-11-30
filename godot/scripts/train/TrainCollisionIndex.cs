@@ -127,4 +127,56 @@ internal sealed class TrainCollisionIndex
                     }
         return false;
     }
+    /// <summary>Conservative rejection only; candidates still use the original point envelope.</summary>
+    public bool MayBlock(TrackCurve curve, double width, int ignoreTrain)
+    {
+        var bounds = curve.Bounds;
+        float radius = (float)(width / 2) + .01f;
+        int x0 = Cell((float)bounds.Min.X - radius), x1 = Cell((float)bounds.Max.X + radius);
+        int z0 = Cell((float)bounds.Min.Z - radius), z1 = Cell((float)bounds.Max.Z + radius);
+        // Avoid an enormous empty-grid walk for unusual, very long splines.
+        if (((long)x1 - x0 + 1) * ((long)z1 - z0 + 1) > 4096)
+        {
+            for (int i = 0; i < _count; i++)
+            {
+                var body = _bodies[i];
+                if (body.Train != ignoreTrain && body.MinX <= x1 && body.MaxX >= x0
+                    && body.MinZ <= z1 && body.MaxZ >= z0) return true;
+            }
+            return false;
+        }
+        for (int x = x0; x <= x1; x++)
+            for (int z = z0; z <= z1; z++)
+                if (_cells.TryGetValue((x, z), out var bodies))
+                    foreach (var body in bodies) if (body.Train != ignoreTrain) return true;
+        return false;
+    }
+    public double Clearance(TrainRoute route, TrainPosition position, int direction, double halfLength,
+        double free, double width, int ignoreTrain)
+    {
+        int previousEdge = -1;
+        bool mayBlock = true;
+        for (double d = 0; d < free; d += 4)
+        {
+            var location = route.LocateOnCurve(position, direction * (halfLength + d));
+            if (location.Position.Edge != previousEdge)
+            {
+                previousEdge = location.Position.Edge;
+                mayBlock = MayBlock(location.Curve, width, ignoreTrain);
+            }
+            if (!mayBlock)
+            {
+                double available = location.Curve.Length * (location.Position.Facing * direction > 0
+                    ? 1 - location.Position.U : location.Position.U);
+                // Skip only steps strictly inside this proven-clear curve. Keep
+                // the original 4 m lattice and recheck the next edge against the
+                // live index, including earlier trains' commits in this tick.
+                d += Math.Floor(Math.Max(0, available - .00001) / 4) * 4;
+                continue;
+            }
+            var point = location.Curve.PointAt(location.Position.U).Float();
+            if (Blocked(point, width, ignoreTrain)) return Math.Min(free, Math.Max(0, d - 5));
+        }
+        return free;
+    }
 }

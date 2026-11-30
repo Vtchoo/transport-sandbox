@@ -1,0 +1,205 @@
+{
+  "date": "2026-11-30",
+  "purpose": "Reduce curve lookahead, vehicle pose and collision lookahead CPU costs without changing sampling precision or sequential traffic safety.",
+  "changes": [
+    "TrainRoute.Locate walks the same signed itinerary without evaluating points or frames that callers discard. Existing errors, junction choices and route history are retained.",
+    "TrackCurve.SampleAt maps arc distance once and computes only the forward axis needed by train samples, with the same normalization and degenerate fallback as FrameAt.",
+    "TurnRadius skips +/-2 m geometry only for strictly monotonic horizontal axis-aligned straight interiors, where the original radius is exactly infinite. Curves, joins and ends retain the original formula and 5 m lookahead lattice.",
+    "Vehicle poses use location-only walking for car centres, endpoint validation and section positions. Ordinary vehicles no longer construct unused articulation frames/origins; shared supports, hinges, sections and tilt retain full calculations.",
+    "Collision lookahead rejects entire curves only when their control-point bounds, expanded by train width, contain no other train body candidates in the live spatial index. It skips only original 4 m samples strictly inside proven-clear curves. Candidate curves retain the exact point envelope, stopping buffer and final SAT validation.",
+    "Collision body updates, signal reservations and final train movement remain sequential, so later trains see earlier moves in the same tick. Existing grade/curve worker batches remain enabled."
+  ],
+  "method": [
+    "Godot 4.7.2 .NET, Debug C# build, 16 logical processors. Sequential headless fleet runs with the game closed for both compared measurements.",
+    "500 continuously moving Dash 9 plus seven passenger-coach trains, 4000 vehicles, one connected graph, 4996 edges, 2500 signals. Production routing/interlocking/movement/poses/collision/audio-update logic.",
+    "240 fixed 1/60 s ticks after routing warmup; every fifth tick instrumented, clean total CPU statistics exclude those instrumented ticks. Stage means use the instrumented ticks. Nested stages overlap.",
+    "No terrain, scenery or rendering in the synthetic workload. Its corridors are straight, so it benefits strongly from the exact straight-radius fast path; curved/dense traffic will have different savings.",
+    "The first before run while the user was playing (81.14 ms mean) is excluded. before-clean (66.52 ms) and after-final (23.51 ms) are the paired results. Intermediate after (28.09 ms) preceded the last pose/collision improvements."
+  ],
+  "fleet": {
+    "before": {
+      "tickCpuMs": {
+        "mean": 66.51623489583336,
+        "p95": 71.4945,
+        "p99": 76.7933,
+        "max": 78.576
+      },
+      "stagesMs": {
+        "curve.batch": {
+          "mean": 22.047085416666665,
+          "p95": 23.44,
+          "p99": 23.6439,
+          "max": 23.6439
+        },
+        "poses": {
+          "mean": 16.930570833333356,
+          "p95": 21.32500000000003,
+          "p99": 21.661100000000005,
+          "max": 21.661100000000005
+        },
+        "collision": {
+          "mean": 12.513189583333322,
+          "p95": 14.143800000000008,
+          "p99": 14.3095,
+          "max": 14.3095
+        },
+        "collision.validate": {
+          "mean": 1.8334229166666764,
+          "p95": 1.8984000000000103,
+          "p99": 2.00610000000001,
+          "max": 2.00610000000001
+        },
+        "collision.update": {
+          "mean": 4.4437458333333435,
+          "p95": 4.531800000000008,
+          "p99": 4.662900000000008,
+          "max": 4.662900000000008
+        },
+        "grade.batch": {
+          "mean": 0.8447187500000003,
+          "p95": 1.1435,
+          "p99": 1.1563,
+          "max": 1.1563
+        },
+        "signals.update": {
+          "mean": 1.524445833333333,
+          "p95": 1.9373,
+          "p99": 5.8681,
+          "max": 5.8681
+        }
+      },
+      "mainThreadAllocatedBytesPerTick": 2219353.5833333335,
+      "movingTrains": {
+        "mean": 500,
+        "p95": 500,
+        "p99": 500,
+        "max": 500
+      },
+      "memoryAfter": {
+        "privateMiB": 3358.5,
+        "residentMiB": 3393.8125,
+        "managedMiB": 126.9426498413086,
+        "pageFaults.softAndHard": 916845,
+        "system.availableMiB": 1935.5390625,
+        "system.ramLoadPercent": 87,
+        "system.commitUsedMiB": 25540.38671875,
+        "system.commitLimitMiB": 31025.0859375
+      }
+    },
+    "after": {
+      "tickCpuMs": {
+        "mean": 23.507665625000012,
+        "p95": 27.6769,
+        "p99": 28.6946,
+        "max": 29.4534
+      },
+      "stagesMs": {
+        "curve.batch": {
+          "mean": 2.2580833333333334,
+          "p95": 2.6319,
+          "p99": 2.714,
+          "max": 2.714
+        },
+        "poses": {
+          "mean": 7.004989583333333,
+          "p95": 7.399800000000001,
+          "p99": 11.79339999999995,
+          "max": 11.79339999999995
+        },
+        "collision": {
+          "mean": 0.44833750000000056,
+          "p95": 0.6155,
+          "p99": 0.7728000000000008,
+          "max": 0.7728000000000008
+        },
+        "collision.validate": {
+          "mean": 1.7445458333333386,
+          "p95": 1.8359000000000059,
+          "p99": 1.885400000000013,
+          "max": 1.885400000000013
+        },
+        "collision.update": {
+          "mean": 4.532743749999999,
+          "p95": 4.688299999999996,
+          "p99": 5.0225999999999935,
+          "max": 5.0225999999999935
+        },
+        "grade.batch": {
+          "mean": 0.6614229166666664,
+          "p95": 0.9244,
+          "p99": 0.9985,
+          "max": 0.9985
+        },
+        "signals.update": {
+          "mean": 1.1431187499999995,
+          "p95": 1.7334,
+          "p99": 1.9816,
+          "max": 1.9816
+        }
+      },
+      "mainThreadAllocatedBytesPerTick": 2251346.75,
+      "movingTrains": {
+        "mean": 500,
+        "p95": 500,
+        "p99": 500,
+        "max": 500
+      },
+      "memoryAfter": {
+        "privateMiB": 3357.82421875,
+        "residentMiB": 3392.203125,
+        "managedMiB": 179.19317626953125,
+        "pageFaults.softAndHard": 911828,
+        "system.availableMiB": 2004.9453125,
+        "system.ramLoadPercent": 87,
+        "system.commitUsedMiB": 26488.81640625,
+        "system.commitLimitMiB": 31025.0859375
+      }
+    },
+    "meanTickReductionPercent": 64.65875487117725,
+    "rawBefore": "godot/.godot/movement-profile/before-clean/distributed-connected-500-cpu.json",
+    "rawAfter": "godot/.godot/movement-profile/after-final/distributed-connected-500-cpu.json"
+  },
+  "savedGameNative": {
+    "saveUtc": "2026-11-30T21:46:23.5767743Z",
+    "followedTrain": 5,
+    "seconds": 20,
+    "resolution": [
+      1280,
+      800
+    ],
+    "summaryMs": {
+      "frames": 2457,
+      "mean": 8.108181603581613,
+      "p50": 7.9104,
+      "p95": 11.0774,
+      "p99": 14.3414,
+      "max": 56.7126,
+      "rebases": 3,
+      "over50": 1,
+      "over100": 0
+    },
+    "raw": "godot/.godot/movement-profile/after-save/after-save-native.json",
+    "notes": "1280x800 native renderer, vsync disabled, probes enabled, following passenger Dash 9 train 5. Loaded a full independent copy of the current world/regions; original save untouched. No matched before renderer run, so this is validation rather than a measured FPS improvement."
+  },
+  "validation": [
+    "Build: PASS (existing MenuDiorama nullable warning remains).",
+    "train-parallel, signals, train, saves: PASS.",
+    "10,100 combined curve samples exactly match separate PointAt and FrameAt forward calculations, including degenerate curves/endpoints.",
+    "Exact radius/lookahead comparisons for forward/reverse travel, straight interiors, curves, grades, endpoints and joins; native route/physics fixtures retained.",
+    "Pose equality checks cover eight-vehicle conventional trains, Big Boy articulation, shared-bogie TGVs, full APT-P tilt formations and origin rebasing.",
+    "Collision broad-phase checks sample 300 curves (including huge bounds) against the live index, with no missed blocked points.",
+    "600 paired collision-lookahead cases retain exact 4 m braking distances, buffers and seeded route state across clear/occupied track, reverse travel, joins, edge-length limits and same-tick body moves.",
+    "Existing spatial collision/SAT checks and serial/parallel simulation/reservation parity integration remain enabled."
+  ],
+  "limitations": [
+    "23.51 ms per 60 Hz simulation tick still exceeds a 16.7 ms budget for 500 moving eight-vehicle trains; this is not full-game FPS.",
+    "Curved/occupied routes still use the original full sampling; savings depend on geometry and traffic distribution.",
+    "No reduction in distant model memory retention. Main-thread allocation remains approximately 2.25 MB/tick at 500 trains; this pass does not pool immutable vehicle poses.",
+    "Largest remaining measured stages include poses (~7.00 ms) and spatial collision-body updates (~4.53 ms).",
+    "No legacy production algorithm switches were added. Reference calculations exist only in tests. Browser code unchanged."
+  ],
+  "reproduce": [
+    "Godot --headless --path godot tests/runner.tscn -- --suite=fleet-performance --trains=500 --frames=240 --connected=true --output=res://.godot/movement-profile/after-final",
+    "Godot --path godot --disable-vsync --resolution 1280x800 tests/runner.tscn -- --suite=follow-performance --save=<independent copied world directory> --seconds=20 --images=false --probes=true --output=res://.godot/movement-profile/after-save"
+  ]
+}

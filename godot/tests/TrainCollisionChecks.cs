@@ -86,7 +86,7 @@ public static class TrainCollisionChecks
             return false;
         }
         index.Begin(); foreach (var (train, poses) in fixtures) index.Add(train, poses);
-        int mismatch = 0;
+        int mismatch = 0, broadPhaseMisses = 0, broadPhaseHits = 0;
         for (int phase = 0; phase < 3; phase++)
         {
             foreach (var candidate in fixtures)
@@ -111,11 +111,27 @@ public static class TrainCollisionChecks
                 var point = pose.BodyCenter + pose.Basis * local; int ignore = random.Next(10);
                 if (index.Blocked(point, width, ignore) != Original(point, width, ignore)) mismatch++;
             }
+            for (int i = 0; i < 100; i++)
+            {
+                var fixture = fixtures[i % fixtures.Count]; var center = fixture.Poses[i % fixture.Poses.Length].BodyCenter;
+                var controls = new[] { center + new Vector3(-80, -8, -100), center + new Vector3(120, 10, -30),
+                    center + new Vector3(-100, -10, 40), center + new Vector3(80, 8, 100) };
+                if (i == 0) controls = new[] { new Vector3(-10000, 0, -10000), new Vector3(-3000, 0, -3000),
+                    new Vector3(3000, 0, 3000), new Vector3(10000, 0, 10000) };
+                var curve = new TrackCurve(controls); int ignore = i % 3 == 0 ? fixture.Train.Id : 0;
+                double width = i % 2 == 0 ? 3 : 7;
+                bool mayBlock = index.MayBlock(curve, width, ignore);
+                for (int j = 0; j <= 100; j++)
+                    if (index.Blocked(curve.PointAt(j / 100.0).Float(), width, ignore))
+                    { broadPhaseHits++; if (!mayBlock) broadPhaseMisses++; }
+            }
             var changed = fixtures[phase];
             for (int i = 0; i < changed.Poses.Length; i++) changed.Poses[i] = Pose(changed.Poses[i].Center + new Vector3(-1024, 40, 64));
             index.Update(changed.Train, changed.Poses);
         }
         check(mismatch == 0, "Spatial collision lookup matches 18,000 brute-force checks across rotations, grades, overpasses, boundaries and in-step movement");
+        check(broadPhaseMisses == 0 && broadPhaseHits > 0,
+            "Curve-bound collision rejection preserves every blocked sample across grades, curves, wide bounds and in-step body updates");
         index.Begin(); index.Add(fixtures[0].Train, fixtures[0].Poses);
         check(!index.Blocked(fixtures[0].Poses[0].BodyCenter, 10, fixtures[0].Train.Id), "A rebuilt index drops removed trains and excludes the querying train");
         long allocated = GC.GetAllocatedBytesForCurrentThread();
