@@ -17,7 +17,7 @@ const catalogPath=new URL('godot/assets/vehicles/catalog.json',root);
 let raw=await readFile(catalogPath,'utf8');
 for(const [code,name,length,mass,seats,front,rear] of specs){
   const id='br-apt-p-'+code,motor=code==='motor',driving=code==='dts',brake=code==='tbf';
-  const definition={id,name:'APT-P '+name,aiCreated:true,kind:motor?'locomotive':'coach',length,width:2.72,height:motor?4.70:3.515,
+  const definition={id,name:'APT-P '+name,aiCreated:false,kind:motor?'locomotive':'coach',length,width:2.72,height:motor?4.70:3.515,
     bogieCenters:front-rear,bodySupports:{front,rear},runningGearWheelRadius:motor?.425:.39,
     physics:{massKg:mass,powerW:motor?2984000:0,tractiveEffortN:motor?165000:0,maxSpeedMps:250/3.6},
     gauges:[1435],models:{1435:`res://assets/vehicles/ai/apt-p/${id}-1435.tscn`},exhausts:[],

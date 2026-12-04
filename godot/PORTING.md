@@ -82,7 +82,7 @@ Run `tests/runner.tscn -- --suite=saves` headlessly for slug collisions, negativ
 
 Gameplay terrain and water now use the browser's hemisphere/directional illumination, GGX direct specular, ACES exposure (1.05), sRGB transfer and exponential-squared distance fog (density 0.00034). Terrain retains the original two-frequency ground grain and antialiased contour overlay. Chunk meshes store sRGB vertex colors; the shader decodes these before interpolation and lighting. GPU fixtures use this same packed color encoding and cover meadow, shore, rock, snow and cut/fill palettes, preventing a false pass from directly supplied linear test colors. The shader receives the floating origin after rebasing so texture coordinates remain anchored to absolute world axes. This changes surface shading only; mesh generation, cuts/fills, caches and worker scheduling retain their existing behavior.
 
-Water retains the 32,000 m square, sea-level height, camera-centered placement, original #437c85 color, 0.25 metalness, 0.28 roughness, 0.88 opacity and depth writes. The gameplay sky ports the original horizon/zenith gradient, sun glow and disk through a native sky shader. Its output adapts to Compatibility's sRGB sky input; see [Godot's sky rendering implementation](https://github.com/godotengine/godot/blob/master/drivers/gles3/shaders/sky.glsl). Godot directional shadows are intentionally retained: terrain and water use a custom `light()` pass to attenuate sunlight with the native shadow map, while preserving hemisphere light, exposure and fog. Gameplay uses four cascades over 2,500 m, aligned with the original sun direction. The menu's existing environment is unchanged.
+Water retains the 32,000 m square, sea-level height, camera-centered placement, original #437c85 color, 0.25 metalness, 0.28 roughness, 0.88 opacity and depth writes. The gameplay sky ports the original horizon/zenith gradient, sun glow and disk through a native sky shader. It now also draws slowly drifting procedural clouds with soft edges and horizon fading. Clouds use four noise octaves in the visible sky pass, without cloud meshes or terrain shadows; `cloud_coverage` and `cloud_wind` control their appearance. Browser sky pixel fixtures disable this intentional addition to keep checking the underlying gradient and sun. Its output adapts to Compatibility's sRGB sky input; see [Godot's sky rendering implementation](https://github.com/godotengine/godot/blob/master/drivers/gles3/shaders/sky.glsl). Godot directional shadows are intentionally retained: terrain and water use a custom `light()` pass to attenuate sunlight with the native shadow map, while preserving hemisphere light, exposure and fog. Gameplay uses four cascades over 2,500 m, aligned with the original sun direction. The menu's existing environment is unchanged.
 
 `node scripts/export-godot-world-visual-fixtures.mjs` records 17 GPU reference pixels from the actual browser terrain/water materials and sky shader. It uses Chrome through the same private export page as the vehicle exporter. After building, run `godot --path godot tests/runner.tscn -- --suite=visuals` with a graphical display server. Checks allow a maximum difference of 3/255 per RGB channel across ground positions, near/far fog, water blending and sky/sun directions, and verify ground grain after origin shifts. An additional real box-caster test verifies shadow reception on terrain/water and restored brightness after the caster is hidden. These passed on the RX 6600 Compatibility renderer. The `all` suite includes these checks when graphical and skips pixel readback when headless; startup integration checks water dimensions, sea level and origin propagation in either mode.
 
@@ -432,7 +432,8 @@ Clicking a train editor's trash button asks to delete the complete train, defaul
 
 Seven separate Class 370 vehicle types now live under `assets/vehicles/ai/apt-p/`,
 with compatible articulated rake joints and separate central motor cars. They are
-AI-tagged catalog entries governed by the saved-world AI vehicle option. The
+procedural catalog entries available regardless of the AI vehicle option, since
+there is no human-made APT-P equivalent. The
 reference 14-car assembly has eighteen unique bogies and is 293.880 m long.
 `tools/AptPModels.cs` bakes the native scenes; `scripts/register-godot-apt-p.mjs`
 registers physics, capacity, connections, thumbnails and temporary audio.
@@ -449,3 +450,88 @@ render interpolation and origin shifts preserve roll. See the
 [asset notes](assets/vehicles/ai/apt-p/README.md) for sources, estimates and rebuild
 instructions. `--suite=apt-p` covers native integration and can also capture a
 rendered review when launched with a graphics renderer.
+
+## First production chain and towns
+
+The native game now supports coal + iron ore → steel; stone + coal → cement;
+cement + stone + steel → construction materials → towns. Recipes, production
+rates and storage limits live in `assets/industries/types.json` and are provisional
+gameplay values. Generic 1,435 mm flatcars carry 60 t of steel or construction
+materials; cement hoppers carry 60 t of cement; the existing 70 t open hopper also
+carries stone. Rebuild the new original freight assets with
+`node scripts/generate-production-freight.mjs`. Mark procedural vehicles as
+AI-restricted only when a human-made equivalent exists (currently TGV, Dash 9
+and F7A); generic freight and APT-P remain available.
+
+Recommended new games use Locomotion-style unloading: compatible deliveries
+always leave the train, retaining only what fits in storage and accounting for
+discarded overflow. Advanced setup offers finite storage, which leaves excess
+cargo aboard. This setting is saved with the world. Route orders include
+**Wait until empty**, with storage/platform failure messages; cars must still
+be on the station platform to transfer cargo.
+
+Industry generation keeps the original three industry slots per 4 km region,
+choosing without replacement from the six industry types, plus one separate
+town candidate. Water, terrain and obstruction checks may reject sites. Seeded
+selection and town names are deterministic; existing seed-to-industry layouts
+are not a compatibility constraint for this milestone.
+
+Towns have persistent connected roads and individual roadside buildings, rather
+than a fixed industry-shaped town mesh. `TownGrowth.cs` fills legal plots before
+extending or branching streets. Roads follow sampled terrain, reject grades over
+12%, and do not terraform or create level crossings. New roads/buildings avoid
+existing tracks, industry footprints, water and steep plots. Street segments are
+48 m with 6.4 m carriageways and sidewalks. The first residential models have
+different wall/roof styles, windows, doors and foundations; buildings/windows are
+instanced in material batches. Town plots clear trees through the existing
+asynchronous, budgeted tree streamer. Street and building coordinates are saved
+with global simulation state, so unloading terrain cannot rebuild or move a town.
+
+Buildings include houses, shops, offices, apartment blocks and mixed-use premises
+with ground-floor retail. Houses have one or two floors; central apartments and
+mixed-use buildings can reach sixteen floors as the town grows, with shorter
+buildings towards the outskirts. Existing central residential plots can upgrade.
+Housing capacity is five residents per house floor, ten per apartment floor, and
+ten per upper mixed-use floor. Commercial-only buildings have no residents.
+Actual resident counts are apportioned across residential capacity and persisted
+per building; taller residential buildings therefore house more people. This is
+the initial layout/visual system; retail supply, jobs and passenger generation
+are not separate simulated systems yet.
+
+Towns start at 200 residents and currently cap at 5,000. Consumption is
+0.0005 t of construction materials per resident per simulation second; each
+0.5 t consumed funds one additional resident, within real building capacity. There
+is no growth without materials. When no legal new housing plot is available,
+materials remain stored and growth retries later. At maximum population, demand
+continues without further population growth. Town catchment uses the individual
+building locations, so outskirts can connect to stations. The industry/town list
+and town viewport show population, homes, streets, demand and stored materials.
+Roads currently support town layout only; road vehicles and a road-building tool
+are separate future systems.
+
+Validation suites: `production` (complete freight chain, capacities, unloading
+modes and material accounting), `industries` (real train loading/unloading and
+orders), `towns` (connected/deterministic expansion, terrain/obstruction rules,
+saved geometry and instancing), `towns-render` (review capture at
+`.godot/town-visuals.png`), and `tree-streaming` (worker clearance/cache reuse).
+
+Industry windows use `IndustryWindow.cs` with icon tabs for the live viewport,
+production and connections. The viewport contains only status and output stock
+(town consumers show material stock); production separates all storage from
+consumption and production rates per simulation minute. Town population and
+building statistics also live in production. Connections open the linked station
+windows. Leaving the viewport tab pauses its camera and releases distant scenery.
+The `industries` suite checks tab switching, quantities, rates and station links.
+Deleting a train closes its window without opening the builder's fallback train;
+the `train` suite covers deletion with other train windows closed.
+
+Waypoint traffic detours now share the bounded destination search with stations
+(`RailDestinationDetour.cs`). Any valid incoming segment can reach the ordered
+node; an alternative no longer has to rejoin the previous route before that
+node. Waypoints retain pass-through behavior, including signal validation beyond
+the node. Target caches distinguish station IDs from waypoint node IDs. The
+existing conflict costs, reservation protection and per-frame search budget stay
+in effect. `waypoint-detours` checks blocked approaches, an alternate arrival,
+waiting inside a yard, reverse-running consists, waypoint passage and the next
+station stop. `waypoint-detour-save --save=<snapshot folder>` checks the captured
+Train 20/Waypoint 292 yard reproduction without modifying its source save.

@@ -16,6 +16,7 @@ public partial class TrainEditor
     /// <summary>Advance station loading/unloading; return true while work remains.</summary>
     public Func<TrainConsist, int, double, bool>? ServiceStation;
     public Action<int>? EndCargoVisit;
+    public Func<int, string?>? CargoServiceStatus;
     private (bool Hold, double StopDistance) ExecuteWandering(ParkedTrain parked, TrainConsist train, TrainRoute route, double dt, double lookahead)
     {
         parked.Journey = null;

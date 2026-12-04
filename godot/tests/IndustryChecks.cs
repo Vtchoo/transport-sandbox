@@ -69,6 +69,23 @@ public static class IndustryChecks
             check(industries.ListWindow.Visible && industries.Views[mine.Id].Visible, "Discovered industry list opens individual industry windows");
             var viewport = industries.Views[mine.Id].FindChildren("*", "SubViewport", true, false).Cast<SubViewport>().Single();
             check(viewport.World3D == parent.GetViewport().World3D && viewport.RenderTargetUpdateMode == SubViewport.UpdateMode.Always, "Industry viewport shares the live world with terrain, tracks and trains");
+            var detail = industries.DetailViews[mine.Id];
+            mine.Outputs["coal"] = 123; detail.Refresh(industries.Simulation, mine);
+            check(detail.Status.Text == "Producing\nCoal 123/500 t", "Industry viewport shows only status and output quantity");
+            detail.Tabs[(int)IndustryTab.Production].EmitSignal(Button.SignalName.Pressed);
+            check(detail.Production.Visible && !detail.Overview.Visible && viewport.RenderTargetUpdateMode == SubViewport.UpdateMode.Disabled,
+                "Production tab hides and pauses the industry viewport");
+            check(detail.ProductionDetails.Text == "Storage:\nCoal 123/500 t\n\nProduces:\nCoal 60 t/min",
+                "Production tab separates stored quantities from consumption and production per minute");
+            var recipe = new IndustrySimulation(IndustryCatalog.Load()); var mill = Site("recipe", "steel-mill", 0, 0); recipe.Add(mill);
+            mill.Inputs["coal"] = 12; mill.Inputs["iron-ore"] = 34; mill.Outputs["steel"] = 56;
+            detail.Refresh(recipe, mill);
+            check(detail.ProductionDetails.Text.Contains("Coal 12/500 t") && detail.ProductionDetails.Text.Contains("Iron ore 34/1000 t")
+                && detail.ProductionDetails.Text.Contains("Steel 56/500 t") && detail.ProductionDetails.Text.Contains("Consumes:\nCoal 30 t/min\nIron ore 60 t/min")
+                && detail.ProductionDetails.Text.EndsWith("Produces:\nSteel 48 t/min"), "Factory tab lists every input/output store and correct recipe rates");
+            detail.Refresh(industries.Simulation, mine);
+            detail.Tabs[(int)IndustryTab.Viewport].EmitSignal(Button.SignalName.Pressed);
+            check(detail.Overview.Visible && viewport.RenderTargetUpdateMode == SubViewport.UpdateMode.Always, "Returning to viewport resumes live rendering");
             camera.GoTo(new(100, 0, 350)); check(camera.GoToAnimating, "Nearby Go to animates within 2 km");
             camera.Enabled = true; camera._Process(.6); check(!camera.GoToAnimating, "Nearby camera animation finishes promptly"); camera.Enabled = false;
             camera.GoTo(new(15000, 0, 15000)); check(!camera.GoToAnimating && camera.WorldTarget.X == 15000, "Long-distance Go to jumps immediately");
@@ -106,6 +123,13 @@ public static class IndustryChecks
         var start = network.ConnectNodes(a, b)!; network.ConnectNodes(b, c); var end = network.ConnectNodes(c, d)!; start.Station = 1; end.Station = 2; network.NotifyChanged();
         world.Simulation.Industries.Clear(); world.Simulation.Add(Site("source", "coal-mine", 100, 100)); world.Simulation.Add(Site("destination", "steel-mill", 100, 900)); world.RefreshConnections();
         world.Simulation.Stations[1].Outbound["coal"] = 70; world.Simulation.Catalog.TransferRates["coal"] = 100;
+        world.OpenIndustry("source"); var sourceView = world.DetailViews["source"];
+        sourceView.Tabs[(int)IndustryTab.Connections].EmitSignal(Button.SignalName.Pressed);
+        var stationButton = sourceView.Connections.FindChildren("*", "Button", true, false).OfType<GameButton>().Single();
+        check(stationButton.Text == "Station 1" && !sourceView.Overview.Visible, "Connections tab lists only this industry's connected stations");
+        stationButton.EmitSignal(Button.SignalName.Pressed);
+        check(world.TrackEditor.Stations.Views[1].Visible, "Clicking an industry connection opens the station window");
+        world.TrackEditor.Stations.Views[1].Close(); world.Views["source"].Close();
         var train = trains.Builder.Create(); trains.Builder.Add(train, trains.Catalog.Get("ge-dash9")); var car = trains.Builder.Add(train, trains.Catalog.Get("open-hopper")); trains.Builder.AssignCargo(train.Id, car.Id, "coal");
         // Placement uses the same world-space camera path as gameplay.
         trains.Camera.Position = new(110, 100, 400); trains.Camera.LookAt(new(0, 0, 150));
@@ -113,9 +137,9 @@ public static class IndustryChecks
         check(trains.Valid && trains.CommitPreview(), "Cargo route train places on its station approach");
         ui.OpenRoutes(train.Id); ui.AddOrder(train.Id, TrainOrderKind.Station, 1);
         var orders = ui.Views[train.Id].Orders;
-        check(!orders.FullLoad.Disabled && orders.Item.ItemCount == 2, "Full-load UI offers only this train's compatible cargo types");
+        check(!orders.FullLoad.Disabled && orders.Item.ItemCount == 3, "Full-load UI offers coal, iron ore and stone for the hopper");
         orders.FullLoad.EmitSignal(Button.SignalName.Pressed);
-        ui.AddOrder(train.Id, TrainOrderKind.Wait, seconds: 1); ui.AddOrder(train.Id, TrainOrderKind.Station, 2); ui.AddOrder(train.Id, TrainOrderKind.Wait, seconds: 1000); trains.ToggleRunning(train.Id);
+        ui.AddOrder(train.Id, TrainOrderKind.Wait, seconds: 1); ui.AddOrder(train.Id, TrainOrderKind.Station, 2); ui.AddOrder(train.Id, TrainOrderKind.Empty); ui.AddOrder(train.Id, TrainOrderKind.Wait, seconds: 1000); trains.ToggleRunning(train.Id);
         bool loaded = false, delivered = false;
         for (int i = 0; i < 3000; i++)
         {
@@ -126,6 +150,8 @@ public static class IndustryChecks
             if (i % 20 == 0) await frame();
         }
         check(loaded && delivered && train.Items[1].Cargo == null, "Station orders stop, fully load, wait, travel and unload through the real train movement loop");
+        for (int i = 0; i < 20; i++) trains.AdvanceMovement(.1);
+        check(train.Orders.Current?.Kind == TrainOrderKind.Wait, "Wait until empty advances after the movement loop delivers all cargo");
         var snapshot = new GameSave(); trains.Capture(snapshot); world.Capture(snapshot);
         snapshot = JsonSerializer.Deserialize<GameSave>(JsonSerializer.Serialize(snapshot))!;
         trains.Restore(snapshot); world.Restore(snapshot);

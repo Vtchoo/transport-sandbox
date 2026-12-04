@@ -220,9 +220,9 @@ public partial class TrackRenderer : Node3D
     }
     private void Marker(Vector3 point, float radius, Color color) => Markers.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = radius, Height = radius * 2 }, Position = point, MaterialOverride = HandleMaterial(color), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
     public void ShowPreview(Vector3[] points, int gauge = 1435, TrackSupport support = TrackSupport.Fill) => ShowPreviews(new[] { points }, gauge, support);
-    public void ShowPreviews(Vector3[][] curves, int gauge = 1435, TrackSupport support = TrackSupport.Fill)
+    public void ShowPreviews(Vector3[][] curves, int gauge = 1435, TrackSupport support = TrackSupport.Fill, bool[]? invalid = null)
     {
-        var keys = curves.Select(p => new RenderKey(TrackVector.From(p[0]), TrackVector.From(p[1]), TrackVector.From(p[2]), TrackVector.From(p[3]), gauge, "", false, support)).ToArray();
+        var keys = curves.Select((p, i) => new RenderKey(TrackVector.From(p[0]), TrackVector.From(p[1]), TrackVector.From(p[2]), TrackVector.From(p[3]), gauge, invalid?[i] == true ? "invalid" : "", false, support)).ToArray();
         if (!_previewKeys.SequenceEqual(keys))
         {
             foreach (var child in Preview.GetChildren())
@@ -230,8 +230,8 @@ public partial class TrackRenderer : Node3D
                 Preview.RemoveChild(child);
                 child.QueueFree();
             }
-            foreach (var points in curves)
-                Preview.AddChild(new TrackVisual(new TrackGeometry(points, gauge, preview: true), preview: true));
+            for (int i = 0; i < curves.Length; i++)
+                Preview.AddChild(new TrackVisual(new TrackGeometry(curves[i], gauge, preview: true), preview: true, invalid: invalid?[i] == true));
             if (support == TrackSupport.ConcreteBridge && curves.Length > 0)
             {
                 var temporary = new TrackNetwork { Space = Network.Space };

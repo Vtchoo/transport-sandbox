@@ -47,13 +47,15 @@ public partial class IndustryOverlay : Control
         if (industry != null) Circle(simulation.Industries[industry].Position, radius, new("86d9c37f"));
         foreach (var state in simulation.Industries.Values)
         {
-            bool connected = lines.Any(p => IndustrySimulation.DistanceTo(p.Points, state.Position) <= radius);
+            bool connected = lines.Any(p => state.Town is { Buildings.Count: > 0 } town
+                ? town.Buildings.Any(h => IndustrySimulation.DistanceTo(p.Points, h.Position) <= radius)
+                : IndustrySimulation.DistanceTo(p.Points, state.Position) <= radius);
             if (!connected && state.Id != industry) continue;
             var point = world.Network.Space.ToLocal(state.Position + new TrackVector(0, 22, 0));
             if (world.Camera.IsPositionBehind(point)) continue;
             var screen = world.Camera.UnprojectPosition(point); var color = new Color(connected ? "a8f2aa" : "f5df91");
             DrawCircle(screen, 9, color, false, 2, true);
-            DrawString(ThemeDB.FallbackFont, screen + new Vector2(13, -6), simulation.Catalog.Types[state.Type].Name, fontSize: 14, modulate: color);
+            DrawString(ThemeDB.FallbackFont, screen + new Vector2(13, -6), world.DisplayName(state), fontSize: 14, modulate: color);
         }
     }
 }

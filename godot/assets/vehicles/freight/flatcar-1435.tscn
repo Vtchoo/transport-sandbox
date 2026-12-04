@@ -1,0 +1,165 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/vehicles/freight/bogie-1435.tscn" id="bogie"]
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.22, 0.25, 0.24, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="mesh0"]
+size = Vector3(2.7, 0.3, 13.5)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh2"]
+size = Vector3(0.25, 0.2, 0.6)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh3"]
+size = Vector3(3.1, 0.35, 0.22)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh4"]
+size = Vector3(0.25, 0.2, 0.6)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh5"]
+size = Vector3(3.1, 0.35, 0.22)
+material = SubResource("mat0")
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.43, 0.33, 0.22, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="mesh6"]
+size = Vector3(3, 0.15, 12.8)
+material = SubResource("mat1")
+
+[sub_resource type="BoxMesh" id="mesh8"]
+size = Vector3(0.1, 0.25, 0.2)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh9"]
+size = Vector3(0.1, 0.25, 0.2)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh10"]
+size = Vector3(0.1, 0.25, 0.2)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh11"]
+size = Vector3(0.1, 0.25, 0.2)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh12"]
+size = Vector3(0.1, 0.25, 0.2)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh13"]
+size = Vector3(0.1, 0.25, 0.2)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh14"]
+size = Vector3(0.1, 0.25, 0.2)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh15"]
+size = Vector3(0.1, 0.25, 0.2)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh16"]
+size = Vector3(0.1, 0.25, 0.2)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh17"]
+size = Vector3(0.1, 0.25, 0.2)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh18"]
+size = Vector3(0.1, 0.25, 0.2)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh19"]
+size = Vector3(0.1, 0.25, 0.2)
+material = SubResource("mat0")
+
+[node name="flatcar" type="Node3D"]
+
+[node name="body" type="Node3D" parent="."]
+
+[node name="bogie_0" parent="." instance=ExtResource("bogie")]
+position = Vector3(0, 0, 4.8)
+
+[node name="bogie_1" parent="." instance=ExtResource("bogie")]
+position = Vector3(0, 0, -4.8)
+
+[node name="underframe" type="MeshInstance3D" parent="body"]
+position = Vector3(0, 1, 0)
+mesh = SubResource("mesh0")
+
+[node name="coupler_-1" type="MeshInstance3D" parent="body"]
+position = Vector3(0, 0.95, -7)
+mesh = SubResource("mesh2")
+
+[node name="endbeam_-1" type="MeshInstance3D" parent="body"]
+position = Vector3(0, 1.05, -6.7)
+mesh = SubResource("mesh3")
+
+[node name="coupler_1" type="MeshInstance3D" parent="body"]
+position = Vector3(0, 0.95, 7)
+mesh = SubResource("mesh4")
+
+[node name="endbeam_1" type="MeshInstance3D" parent="body"]
+position = Vector3(0, 1.05, 6.7)
+mesh = SubResource("mesh5")
+
+[node name="deck" type="MeshInstance3D" parent="body"]
+position = Vector3(0, 1.225, 0)
+mesh = SubResource("mesh6")
+
+[node name="tie_-1_-5" type="MeshInstance3D" parent="body"]
+position = Vector3(-1.5, 1.12, -5)
+mesh = SubResource("mesh8")
+
+[node name="tie_-1_-3" type="MeshInstance3D" parent="body"]
+position = Vector3(-1.5, 1.12, -3)
+mesh = SubResource("mesh9")
+
+[node name="tie_-1_-1" type="MeshInstance3D" parent="body"]
+position = Vector3(-1.5, 1.12, -1)
+mesh = SubResource("mesh10")
+
+[node name="tie_-1_1" type="MeshInstance3D" parent="body"]
+position = Vector3(-1.5, 1.12, 1)
+mesh = SubResource("mesh11")
+
+[node name="tie_-1_3" type="MeshInstance3D" parent="body"]
+position = Vector3(-1.5, 1.12, 3)
+mesh = SubResource("mesh12")
+
+[node name="tie_-1_5" type="MeshInstance3D" parent="body"]
+position = Vector3(-1.5, 1.12, 5)
+mesh = SubResource("mesh13")
+
+[node name="tie_1_-5" type="MeshInstance3D" parent="body"]
+position = Vector3(1.5, 1.12, -5)
+mesh = SubResource("mesh14")
+
+[node name="tie_1_-3" type="MeshInstance3D" parent="body"]
+position = Vector3(1.5, 1.12, -3)
+mesh = SubResource("mesh15")
+
+[node name="tie_1_-1" type="MeshInstance3D" parent="body"]
+position = Vector3(1.5, 1.12, -1)
+mesh = SubResource("mesh16")
+
+[node name="tie_1_1" type="MeshInstance3D" parent="body"]
+position = Vector3(1.5, 1.12, 1)
+mesh = SubResource("mesh17")
+
+[node name="tie_1_3" type="MeshInstance3D" parent="body"]
+position = Vector3(1.5, 1.12, 3)
+mesh = SubResource("mesh18")
+
+[node name="tie_1_5" type="MeshInstance3D" parent="body"]
+position = Vector3(1.5, 1.12, 5)
+mesh = SubResource("mesh19")

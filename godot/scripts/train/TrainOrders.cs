@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace TransportSandbox;
 
-public enum TrainOrderKind { Station, Wait, Waypoint, FullLoad }
+public enum TrainOrderKind { Station, Wait, Waypoint, FullLoad, Empty }
 public sealed record TrainOrder(int Id, TrainOrderKind Kind, int Target = 0, double Seconds = 0, string? Cargo = null);
 
 /// <summary>Independent order lists; clipboard copies configuration, never execution progress.</summary>

@@ -51,6 +51,19 @@ public partial class TerrainWorld : Node3D
     private readonly Queue<Vector2I> _lodHeightOrder = new();
     private readonly Dictionary<Vector2I, (int Segments, float CenterY)> _chunkInfo = new();
     private Vector3? _treeLodEye;
+    private Dictionary<Vector2I, TreeExclusion[]> _sceneryClearance = new();
+    public void SetSceneryClearance(IEnumerable<TreeExclusion> exclusions)
+    {
+        var cells = new Dictionary<Vector2I, List<TreeExclusion>>();
+        foreach (var box in exclusions)
+            for (int x = (int)Math.Floor(box.MinX / Chunk); x <= (int)Math.Floor(box.MaxX / Chunk); x++)
+                for (int z = (int)Math.Floor(box.MinZ / Chunk); z <= (int)Math.Floor(box.MaxZ / Chunk); z++)
+                { var key = new Vector2I(x, z); if (!cells.TryGetValue(key, out var list)) cells[key] = list = new(); list.Add(box); }
+        var previous = _sceneryClearance;
+        _sceneryClearance = cells.ToDictionary(c => c.Key, c => c.Value.ToArray());
+        foreach (var (key, holder) in Chunks)
+            if (!(previous.GetValueOrDefault(key) ?? Array.Empty<TreeExclusion>()).AsSpan().SequenceEqual(_sceneryClearance.GetValueOrDefault(key) ?? Array.Empty<TreeExclusion>())) RefreshTrees(key, holder);
+    }
     public int NaturalTreeCount => _naturalTrees.Values.Sum(t => t.Length);
     public int VisibleTreeCount => _visibleTrees.Values.Sum(t => t.Length);
     internal IEnumerable<Vector2I> EarthworkCandidates() => Wanted.Keys.Concat(Chunks.Keys).Concat(MeshCache.Chunks).Concat(_tasks).Distinct();
@@ -91,7 +104,7 @@ public partial class TerrainWorld : Node3D
             Trees.Deactivate(key);
             return;
         }
-        Trees.Activate(key, holder, natural, _preparedTrees.GetValueOrDefault(key), _clearance, _contours);
+        Trees.Activate(key, holder, natural, _preparedTrees.GetValueOrDefault(key), _clearance, _contours, _sceneryClearance.GetValueOrDefault(key));
     }
     private void TreesCommitted(Vector2I key, TreeData[] visible)
     {

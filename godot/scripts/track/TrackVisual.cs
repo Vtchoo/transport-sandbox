@@ -32,7 +32,7 @@ public partial class TrackVisual : Node3D
             _sleeperCounts[i] = count; multi.VisibleInstanceCount = count; visual.Visible = count > 0;
         }
     }
-    public TrackVisual(TrackGeometry geometry, bool preview = false)
+    public TrackVisual(TrackGeometry geometry, bool preview = false, bool invalid = false)
     {
         Geometry = geometry;
         Position = geometry.Anchor;
@@ -41,7 +41,7 @@ public partial class TrackVisual : Node3D
             var material = new StandardMaterial3D { AlbedoColor = new(color), Roughness = roughness, Metallic = metal, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
             if (preview)
             {
-                material.AlbedoColor = new Color("7aefc1") { A = opacity };
+                material.AlbedoColor = new Color(invalid ? "ff4545" : "7aefc1") { A = opacity };
                 material.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
                 material.DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Disabled;
             }

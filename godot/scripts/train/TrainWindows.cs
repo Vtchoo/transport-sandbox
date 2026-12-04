@@ -23,6 +23,7 @@ public sealed class TrainView
     public Dictionary<int, Label> CargoLabels = new();
     public Label Specs = null!, OverviewSpecs = null!, Location = null!, Status = null!, SelectedName = null!, Empty = null!;
     public TrainDragButton Trash = null!;
+    public Button Copy = null!;
     public VehiclePreview Preview = null!;
     public Button ViewTab = null!, EditButton = null!, Run = null!, Place = null!, Reverse = null!, Follow = null!, Pickup = null!, MoveFront = null!, MoveRear = null!, Flip = null!, Remove = null!;
 }
@@ -286,6 +287,7 @@ public partial class TrainWindows : Node
         tools = new();
         view.Edit.AddChild(tools);
         Button(tools, "Add vehicles...", () => CatalogWindow.Open(), "plus");
+        view.Copy = Button(tools, "Copy train", () => ConfirmCopyTrain(train.Id), "copy");
         view.Reverse = Button(tools, "Reverse preview - R", Editor.ReversePreview, "flip");
         view.Orders = BuildOrders(train.Id, view.Window.Body);
         BuildDebug(view);
@@ -302,6 +304,23 @@ public partial class TrainWindows : Node
         if (from < 0)
             return;
         Editor.Edit("Reorder vehicle", () => Editor.Builder.Move(id, view.Selected!.Value, id, from + (direction < 0 ? -1 : 2)));
+    }
+    private readonly HashSet<int> _copyPending = new();
+    private async void ConfirmCopyTrain(int id)
+    {
+        if (!_copyPending.Add(id)) return;
+        try
+        {
+            var train = Editor.Builder.Get(id);
+            if (train.Items.Count == 0) return;
+            var result = await ConfirmationDialog.ShowAsync(Manager,
+                $"Copy {train.Name}, including its {train.Items.Count} vehicles and orders? The new train will be empty and ready to place on track.",
+                "Copy train", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+            if (result != DialogResult.Yes || !IsInstanceValid(this) || !IsInsideTree() || !Editor.Builder.Trains.Any(t => t.Id == id)) return;
+            Editor.CopyTrain(id);
+        }
+        catch (InvalidOperationException error) { if (IsInsideTree()) Warn(error.Message); }
+        finally { _copyPending.Remove(id); }
     }
     private async void ConfirmDeleteTrain(int id)
     {
@@ -409,6 +428,7 @@ public partial class TrainWindows : Node
         view.MoveFront.Disabled = selected <= 0;
         view.MoveRear.Disabled = selected < 0 || selected >= train.Items.Count - 1;
         view.Place.Disabled = train.Placed || train.Items.Count == 0 || Editor.Placing && Editor.Builder.Selected?.Id == train.Id;
+        view.Copy.Disabled = train.Items.Count == 0;
         view.Reverse.Disabled = !Editor.Placing || Editor.Builder.Selected?.Id != train.Id;
         view.Pickup.Disabled = view.Follow.Disabled = !train.Placed;
         view.Follow.TooltipText = Following == train.Id ? "Stop following" : "Follow train";
@@ -473,7 +493,7 @@ public partial class TrainWindows : Node
     private void Change(string? action)
     {
         Refresh();
-        if (action != null && Editor.Builder.Selected is { } train)
+        if (action != null && action != "Delete train" && Editor.Builder.Selected is { } train)
             OpenTrain(train.Id, action is "Place train" or "Attach trains" ? false : !train.Placed ? true : Views[train.Id].EditTab);
     }
     public void Refresh()

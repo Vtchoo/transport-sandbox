@@ -148,15 +148,15 @@ public partial class Main : Node3D
 			Interface = Interface
 		};
 		AddChild(TrainUI);
-		Industries = new() { Generator = Generator, Network = TrackNetwork, Camera = Camera, TrackEditor = TrackEditor, Trains = Trains, TrainUI = TrainUI, Windows = GameWindows, Interface = Interface };
+		Industries = new() { Generator = Generator, Terrain = World, Network = TrackNetwork, Camera = Camera, TrackEditor = TrackEditor, Trains = Trains, TrainUI = TrainUI, Windows = GameWindows, Interface = Interface };
 		AddChild(Industries);
 		TrackEditor.Stations.CargoDetails = id =>
 		{
 			var sim = Industries.Simulation;
-			string names = string.Join(", ", System.Linq.Enumerable.Select(sim.Connected(id), i => sim.Catalog.Types[i.Type].Name));
+			string names = string.Join(", ", System.Linq.Enumerable.Select(sim.Connected(id), Industries.DisplayName));
 			if (!sim.Stations.TryGetValue(id, out var storage)) return "";
 			string amounts(System.Collections.Generic.Dictionary<string, double> values) => string.Join(" / ", System.Linq.Enumerable.Select(System.Linq.Enumerable.Where(values, c => c.Value > .000001), c => CargoTypes.Get(c.Key).Name + ": " + CargoTypes.Get(c.Key).FormatAmount(c.Value)));
-			return "Connected industries: " + (names.Length == 0 ? "none" : names) + "\nFor pickup: " + amounts(storage.Outbound) + "\nFor delivery: " + amounts(storage.Inbound);
+			return "Connected industries and towns: " + (names.Length == 0 ? "none" : names) + "\nFor pickup: " + amounts(storage.Outbound) + "\nFor delivery: " + amounts(storage.Inbound) + "\nUnloading: " + (sim.AlwaysAccept ? "always accepted (overflow discarded)" : "finite storage") + "\nAccepted overflow: " + amounts(storage.Discarded);
 		};
 		HUD.IndustriesButton.Pressed += Industries.OpenList;
 		SignalUI = new() { Network = TrackNetwork, Interlocking = Trains.Interlocking, Windows = GameWindows,

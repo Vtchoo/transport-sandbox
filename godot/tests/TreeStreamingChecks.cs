@@ -65,6 +65,16 @@ public static class TreeStreamingChecks
         stream.Activate(new(0, 0), holders[0], source, prepared, null, false);
         stream.Pump(false);
         check(holders[0].GetNode<TreeChunk>("Trees").Source.Length == 256, "Removing track clearance restores all original trees");
+        var exclusions = new[] { new TreeExclusion(point.X - 2, point.Z - 2, point.X + 2, point.Z + 2) };
+        stream.Activate(new(0, 0), holders[0], source, prepared, null, false, exclusions);
+        turns = 0;
+        while (stream.Pending > 0 && turns++ < 1000) { stream.Pump(false); await frame(); }
+        check(holders[0].GetNode<TreeChunk>("Trees").Source.Length < 256, "Town plot clearance filters trees through the existing worker pipeline");
+        uploads = stream.Uploads;
+        stream.Activate(new(0, 0), holders[0], source, prepared, null, false, exclusions.ToArray()); stream.Pump(false);
+        check(stream.Uploads == uploads, "Unchanged town footprints reuse uploaded tree batches");
+        stream.Activate(new(0, 0), holders[0], source, prepared, null, false); stream.Pump(false);
+        check(holders[0].GetNode<TreeChunk>("Trees").Source.Length == 256, "Removing town footprints restores the natural trees");
         stream.BudgetBytes = 0;
         for (int i = 0; i < holders.Length; i++)
             stream.Deactivate(new(i, 0));

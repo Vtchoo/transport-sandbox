@@ -1,8 +1,8 @@
 # Class 370 APT-P
 
 Procedural native assets authored by `godot/tools/AptPModels.cs`, registered by
-`scripts/register-godot-apt-p.mjs`. All seven entries are AI-created and require
-**Use AI modelled vehicles** in the world's Gameplay settings to purchase them.
+`scripts/register-godot-apt-p.mjs`. All seven entries remain available regardless
+of **Use AI modelled vehicles**, because no human-made APT-P equivalent exists.
 They remain separate train-editor vehicles, with compatible ends filtered by the
 existing catalog rules. Driving trailers have passenger capacity but no traction;
 only the non-driving motor cars provide traction. Temporary electric sounds reuse

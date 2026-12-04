@@ -5,8 +5,9 @@ using System.Text.Json;
 
 namespace TransportSandbox;
 
+public sealed record TownDefinition(int InitialPopulation, int MaximumPopulation, double MaterialsPerResident, double ConsumptionPerResidentPerSecond);
 public sealed record IndustryDefinition(string Id, string Name, Dictionary<string, double> Inputs, Dictionary<string, double> Outputs,
-    Dictionary<string, double> InputStorage, Dictionary<string, double> OutputStorage);
+    Dictionary<string, double> InputStorage, Dictionary<string, double> OutputStorage, TownDefinition? Town = null);
 public sealed class IndustryCatalog
 {
     public double CatchmentRadiusM { get; }
@@ -21,9 +22,14 @@ public sealed class IndustryCatalog
         foreach (var item in data.GetProperty("types").EnumerateArray())
         {
             var type = new IndustryDefinition(item.GetProperty("id").GetString()!, item.GetProperty("name").GetString()!,
-                Amounts(item.GetProperty("inputs")), Amounts(item.GetProperty("outputs")), Amounts(item.GetProperty("inputStorage")), Amounts(item.GetProperty("outputStorage")));
+                Amounts(item.GetProperty("inputs")), Amounts(item.GetProperty("outputs")), Amounts(item.GetProperty("inputStorage")), Amounts(item.GetProperty("outputStorage")),
+                item.TryGetProperty("town", out var town) ? new TownDefinition(town.GetProperty("initialPopulation").GetInt32(), town.GetProperty("maximumPopulation").GetInt32(), town.GetProperty("materialsPerResident").GetDouble(), town.GetProperty("consumptionPerResidentPerSecond").GetDouble()) : null);
             foreach (var (cargo, amount) in type.Inputs.Concat(type.Outputs).Concat(type.InputStorage).Concat(type.OutputStorage))
             { CargoTypes.Get(cargo); if (!double.IsFinite(amount) || amount <= 0) throw new ArgumentException("Industry amounts must be positive."); }
+            if (type.Inputs.Keys.Any(c => !type.InputStorage.ContainsKey(c)) || type.Outputs.Keys.Any(c => !type.OutputStorage.ContainsKey(c)))
+                throw new ArgumentException("Every recipe cargo needs storage.");
+            if (type.Town is { } t && (t.InitialPopulation < 1 || t.MaximumPopulation < t.InitialPopulation || !double.IsFinite(t.MaterialsPerResident) || t.MaterialsPerResident <= 0 || !double.IsFinite(t.ConsumptionPerResidentPerSecond) || t.ConsumptionPerResidentPerSecond <= 0))
+                throw new ArgumentException("Invalid town growth configuration.");
             Types.Add(type.Id, type);
         }
     }
@@ -36,12 +42,22 @@ public sealed class IndustryState
     public TrackVector Position { get; set; }
     public Dictionary<string, double> Inputs { get; set; } = new();
     public Dictionary<string, double> Outputs { get; set; } = new();
+    public string Name { get; set; } = "";
+    public int Population { get; set; }
+    public double ConstructionProgress { get; set; }
+    public Dictionary<string, double> Consumed { get; set; } = new();
+    public TownLayout? Town { get; set; }
+    public IndustryState Copy() => new() { Id = Id, Type = Type, Position = Position, Name = Name, Population = Population,
+        ConstructionProgress = ConstructionProgress, Inputs = new(Inputs), Outputs = new(Outputs), Consumed = new(Consumed), Town = Town?.Copy() };
 }
 public sealed class StationCargo
 {
     public int Id { get; set; }
     public Dictionary<string, double> Inbound { get; set; } = new();
     public Dictionary<string, double> Outbound { get; set; } = new();
+    public Dictionary<string, double> Delivered { get; set; } = new();
+    public Dictionary<string, double> Discarded { get; set; } = new();
+    public StationCargo Copy() => new() { Id = Id, Inbound = new(Inbound), Outbound = new(Outbound), Delivered = new(Delivered), Discarded = new(Discarded) };
 }
 public sealed record StationPolyline(int Station, TrackVector[] Points, int Edge = 0);
 public sealed record CargoVisitSave(int Train, int Station, int[] Unloaded, Dictionary<int, double> Credit);
@@ -50,18 +66,33 @@ public sealed record CargoVisitSave(int Train, int Station, int[] Unloaded, Dict
 public sealed class IndustrySimulation
 {
     public IndustryCatalog Catalog { get; }
+    public string CargoHandling { get; }
+    public bool AlwaysAccept => CargoHandling == "locomotion";
+    public readonly Dictionary<int, string> ServiceMessages = new();
+    public Func<IndustryState, int, bool>? GrowTown;
     public readonly Dictionary<string, IndustryState> Industries = new();
     public readonly Dictionary<int, StationCargo> Stations = new();
     public readonly Dictionary<int, List<string>> Connections = new();
     private readonly Dictionary<string, List<int>> _industryStations = new();
     public StationPolyline[] Platforms { get; private set; } = Array.Empty<StationPolyline>();
     private readonly Dictionary<int, (int Station, HashSet<int> Unloaded, Dictionary<int, double> Credit)> _visits = new();
-    public IndustrySimulation(IndustryCatalog catalog) => Catalog = catalog;
+    public IndustrySimulation(IndustryCatalog catalog, string cargoHandling = "finite")
+    {
+        if (cargoHandling is not ("finite" or "locomotion")) throw new ArgumentException("Unknown cargo handling mode.");
+        Catalog = catalog; CargoHandling = cargoHandling;
+    }
     public static double Stock(Dictionary<string, double> storage, string cargo) => storage.GetValueOrDefault(cargo);
     public static void AddStock(Dictionary<string, double> storage, string cargo, double amount) => storage[cargo] = Math.Max(0, Stock(storage, cargo) + amount);
     public void Add(IndustryState industry)
     {
         if (!Catalog.Types.ContainsKey(industry.Type)) throw new ArgumentException("Unknown industry: " + industry.Type);
+        if (Catalog.Types[industry.Type].Town is { } town && industry.Population == 0) industry.Population = town.InitialPopulation;
+        if (industry.Type == "town" && industry.Name.Length == 0) industry.Name = "Town " + industry.Id;
+        if (industry.Type == "town")
+        {
+            if (GrowTown != null) GrowTown(industry, industry.Population);
+            else TownGrowth.Ensure(industry, industry.Population);
+        }
         Industries.Add(industry.Id, industry);
         SetPlatforms(Platforms);
     }
@@ -76,12 +107,15 @@ public sealed class IndustrySimulation
             if (!Stations.TryGetValue(replacement, out var target)) Stations[replacement] = target = new() { Id = replacement };
             foreach (var cargo in source.Inbound) AddStock(target.Inbound, cargo.Key, cargo.Value);
             foreach (var cargo in source.Outbound) AddStock(target.Outbound, cargo.Key, cargo.Value);
+            foreach (var cargo in source.Delivered) AddStock(target.Delivered, cargo.Key, cargo.Value);
+            foreach (var cargo in source.Discarded) AddStock(target.Discarded, cargo.Key, cargo.Value);
         }
         Platforms = platforms; Connections.Clear();
         var groups = platforms.GroupBy(p => p.Station).ToArray();
         double cell = Catalog.CatchmentRadiusM;
-        var grid = Industries.Values.GroupBy(i => ((long)Math.Floor(i.Position.X / cell), (long)Math.Floor(i.Position.Z / cell)))
-            .ToDictionary(g => g.Key, g => g.Select(i => i.Id).ToArray());
+        IEnumerable<TrackVector> Sites(IndustryState i) => i.Town is { Buildings.Count: > 0 } town ? town.Buildings.Select(h => h.Position) : new[] { i.Position };
+        var grid = Industries.Values.SelectMany(i => Sites(i).Select(p => (Key: ((long)Math.Floor(p.X / cell), (long)Math.Floor(p.Z / cell)), i.Id)))
+            .GroupBy(i => i.Key).ToDictionary(g => g.Key, g => g.Select(i => i.Id).Distinct().ToArray());
         foreach (var group in groups)
         {
             if (!Stations.ContainsKey(group.Key)) Stations[group.Key] = new() { Id = group.Key };
@@ -93,8 +127,8 @@ public sealed class IndustrySimulation
                     for (long x = (long)Math.Floor((Math.Min(a.X, b.X) - cell) / cell); x <= (long)Math.Floor((Math.Max(a.X, b.X) + cell) / cell); x++)
                         for (long z = (long)Math.Floor((Math.Min(a.Z, b.Z) - cell) / cell); z <= (long)Math.Floor((Math.Max(a.Z, b.Z) + cell) / cell); z++) touched.Add((x, z));
                 }
-            var candidates = touched.Where(grid.ContainsKey).SelectMany(key => grid[key]);
-            Connections[group.Key] = candidates.Where(id => group.Any(p => DistanceTo(p.Points, Industries[id].Position) <= cell)).Order(StringComparer.Ordinal).ToList();
+            var candidates = touched.Where(grid.ContainsKey).SelectMany(key => grid[key]).Distinct();
+            Connections[group.Key] = candidates.Where(id => group.Any(p => Sites(Industries[id]).Any(site => DistanceTo(p.Points, site) <= cell))).Order(StringComparer.Ordinal).ToList();
         }
         _industryStations.Clear();
         foreach (var (station, ids) in Connections.OrderBy(p => p.Key))
@@ -132,7 +166,30 @@ public sealed class IndustrySimulation
             }
         foreach (var industry in Industries.Values.OrderBy(i => i.Id, StringComparer.Ordinal))
         {
-            var type = Catalog.Types[industry.Type]; double time = seconds;
+            var type = Catalog.Types[industry.Type];
+            if (type.Town is { } town)
+            {
+                double consumed = Math.Min(Stock(industry.Inputs, CargoTypes.ConstructionMaterialsId), industry.Population * town.ConsumptionPerResidentPerSecond * seconds);
+                if (industry.Population < town.MaximumPopulation)
+                {
+                    consumed = Math.Min(consumed, Math.Max(0, (town.MaximumPopulation - industry.Population - industry.ConstructionProgress) * town.MaterialsPerResident));
+                    int target = industry.Population + (int)Math.Floor(industry.ConstructionProgress + consumed / town.MaterialsPerResident + 1e-9);
+                    if (target > industry.Population && TownGrowth.NeedsGrowth(industry, target))
+                    {
+                        if (GrowTown != null) GrowTown(industry, target); else TownGrowth.Ensure(industry, target);
+                        // Keep materials in storage when the town cannot find a legal plot.
+                        consumed = Math.Min(consumed, Math.Max(0, ((industry.Town?.ResidentialCapacity ?? 0) - industry.Population - industry.ConstructionProgress) * town.MaterialsPerResident));
+                    }
+                    industry.ConstructionProgress += consumed / town.MaterialsPerResident;
+                    int residents = (int)Math.Floor(industry.ConstructionProgress + 1e-9);
+                    industry.Population += residents; industry.ConstructionProgress = Math.Max(0, industry.ConstructionProgress - residents);
+                }
+                AddStock(industry.Inputs, CargoTypes.ConstructionMaterialsId, -consumed);
+                AddStock(industry.Consumed, CargoTypes.ConstructionMaterialsId, consumed);
+                industry.Town?.AssignResidents(industry.Population);
+                continue;
+            }
+            double time = seconds;
             foreach (var (cargo, rate) in type.Inputs) time = Math.Min(time, Stock(industry.Inputs, cargo) / rate);
             foreach (var (cargo, rate) in type.Outputs) time = Math.Min(time, Math.Max(0, type.OutputStorage[cargo] - Stock(industry.Outputs, cargo)) / rate);
             foreach (var (cargo, rate) in type.Inputs) AddStock(industry.Inputs, cargo, -time * rate);
@@ -158,8 +215,8 @@ public sealed class IndustrySimulation
         double pending = consumers.SelectMany(i => _industryStations.GetValueOrDefault(i.Id) ?? Enumerable.Empty<int>()).Distinct().Sum(id => Stock(Stations[id].Inbound, cargo));
         return Math.Max(0, Math.Min(space - pending, Catalog.StationCapacities.GetValueOrDefault(cargo) - Stock(storage.Inbound, cargo)));
     }
-    public void EndVisit(int train) => _visits.Remove(train);
-    public void ClearVisits() => _visits.Clear();
+    public void EndVisit(int train) { _visits.Remove(train); ServiceMessages.Remove(train); }
+    public void ClearVisits() { _visits.Clear(); ServiceMessages.Clear(); }
     public CargoVisitSave[] SaveVisits() => _visits.Select(p => new CargoVisitSave(p.Key, p.Value.Station, p.Value.Unloaded.ToArray(), new(p.Value.Credit))).ToArray();
     public void RestoreVisits(IEnumerable<CargoVisitSave> visits)
     { _visits.Clear(); foreach (var visit in visits) _visits[visit.Train] = (visit.Station, new(visit.Unloaded), new(visit.Credit)); }
@@ -174,10 +231,16 @@ public sealed class IndustrySimulation
             if (order.Kind == TrainOrderKind.FullLoad) { preference = order.Cargo; break; }
             if (n > 0 && order.Kind is TrainOrderKind.Station or TrainOrderKind.Waypoint) break;
         }
+        ServiceMessages.Remove(train.Id);
         bool busy = false;
         for (int i = 0; i < train.Items.Count; i++)
         {
-            var item = train.Items[i]; if (item.Definition.Cargo is not { } hold || !atPlatform(i)) continue;
+            var item = train.Items[i]; if (item.Definition.Cargo is not { } hold) continue;
+            if (!atPlatform(i))
+            {
+                if (item.Cargo != null) ServiceMessages[train.Id] = "Loaded cars are outside this station's platforms";
+                continue;
+            }
             if (item.Cargo is { } load && Connected(station).Any(n => Catalog.Types[n.Type].Inputs.ContainsKey(load.Type)))
             {
                 visit.Unloaded.Add(item.Id);
@@ -185,18 +248,25 @@ public sealed class IndustrySimulation
                 double allowance = rate * seconds;
                 if (CargoTypes.Get(load.Type).Discrete)
                 { visit.Credit[item.Id] = Math.Min(Math.Max(1, rate), visit.Credit.GetValueOrDefault(item.Id) + allowance); allowance = Math.Floor(visit.Credit[item.Id]); }
-                double moved = Math.Min(load.Quantity, Math.Min(AcceptingSpace(station, load.Type), allowance));
+                double space = AcceptingSpace(station, load.Type);
+                double moved = Math.Min(load.Quantity, Math.Min(AlwaysAccept ? double.PositiveInfinity : space, allowance));
                 if (CargoTypes.Get(load.Type).Discrete) moved = Math.Floor(moved);
                 if (moved > 1e-9)
                 {
-                    AddStock(storage.Inbound, load.Type, moved);
+                    double stored = Math.Min(space, moved);
+                    AddStock(storage.Inbound, load.Type, stored);
+                    AddStock(storage.Delivered, load.Type, moved);
+                    AddStock(storage.Discarded, load.Type, moved - stored);
                     if (CargoTypes.Get(load.Type).Discrete) visit.Credit[item.Id] -= moved;
                     train.Items[i] = item with { Cargo = load.Quantity - moved <= 1e-9 ? null : load with { Quantity = load.Quantity - moved } }; busy = true;
                 }
-                else if (CargoTypes.Get(load.Type).Discrete && load.Quantity >= 1 && AcceptingSpace(station, load.Type) >= 1 && rate > 0) busy = true;
+                else if (CargoTypes.Get(load.Type).Discrete && load.Quantity >= 1 && (AlwaysAccept || space >= 1) && rate > 0) busy = true;
+                if (!AlwaysAccept && space <= 1e-9) ServiceMessages[train.Id] = "No storage available for " + CargoTypes.Get(load.Type).Name;
                 continue;
             }
+            if (item.Cargo is { } retained) ServiceMessages[train.Id] = "Station does not accept " + CargoTypes.Get(retained.Type).Name;
             if (visit.Unloaded.Contains(item.Id)) continue;
+            if (train.Orders.Current?.Kind == TrainOrderKind.Empty) continue;
             string? cargo = item.Cargo?.Type ?? item.CargoAssignment ?? (preference != null && hold.Accepts(preference) ? preference : null);
             if (cargo == null) cargo = hold.AcceptedTypes.FirstOrDefault(c => Stock(storage.Outbound, c) > 1e-9);
             if (cargo == null || !hold.Accepts(cargo)) continue;

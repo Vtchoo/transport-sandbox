@@ -18,7 +18,7 @@ public static class AptPChecks
             foreach (string id in AptPModels.Ids)
             {
                 var d = catalog.Get(id);
-                check(d.AiCreated && d.Tilt != null && d.Models.Keys.SequenceEqual(new[] { 1435 }), id + " is tagged AI, standard gauge and tilt-capable");
+                check(!d.AiCreated && d.Tilt != null && d.Models.Keys.SequenceEqual(new[] { 1435 }), id + " has no human-equivalent restriction, uses standard gauge and supports tilt");
                 check((d.Physics.PowerW > 0) == (id == AptPModels.Motor), id + " has the correct traction role");
                 using var scene = GD.Load<PackedScene>(d.Models[1435]); var root = scene.Instantiate<Node3D>();
                 check(root.GetNodeOrNull<Node3D>("body") != null && root.GetNodeOrNull<Node3D>("bogie_0") != null

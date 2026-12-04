@@ -1,0 +1,85 @@
+[gd_scene load_steps=10 format=3]
+
+
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.22, 0.25, 0.24, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="mesh0"]
+size = Vector3(2.1, 0.22, 0.5)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh2"]
+size = Vector3(0.2, 0.35, 2.5)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="mesh3"]
+size = Vector3(0.2, 0.35, 2.5)
+material = SubResource("mat0")
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.38, 0.41, 0.4, 1)
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="mesh4"]
+top_radius = 0.46
+bottom_radius = 0.46
+height = 0.15
+radial_segments = 16
+material = SubResource("mat1")
+
+[sub_resource type="CylinderMesh" id="mesh6"]
+top_radius = 0.46
+bottom_radius = 0.46
+height = 0.15
+radial_segments = 16
+material = SubResource("mat1")
+
+[sub_resource type="CylinderMesh" id="mesh7"]
+top_radius = 0.46
+bottom_radius = 0.46
+height = 0.15
+radial_segments = 16
+material = SubResource("mat1")
+
+[sub_resource type="CylinderMesh" id="mesh8"]
+top_radius = 0.46
+bottom_radius = 0.46
+height = 0.15
+radial_segments = 16
+material = SubResource("mat1")
+
+[node name="bogie" type="Node3D"]
+
+[node name="bolster" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.95, 0)
+mesh = SubResource("mesh0")
+
+[node name="frame_-1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.02, 0.65, 0)
+mesh = SubResource("mesh2")
+
+[node name="frame_1" type="MeshInstance3D" parent="."]
+position = Vector3(1.02, 0.65, 0)
+mesh = SubResource("mesh3")
+
+[node name="wheel_-1_-0.9" type="MeshInstance3D" parent="."]
+position = Vector3(-0.7925, 0.46, -0.9)
+rotation = Vector3(0, 0, 1.5707963267948966)
+mesh = SubResource("mesh4")
+
+[node name="wheel_1_-0.9" type="MeshInstance3D" parent="."]
+position = Vector3(0.7925, 0.46, -0.9)
+rotation = Vector3(0, 0, 1.5707963267948966)
+mesh = SubResource("mesh6")
+
+[node name="wheel_-1_0.9" type="MeshInstance3D" parent="."]
+position = Vector3(-0.7925, 0.46, 0.9)
+rotation = Vector3(0, 0, 1.5707963267948966)
+mesh = SubResource("mesh7")
+
+[node name="wheel_1_0.9" type="MeshInstance3D" parent="."]
+position = Vector3(0.7925, 0.46, 0.9)
+rotation = Vector3(0, 0, 1.5707963267948966)
+mesh = SubResource("mesh8")

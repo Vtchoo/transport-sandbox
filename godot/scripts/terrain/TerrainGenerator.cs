@@ -38,5 +38,5 @@ public sealed class TerrainGenerator
     }
 }
 
-public sealed record WorldSettings(string Seed = "the-long-way-home", double MountainHeight = 1800,
-    double HorizontalScale = 1, double SeaLevel = 0, string Physics = "ho");
+public sealed record WorldSettings(string Seed = "the-long-way-home", double MountainHeight = 400,
+    double HorizontalScale = 2, double SeaLevel = 0, string Physics = "ho", string CargoHandling = "finite");

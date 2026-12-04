@@ -380,7 +380,9 @@ public partial class TrackEditor : Node
                     _parallelGhostKey = key;
                     try
                     {
-                        Renderer.ShowPreviews(Network.PreviewParallel(Network.Nodes[Source], SourceSide, end, snap, (end - Network.Nodes[Source].Position).Normalized().Rotated(Vector3.Up, EndAngle)).Select(p => p.Controls).ToArray(), Network.Nodes[Source].Gauge, Support);
+                        var plan = Network.PreviewParallel(Network.Nodes[Source], SourceSide, end, snap, (end - Network.Nodes[Source].Position).Normalized().Rotated(Vector3.Up, EndAngle), validate: false);
+                        Renderer.ShowPreviews(plan.Select(p => p.Controls).ToArray(), Network.Nodes[Source].Gauge, Support, plan.Select(p => p.Error != null).ToArray());
+                        if (plan.FirstOrDefault(p => p.Error != null)?.Error is string error) Status.Text = error;
                         _parallelGhostValid = true;
                     }
                     catch (InvalidOperationException error) { _parallelGhostValid = false; Status.Text = error.Message; }

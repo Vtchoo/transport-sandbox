@@ -1,10 +1,131 @@
 {
   "catchmentRadiusM": 250,
-  "stationCapacities": { "coal": 1000, "iron-ore": 1000, "steel": 1000 },
-  "transferRates": { "coal": 2, "iron-ore": 2, "steel": 2 },
+  "stationCapacities": {
+    "coal": 1000,
+    "iron-ore": 1000,
+    "steel": 1000,
+    "stone": 1000,
+    "cement": 1000,
+    "construction-materials": 1000
+  },
+  "transferRates": {
+    "coal": 2,
+    "iron-ore": 2,
+    "steel": 2,
+    "stone": 2,
+    "cement": 2,
+    "construction-materials": 2
+  },
   "types": [
-    { "id": "coal-mine", "name": "Coal mine", "inputs": {}, "outputs": { "coal": 1 }, "inputStorage": {}, "outputStorage": { "coal": 500 } },
-    { "id": "iron-mine", "name": "Iron mine", "inputs": {}, "outputs": { "iron-ore": 1 }, "inputStorage": {}, "outputStorage": { "iron-ore": 500 } },
-    { "id": "steel-mill", "name": "Steel mill", "inputs": { "coal": 0.5, "iron-ore": 1 }, "outputs": { "steel": 0.8 }, "inputStorage": { "coal": 500, "iron-ore": 1000 }, "outputStorage": { "steel": 500 } }
+    {
+      "id": "coal-mine",
+      "name": "Coal mine",
+      "inputs": {},
+      "outputs": {
+        "coal": 1
+      },
+      "inputStorage": {},
+      "outputStorage": {
+        "coal": 500
+      }
+    },
+    {
+      "id": "iron-mine",
+      "name": "Iron mine",
+      "inputs": {},
+      "outputs": {
+        "iron-ore": 1
+      },
+      "inputStorage": {},
+      "outputStorage": {
+        "iron-ore": 500
+      }
+    },
+    {
+      "id": "steel-mill",
+      "name": "Steel mill",
+      "inputs": {
+        "coal": 0.5,
+        "iron-ore": 1
+      },
+      "outputs": {
+        "steel": 0.8
+      },
+      "inputStorage": {
+        "coal": 500,
+        "iron-ore": 1000
+      },
+      "outputStorage": {
+        "steel": 500
+      }
+    },
+    {
+      "id": "quarry",
+      "name": "Quarry",
+      "inputs": {},
+      "outputs": {
+        "stone": 1
+      },
+      "inputStorage": {},
+      "outputStorage": {
+        "stone": 500
+      }
+    },
+    {
+      "id": "cement-works",
+      "name": "Cement works",
+      "inputs": {
+        "stone": 1,
+        "coal": 0.25
+      },
+      "outputs": {
+        "cement": 1
+      },
+      "inputStorage": {
+        "stone": 1000,
+        "coal": 250
+      },
+      "outputStorage": {
+        "cement": 500
+      }
+    },
+    {
+      "id": "construction-materials-plant",
+      "name": "Construction materials plant",
+      "inputs": {
+        "cement": 0.4,
+        "stone": 0.4,
+        "steel": 0.2
+      },
+      "outputs": {
+        "construction-materials": 1
+      },
+      "inputStorage": {
+        "cement": 400,
+        "stone": 400,
+        "steel": 200
+      },
+      "outputStorage": {
+        "construction-materials": 500
+      }
+    },
+    {
+      "id": "town",
+      "name": "Town",
+      "inputs": {
+        "construction-materials": 0.1
+      },
+      "outputs": {},
+      "inputStorage": {
+        "construction-materials": 500
+      },
+      "outputStorage": {},
+      "town": {
+        "initialPopulation": 200,
+        "maximumPopulation": 5000,
+        "materialsPerResident": 0.5,
+        "consumptionPerResidentPerSecond": 0.0005
+      }
+    }
   ]
 }

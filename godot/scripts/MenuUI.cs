@@ -23,7 +23,7 @@ public partial class MenuUI : Control
     public LineEdit SeedInput = null!;
     public HSlider Relief = null!;
     public Label ReliefValue = null!;
-    public OptionButton Landform = null!, Physics = null!;
+    public OptionButton Landform = null!, Physics = null!, CargoHandling = null!;
     public Rect2 Bounds = new(0, 100, 460, 610);
     private bool _savedBounds;
     private Control _recommendedSpacer = null!;
@@ -229,7 +229,11 @@ public partial class MenuUI : Control
         Physics.AddItem("HO · responsive miniature behavior");
         Physics.AddItem("Realistic · full-scale inertia");
         fields.AddChild(Physics);
-        foreach (var selector in new[] { Landform, Physics })
+        Label("CARGO UNLOADING", fields, 9, "c0cbbd");
+        CargoHandling = new(); CargoHandling.AddItem("Locomotion-style: always accept deliveries"); CargoHandling.AddItem("Finite storage: refuse deliveries when full");
+        CargoHandling.TooltipText = "Locomotion-style discards accepted overflow. Finite storage keeps undelivered cargo aboard.";
+        fields.AddChild(CargoHandling);
+        foreach (var selector in new[] { Landform, Physics, CargoHandling })
         {
             UiSkin.Selector(selector);
         }
@@ -295,9 +299,9 @@ public partial class MenuUI : Control
     public WorldSettings ChosenSettings()
     {
         if (!Custom.ButtonPressed)
-            return new();
+            return new(CargoHandling: "locomotion");
         string seed = SeedInput.Text.Trim();
-        return new(seed.Length == 0 ? "the-long-way-home" : seed, Relief.Value, Scales[Landform.Selected], 0, Physics.Selected == 1 ? "realistic" : "ho");
+        return new(seed.Length == 0 ? "the-long-way-home" : seed, Relief.Value, Scales[Landform.Selected], 0, Physics.Selected == 1 ? "realistic" : "ho", CargoHandling.Selected == 1 ? "finite" : "locomotion");
     }
     private void Start()
     {
@@ -318,6 +322,7 @@ public partial class MenuUI : Control
         int index = Array.IndexOf(Scales, config.GetValue("world", "horizontalScale", 1.0).AsDouble());
         Landform.Select(index >= 0 ? index : 1);
         Physics.Select(config.GetValue("world", "physics", "ho").AsString() == "realistic" ? 1 : 0);
+        CargoHandling.Select(config.GetValue("world", "cargoHandling", "locomotion").AsString() == "finite" ? 1 : 0);
         if (config.HasSectionKey("window", "bounds"))
         {
             Bounds = config.GetValue("window", "bounds").AsRect2();
@@ -337,6 +342,7 @@ public partial class MenuUI : Control
             config.SetValue("world", "horizontalScale", settings.HorizontalScale);
             config.SetValue("world", "seaLevel", settings.SeaLevel);
             config.SetValue("world", "physics", settings.Physics);
+            config.SetValue("world", "cargoHandling", settings.CargoHandling);
         }
         config.Save(SettingsFile);
     }

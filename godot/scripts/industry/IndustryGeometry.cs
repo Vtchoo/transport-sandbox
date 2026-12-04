@@ -12,15 +12,43 @@ public static class IndustryGeometry
         if (!Materials.TryGetValue(color, out var material)) Materials[color] = material = new() { AlbedoColor = new(color), Roughness = .9f };
         return material;
     }
-    public static Node3D Create(string type)
+    public static Node3D Create(string type, int population = 200)
     {
+        if (type == "town")
+        {
+            var town = new IndustryState { Id = "town-preview", Type = "town", Population = population };
+            TownGrowth.Ensure(town, population); return TownGeometry.Create(town);
+        }
         var root = new Node3D();
         void Box(string name, Vector3 size, Vector3 position, string color)
             => root.AddChild(new MeshInstance3D { Name = name, Mesh = new BoxMesh { Size = size }, MaterialOverride = Material(color), Position = position });
         void Stack(float x, float z, float height)
             => root.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 1.8f, BottomRadius = 2.5f, Height = height, RadialSegments = 12 }, MaterialOverride = Material("725f4c"), Position = new(x, height / 2, z) });
         Box("foundation", new(70, 2, 65), new(0, -1, 0), "68675a");
-        if (type == "steel-mill")
+        if (type == "quarry")
+        {
+            Box("crusher", new(16, 12, 20), new(-17, 6, -13), "9b9884");
+            Box("conveyor", new(32, 2, 4), new(0, 8, -13), "4a5550");
+            for (int i = 0; i < 3; i++) root.AddChild(new MeshInstance3D { Name = "stone_pile_" + i,
+                Mesh = new CylinderMesh { TopRadius = 1, BottomRadius = 9, Height = 6, RadialSegments = 10 },
+                MaterialOverride = Material("9c9d91"), Position = new(14, 3, -15 + i * 17) });
+        }
+        else if (type == "cement-works")
+        {
+            Box("kiln_house", new(32, 12, 20), new(-12, 6, 0), "b2afa0");
+            Box("kiln", new(40, 5, 6), new(0, 5, -20), "797d78");
+            for (int i = 0; i < 3; i++) root.AddChild(new MeshInstance3D { Name = "cement_silo_" + i,
+                Mesh = new CylinderMesh { TopRadius = 4, BottomRadius = 4, Height = 24, RadialSegments = 16 },
+                MaterialOverride = Material("c7c5b4"), Position = new(10 + i * 10, 12, 10) });
+            Stack(-20, -20, 32);
+        }
+        else if (type == "construction-materials-plant")
+        {
+            Box("factory", new(38, 14, 28), new(-6, 7, -8), "8c9c8e");
+            Box("roof", new(40, 1, 30), new(-6, 14.5f, -8), "58675e");
+            for (int i = 0; i < 6; i++) Box("pallet_" + i, new(8, 2, 6), new(-20 + i % 3 * 16, 1, 18 + i / 3 * 8), "b6ad91");
+        }
+        else if (type == "steel-mill")
         {
             Box("mill", new(38, 18, 28), new(-7, 9, 0), "78634d");
             Box("roof", new(40, 1, 30), new(-7, 18.5f, 0), "535d59");

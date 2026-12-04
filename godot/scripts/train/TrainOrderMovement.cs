@@ -152,6 +152,16 @@ public partial class TrainEditor
             orders.ServicingStation = false; orders.Advance(); parked.Journey = null;
             return (true, 0);
         }
+        if (order.Kind == TrainOrderKind.Empty)
+        {
+            parked.Journey = null;
+            if (orders.ServiceStation == 0) { orders.Status = "Wait until empty needs a preceding station order"; return (true, 0); }
+            ServiceStation?.Invoke(train, orders.ServiceStation, dt);
+            bool empty = train.Items.All(i => i.Cargo == null);
+            orders.Status = CargoServiceStatus?.Invoke(train.Id) ?? "Waiting until empty";
+            if (empty) orders.Advance();
+            return (true, 0);
+        }
         if (order.Kind == TrainOrderKind.FullLoad)
         {
             parked.Journey = null;

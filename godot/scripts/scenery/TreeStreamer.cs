@@ -9,6 +9,11 @@ using TransportSandbox.Terrain;
 
 namespace TransportSandbox;
 
+public readonly record struct TreeExclusion(double MinX, double MinZ, double MaxX, double MaxZ)
+{
+    public bool Contains(double x, double z) => x >= MinX && x <= MaxX && z >= MinZ && z <= MaxZ;
+}
+
 /// <summary>Retains uploaded trees across terrain LODs; prepares immutable data off-thread and budgets scene work.</summary>
 public sealed class TreeStreamer : IDisposable
 {
@@ -19,6 +24,7 @@ public sealed class TreeStreamer : IDisposable
         public TreeData[] Natural = Array.Empty<TreeData>();
         public PreparedTrees? NaturalPrepared, Ready;
         public EarthworkField? Field;
+        public TreeExclusion[] Exclusions = Array.Empty<TreeExclusion>();
         public long Version, VisualVersion, Used;
         public bool Dirty;
         public long Bytes;
@@ -60,12 +66,13 @@ public sealed class TreeStreamer : IDisposable
         _sampler = sampler;
         parent.AddChild(_cacheRoot);
     }
-    public void Activate(Vector2I key, Node3D holder, TreeData[] natural, PreparedTrees? prepared, EarthworkField? field, bool hidden)
+    public void Activate(Vector2I key, Node3D holder, TreeData[] natural, PreparedTrees? prepared, EarthworkField? field, bool hidden, TreeExclusion[]? exclusions = null)
     {
         if (!_entries.TryGetValue(key, out var entry))
             _entries[key] = entry = new();
         bool same = ReferenceEquals(entry.Natural, natural) || entry.Natural.AsSpan().SequenceEqual(natural);
-        bool changed = !same || !ReferenceEquals(entry.Field, field);
+        exclusions ??= Array.Empty<TreeExclusion>();
+        bool changed = !same || !ReferenceEquals(entry.Field, field) || !entry.Exclusions.AsSpan().SequenceEqual(exclusions);
         entry.Holder = holder;
         entry.Used = ++_clock;
         if (changed)
@@ -75,6 +82,7 @@ public sealed class TreeStreamer : IDisposable
             entry.NaturalPrepared = prepared;
             entry.Bytes = prepared?.EstimatedBytes ?? natural.LongLength * 28;
             entry.Field = field;
+            entry.Exclusions = exclusions;
             entry.Dirty = true;
             entry.Ready = null;
         }
@@ -88,7 +96,7 @@ public sealed class TreeStreamer : IDisposable
                 Reuses++;
             Committed?.Invoke(key, entry.Visual.Source);
         }
-        if (entry.Dirty && field == null && prepared != null)
+        if (entry.Dirty && field == null && exclusions.Length == 0 && prepared != null)
         {
             entry.Ready = prepared;
             entry.Dirty = false;
@@ -169,18 +177,19 @@ public sealed class TreeStreamer : IDisposable
             var natural = entry.Natural;
             var prepared = entry.NaturalPrepared;
             var field = entry.Field;
+            var exclusions = entry.Exclusions;
             var token = _shutdown.Token;
             entry.Dirty = false;
             _jobs.Add(new(key, entry.Version, Task.Run(() =>
             {
                 token.ThrowIfCancellationRequested();
-                if (field == null)
+                if (field == null && exclusions.Length == 0)
                     return prepared ?? TreeScenery.Prepare(natural);
                 var filtered = natural.Where(tree =>
                 {
                     token.ThrowIfCancellationRequested();
                     var point = Vegetation.WorldPosition(_sampler, key.X, key.Y, tree.X, tree.Z);
-                    return !field.ClearsTree(point.X, point.Z, tree.Y);
+                    return field?.ClearsTree(point.X, point.Z, tree.Y) != true && !exclusions.Any(r => r.Contains(point.X, point.Z));
                 }).ToArray();
                 return prepared != null && filtered.Length == natural.Length ? prepared : TreeScenery.Prepare(filtered);
             }, token)));

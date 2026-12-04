@@ -9,8 +9,8 @@ public partial class TrainEditor
     public long DetourReplanAttempts { get; private set; }
     public long DetourReplans { get; private set; }
     private int _detourBudget;
-    private int _stationTargetRevision = -1;
-    private readonly System.Collections.Generic.Dictionary<int, System.Collections.Generic.Dictionary<int, double>> _stationTargets = new();
+    private int _detourTargetRevision = -1;
+    private readonly System.Collections.Generic.Dictionary<(TrainOrderKind Kind, int Target), System.Collections.Generic.Dictionary<int, double>> _detourTargets = new();
     private bool TryTrafficDetour(ParkedTrain parked, TrainConsist train, SignalLimit blocked, double lookahead)
     {
         using var probe = FrameProbe.Measure("detours");
@@ -21,27 +21,29 @@ public partial class TrainEditor
         var input = new SignalTrain(train.Id, route, parked.Position, train.Length, train.TravelDirection);
         var journey = parked.Journey;
         double stop = journey?.Distance ?? double.PositiveInfinity;
-        if (journey != null && train.Orders.Current is { Kind: TrainOrderKind.Station } order)
+        if (journey != null && train.Orders.Current is { Kind: TrainOrderKind.Station or TrainOrderKind.Waypoint } order)
         {
-            if (_stationTargetRevision != _revision) { _stationTargets.Clear(); _stationTargetRevision = _revision; }
-            if (!_stationTargets.TryGetValue(order.Target, out var targets)) _stationTargets[order.Target] = targets = OrderTargets(order);
+            if (_detourTargetRevision != _revision) { _detourTargets.Clear(); _detourTargetRevision = _revision; }
+            var key = (order.Kind, order.Target);
+            if (!_detourTargets.TryGetValue(key, out var targets)) _detourTargets[key] = targets = OrderTargets(order);
             var before = route.Copy().Trace(route.Sample(parked.Position, train.TravelDirection * train.Length / 2).Position,
                 train.TravelDirection, Math.Min(stop, RailDetourSearch.MaxDistance)).Take(RailDetourSearch.MaxOriginalLegs)
                 .Select(span => RailRouter.StateId(span.Edge.Id, span.Direction)).ToArray();
-            var platform = Detours.FindStation(Network, Placement, input, targets, stop, train.Orders.RoutingPolicy,
+            var destination = Detours.FindDestination(Network, Placement, input, targets, stop, train.Orders.RoutingPolicy,
                 edge => Interlocking.DetourEdgeClear(edge, train.Id),
                 alternative => Interlocking.CanDetour(train.Id, before, alternative.States)
-                    && Interlocking.Limit(input with { Route = alternative.Route }, lookahead, commit: false, stopDistance: alternative.Distance).Distance > blocked.Distance + 1,
+                    && Interlocking.Limit(input with { Route = alternative.Route }, lookahead, commit: false,
+                        stopDistance: order.Kind == TrainOrderKind.Station ? alternative.Distance : double.PositiveInfinity).Distance > blocked.Distance + 1,
                 _pathfinder.ConflictCount);
-            if (platform != null)
+            if (destination != null)
             {
                 var leading = route.Copy().Sample(parked.Position, train.TravelDirection * train.Length / 2).Position;
-                platform.Route.MarkDetour(leading, train.TravelDirection, before, platform.States);
-                parked.Route = platform.Route; journey.Distance = platform.Distance; journey.TargetPosition = platform.Target;
-                journey.Dependencies.Clear(); journey.Dependencies.UnionWith(platform.States.Select(state => state / 2));
-                ReplanDetour(parked, train, before, platform.States, lookahead);
+                destination.Route.MarkDetour(leading, train.TravelDirection, before, destination.States);
+                parked.Route = destination.Route; journey.Distance = destination.Distance; journey.TargetPosition = destination.Target;
+                journey.Dependencies.Clear(); journey.Dependencies.UnionWith(destination.States.Select(state => state / 2));
+                ReplanDetour(parked, train, before, destination.States, lookahead);
                 Interlocking.ReleasePending(train.Id);
-                train.Orders.Status = "Taking a clear station approach";
+                train.Orders.Status = order.Kind == TrainOrderKind.Station ? "Taking a clear station approach" : "Taking a clear waypoint approach";
                 return true;
             }
             if (_detourBudget <= 0) return false;

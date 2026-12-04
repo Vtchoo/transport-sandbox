@@ -792,7 +792,8 @@
 	"cargo": {
 	  "capacities": {
 		"coal": 70,
-		"iron-ore": 70
+		"iron-ore": 70,
+		"stone": 70
 	  },
 	  "visual": {
 		"bottomY": 1.92,
@@ -963,7 +964,7 @@
   {
     "id": "br-apt-p-dts",
     "name": "APT-P driving trailer second",
-    "aiCreated": true,
+    "aiCreated": false,
     "kind": "coach",
     "length": 21.44,
     "width": 2.72,
@@ -1013,7 +1014,7 @@
   {
     "id": "br-apt-p-ts",
     "name": "APT-P trailer second",
-    "aiCreated": true,
+    "aiCreated": false,
     "kind": "coach",
     "length": 21,
     "width": 2.72,
@@ -1065,7 +1066,7 @@
   {
     "id": "br-apt-p-trsb",
     "name": "APT-P restaurant/buffet second",
-    "aiCreated": true,
+    "aiCreated": false,
     "kind": "coach",
     "length": 21,
     "width": 2.72,
@@ -1117,7 +1118,7 @@
   {
     "id": "br-apt-p-tu",
     "name": "APT-P unclassified trailer",
-    "aiCreated": true,
+    "aiCreated": false,
     "kind": "coach",
     "length": 21,
     "width": 2.72,
@@ -1169,7 +1170,7 @@
   {
     "id": "br-apt-p-tf",
     "name": "APT-P trailer first",
-    "aiCreated": true,
+    "aiCreated": false,
     "kind": "coach",
     "length": 21,
     "width": 2.72,
@@ -1221,7 +1222,7 @@
   {
     "id": "br-apt-p-tbf",
     "name": "APT-P brake trailer first",
-    "aiCreated": true,
+    "aiCreated": false,
     "kind": "coach",
     "length": 21.1,
     "width": 2.72,
@@ -1272,7 +1273,7 @@
   {
     "id": "br-apt-p-motor",
     "name": "APT-P non-driving motor",
-    "aiCreated": true,
+    "aiCreated": false,
     "kind": "locomotive",
     "length": 20.4,
     "width": 2.72,
@@ -1323,5 +1324,69 @@
         }
       ]
     }
+  },
+  {
+    "kind": "freight",
+    "length": 14.5,
+    "width": 3.25,
+    "bogieCenters": 9.6,
+    "gauges": [
+      1435
+    ],
+    "exhausts": [],
+    "id": "flatcar",
+    "name": "Generic flatcar",
+    "height": 2.5,
+    "physics": {
+      "massKg": 21000,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 27.777777778
+    },
+    "models": {
+      "1435": "res://assets/vehicles/freight/flatcar-1435.tscn"
+    },
+    "cargo": {
+      "capacities": {
+        "steel": 60,
+        "construction-materials": 60
+      },
+      "visual": {
+        "bottomY": 1.32,
+        "topY": 2.35,
+        "bottomWidth": 2.5,
+        "topWidth": 2.5,
+        "length": 11.5
+      }
+    },
+    "thumbnail": "res://assets/vehicles/thumbnails/flatcar.svg"
+  },
+  {
+    "kind": "freight",
+    "length": 14.5,
+    "width": 3.25,
+    "bogieCenters": 9.6,
+    "gauges": [
+      1435
+    ],
+    "exhausts": [],
+    "id": "covered-hopper",
+    "name": "Generic cement hopper",
+    "height": 4,
+    "physics": {
+      "massKg": 24000,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 27.777777778
+    },
+    "models": {
+      "1435": "res://assets/vehicles/freight/covered-hopper-1435.tscn"
+    },
+    "cargo": {
+      "capacities": {
+        "cement": 60
+      }
+    },
+    "thumbnail": "res://assets/vehicles/thumbnails/covered-hopper.svg"
   }
 ]

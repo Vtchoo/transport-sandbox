@@ -10,6 +10,7 @@ namespace TransportSandbox;
 public partial class IndustryWorld : Node3D
 {
     public TerrainGenerator Generator = null!;
+    public TerrainWorld? Terrain;
     public TrackNetwork Network = null!;
     public WorldCamera Camera = null!;
     public TrackEditor TrackEditor = null!;
@@ -22,9 +23,10 @@ public partial class IndustryWorld : Node3D
     public readonly Dictionary<string, GameWindow> Views = new();
     public GameWindow ListWindow = null!;
     private VBoxContainer _list = null!;
-    private readonly Dictionary<string, Label> _details = new();
+    internal readonly Dictionary<string, IndustryWindow> DetailViews = new();
     private readonly Dictionary<string, Camera3D> _viewCameras = new();
     private readonly Dictionary<string, Node3D> _visuals = new();
+    private readonly Dictionary<string, int> _visualStages = new();
     private IndustryOverlay _overlay = null!;
     private PointerMessage _message = null!;
     private Task<IndustryState[]>? _generation;
@@ -35,6 +37,12 @@ public partial class IndustryWorld : Node3D
     private TrackVector? _previewPoint;
     private double _tick, _refresh;
     private bool _connectionsDirty = true;
+    private readonly Dictionary<int, (TrackVector[] Controls, TrackVector[] Points)> _townRails = new();
+    private readonly Dictionary<string, double> _townRetry = new();
+    private double _townClock;
+    private bool _townRailsDirty = true;
+    private bool _sceneryDirty;
+    private int _scenerySites = -1;
     private readonly Dictionary<int, (int Station, TrackVector[] Controls, StationPolyline Line)> _platformCache = new();
     public bool Placing => _placing != null;
     public const float DrawDistance = 3500;
@@ -42,11 +50,13 @@ public partial class IndustryWorld : Node3D
     internal bool HasWorldVisual(string id) => _visuals.ContainsKey(id);
     public override void _Ready()
     {
-        Simulation ??= new(IndustryCatalog.Load());
+        Simulation ??= new(IndustryCatalog.Load(), Generator.Settings.CargoHandling);
+        Simulation.GrowTown = GrowTown;
         Network.Changed += Changed; Network.Space.Rebased += Rebased;
         Trains.ServiceStation = Service;
         Trains.EndCargoVisit = Simulation.EndVisit;
-        ListWindow = Windows.Create("Industries", WindowPlacement.Center, new(470, 460));
+        Trains.CargoServiceStatus = id => Simulation.ServiceMessages.GetValueOrDefault(id);
+        ListWindow = Windows.Create("Industries and towns", WindowPlacement.Center, new(470, 460));
         var placement = new HFlowContainer(); ListWindow.Body.AddChild(placement);
         foreach (var type in Simulation.Catalog.Types.Values)
         {
@@ -62,7 +72,35 @@ public partial class IndustryWorld : Node3D
         Windows.StackingChanged += ActiveTool;
         RefreshList();
     }
-    private void Changed() => _connectionsDirty = true;
+    private void Changed() { _connectionsDirty = true; _townRailsDirty = true; _townRetry.Clear(); }
+    private bool GrowTown(IndustryState town, int population)
+    {
+        if (_townRetry.GetValueOrDefault(town.Id) > _townClock) return false;
+        if (_townRailsDirty)
+        {
+            foreach (var edge in Network.Edges.Values)
+            {
+                var controls = Network.WorldControls(edge);
+                if (!_townRails.TryGetValue(edge.Id, out var cached) || !cached.Controls.AsSpan().SequenceEqual(controls))
+                {
+                    var curve = new TrackCurve(controls); int steps = Math.Max(1, (int)Math.Ceiling(curve.Length / 8));
+                    _townRails[edge.Id] = (controls, Enumerable.Range(0, steps + 1).Select(i => curve.PointAt((double)i / steps)).ToArray());
+                }
+            }
+            foreach (int id in _townRails.Keys.Where(id => !Network.Edges.ContainsKey(id)).ToArray()) _townRails.Remove(id);
+            _townRailsDirty = false;
+        }
+        var rails = _townRails.Values.Select(r => r.Points).Where(points => points.Any(p => Math.Abs(p.X - town.Position.X) < 720 && Math.Abs(p.Z - town.Position.Z) < 720)).ToArray();
+        var sites = Simulation.Industries.Values.Where(i => i.Id != town.Id && Math.Abs(i.Position.X - town.Position.X) < 800 && Math.Abs(i.Position.Z - town.Position.Z) < 800).ToArray();
+        bool Clear(TrackVector p, double radius) => !rails.Any(r => IndustrySimulation.DistanceTo(r, p) < radius + 8)
+            && !sites.Any(i => i.Type == "town" ? i.Town?.Buildings.Any(b => Math.Abs(p.X - b.Position.X) < radius + 9 && Math.Abs(p.Z - b.Position.Z) < radius + 9) == true
+                : Math.Abs(p.X - i.Position.X) < radius + 42 && Math.Abs(p.Z - i.Position.Z) < radius + 40);
+        int revision = town.Town?.Revision ?? 0;
+        bool result = TownGrowth.Ensure(town, population, Generator.HeightWorld, Clear, Generator.SeaLevel);
+        if ((town.Town?.Revision ?? 0) != revision) { _connectionsDirty = true; _sceneryDirty = true; }
+        if (!result) _townRetry[town.Id] = _townClock + 30;
+        return result;
+    }
     private void Rebased(TrackVector shift)
     {
         foreach (var (id, visual) in _visuals) visual.Position = Network.Space.ToLocal(Simulation.Industries[id].Position);
@@ -75,7 +113,8 @@ public partial class IndustryWorld : Node3D
     {
         Network.Changed -= Changed; Network.Space.Rebased -= Rebased; TrackEditor.EnabledChanged -= TrackMode;
         Windows.StackingChanged -= ActiveTool;
-        Trains.ServiceStation = null; Trains.EndCargoVisit = null;
+        Trains.ServiceStation = null; Trains.EndCargoVisit = null; Trains.CargoServiceStatus = null;
+        Simulation.GrowTown = null;
         if (IsInstanceValid(_overlay)) _overlay.QueueFree();
         if (IsInstanceValid(_message)) _message.QueueFree();
     }
@@ -84,11 +123,11 @@ public partial class IndustryWorld : Node3D
     {
         if (!ListWindow.Visible) return;
         foreach (var child in _list.GetChildren()) { _list.RemoveChild(child); child.QueueFree(); }
-        UiSkin.Label(_list, $"{Simulation.Industries.Count} discovered industries", 11);
+        UiSkin.Label(_list, $"{Simulation.Industries.Count} discovered industries and towns", 11);
         foreach (var industry in Simulation.Industries.Values.OrderBy(i => i.Type).ThenBy(i => i.Id, StringComparer.Ordinal))
         {
             var p = industry.Position;
-            var button = new Button { Text = $"{Simulation.Catalog.Types[industry.Type].Name}  |  X {p.X:F0}, Z {p.Z:F0}", Alignment = HorizontalAlignment.Left, ClipText = true, TooltipText = industry.Id };
+            var button = new Button { Text = $"{DisplayName(industry)}  |  X {p.X:F0}, Z {p.Z:F0}", Alignment = HorizontalAlignment.Left, ClipText = true, TooltipText = industry.Id };
             UiSkin.Button(button); _list.AddChild(button); button.Pressed += () => OpenIndustry(industry.Id);
         }
     }
@@ -98,23 +137,13 @@ public partial class IndustryWorld : Node3D
         CancelPlacement(); TrackEditor.SetEnabled(false); Trains.CancelPlacement(); TrainUI.CancelOrderPicking();
         if (!Views.TryGetValue(id, out var window))
         {
-            window = Windows.Create(Simulation.Catalog.Types[industry.Type].Name, WindowPlacement.Center, new(450, 460)); Views[id] = window;
-            // Share the live world, just like placed-train and station viewports.
-            var container = new SubViewportContainer { Stretch = true, CustomMinimumSize = new(0, 195), MouseFilter = Control.MouseFilterEnum.Ignore };
-            window.Body.AddChild(container);
-            var viewport = new SubViewport { Size = new(400, 220), World3D = GetWorld3D(), HandleInputLocally = false, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled }; container.AddChild(viewport);
-            var camera = new Camera3D { Current = true, Fov = 42, Near = .1f, Far = 250 }; viewport.AddChild(camera);
-            Trains.RenderViews?.Register(camera, () => window.Visible && !window.IsCollapsed, () => camera.Far);
-            _viewCameras[id] = camera;
+            window = Windows.Create(DisplayName(industry), WindowPlacement.Center, new(450, 460)); Views[id] = window;
+            var view = new IndustryWindow(window, GetWorld3D(), () => Camera.GoTo(industry.Position), station => TrackEditor.Stations.Open(station));
+            DetailViews[id] = view;
+            Trains.RenderViews?.Register(view.Camera, () => view.Viewing, () => view.Camera.Far);
+            _viewCameras[id] = view.Camera;
+            view.Changed += () => { UpdateViewCamera(id); SyncVisuals(); };
             UpdateViewCamera(id);
-            var tools = new HBoxContainer(); window.Body.AddChild(tools);
-            var go = new GameButton(); go.SetContent("Go to", "waypoint", "Move the world camera to this industry"); tools.AddChild(go); go.Pressed += () => Camera.GoTo(industry.Position);
-            _details[id] = UiSkin.Label(window.Body, "", 11); _details[id].AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            window.StateChanged += () =>
-            {
-                viewport.RenderTargetUpdateMode = window.Visible && !window.IsCollapsed ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
-                UpdateViewCamera(id); SyncVisuals();
-            };
         }
         RefreshDetails(id); UpdateViewCamera(id); window.Open();
     }
@@ -122,20 +151,15 @@ public partial class IndustryWorld : Node3D
     {
         if (!_viewCameras.TryGetValue(id, out var camera) || !Simulation.Industries.TryGetValue(id, out var industry)) return;
         var location = Network.Space.ToLocal(industry.Position);
-        camera.Position = location + new Vector3(86, 65, 95);
+        float scale = industry.Type == "town" ? (float)Math.Max(1, TownGeometry.Radius(industry) / 45) : 1;
+        camera.Far = Math.Max(250, 350 * scale);
+        camera.Position = location + new Vector3(86, 65, 95) * scale;
         camera.LookAt(location + new Vector3(0, 6, 0), Vector3.Up);
     }
+    public string DisplayName(IndustryState state) => state.Type == "town" ? state.Name : Simulation.Catalog.Types[state.Type].Name;
     private void RefreshDetails(string id)
     {
-        var industry = Simulation.Industries[id]; var type = Simulation.Catalog.Types[industry.Type];
-        string Storage(Dictionary<string, double> values, Dictionary<string, double> capacity) => string.Join("\n", capacity.Select(c => $"{CargoTypes.Get(c.Key).Name}: {CargoTypes.Get(c.Key).FormatQuantity(IndustrySimulation.Stock(values, c.Key))}/{CargoTypes.Get(c.Key).FormatAmount(c.Value)}"));
-        bool waiting = type.Inputs.Any(c => IndustrySimulation.Stock(industry.Inputs, c.Key) < c.Value * .25);
-        bool full = type.OutputStorage.Any(c => IndustrySimulation.Stock(industry.Outputs, c.Key) >= c.Value - 1e-8);
-        string stations = string.Join(", ", Simulation.Connections.Where(c => c.Value.Contains(id)).Select(c => $"Station {c.Key}"));
-        _details[id].Text = $"X {industry.Position.X:F0}, Y {industry.Position.Y:F0}, Z {industry.Position.Z:F0}\n" + (waiting ? "Waiting for inputs" : full ? "Output storage full" : "Producing")
-            + (type.Inputs.Count > 0 ? "\nInputs:\n" + Storage(industry.Inputs, type.InputStorage) : "") + "\nOutputs:\n" + Storage(industry.Outputs, type.OutputStorage)
-            + "\nProduction: " + string.Join(" / ", type.Outputs.Select(c => CargoTypes.Get(c.Key).Name + " " + CargoTypes.Get(c.Key).FormatAmount(c.Value * 60) + "/min"))
-            + "\nConnected: " + (stations.Length > 0 ? stations : "no stations within catchment");
+        if (DetailViews.TryGetValue(id, out var view) && Simulation.Industries.TryGetValue(id, out var industry)) view.Refresh(Simulation, industry);
     }
     public void RefreshConnections()
     {
@@ -149,7 +173,7 @@ public partial class IndustryWorld : Node3D
             _platformCache[e.Id] = (e.Station, controls, line); return line;
         }).ToArray();
         foreach (int id in _platformCache.Keys.Where(id => !Network.Edges.TryGetValue(id, out var e) || e.Station == 0).ToArray()) _platformCache.Remove(id);
-        if (!platforms.SequenceEqual(Simulation.Platforms)) Simulation.SetPlatforms(platforms);
+        if (_connectionsDirty || !platforms.SequenceEqual(Simulation.Platforms)) Simulation.SetPlatforms(platforms);
         _connectionsDirty = false;
     }
     public bool Service(TrainConsist train, int station, double seconds)
@@ -170,13 +194,15 @@ public partial class IndustryWorld : Node3D
     public override void _Process(double delta)
     {
         using var updateProbe = FrameProbe.Measure("industries.update");
+        _townClock += Math.Clamp(delta, 0, 1);
         if (_connectionsDirty) RefreshConnections();
         _tick += Math.Clamp(delta, 0, 1);
         while (_tick >= .25) { Simulation.Advance(.25); _tick -= .25; }
         _refresh -= delta;
         if (_refresh > 0) return; _refresh = .25;
         Discover(); SyncVisuals();
-        foreach (var (id, window) in Views) if (window.Visible && !window.IsCollapsed) RefreshDetails(id);
+        RefreshSceneryClearance();
+        foreach (var (id, window) in Views) if (window.Visible && !window.IsCollapsed) { RefreshDetails(id); if (Simulation.Industries[id].Type == "town") UpdateViewCamera(id); }
         if (Placing)
         {
             if (Trains.Placing || TrainUI.PickingOrder) { CancelPlacement(); return; }
@@ -194,7 +220,8 @@ public partial class IndustryWorld : Node3D
                 if (_generationEpoch == _epoch)
                 {
                     foreach (var state in _generation.GetAwaiter().GetResult())
-                        if (!Simulation.Industries.ContainsKey(state.Id)) Simulation.Add(state);
+                        if (!Simulation.Industries.ContainsKey(state.Id) && IndustryGeneration.SiteClear(state, Simulation.Industries.Values)
+                            && (state.Type != "town" || GrowTown(state, state.Population))) Simulation.Add(state);
                     Regions.Add(_pendingRegion); RefreshList();
                 }
             }
@@ -211,18 +238,40 @@ public partial class IndustryWorld : Node3D
     }
     private void SyncVisuals()
     {
-        var inspected = Views.Where(v => v.Value.Visible && !v.Value.IsCollapsed && Simulation.Industries.ContainsKey(v.Key)).Select(v => v.Key).ToHashSet();
+        var inspected = Views.Where(v => DetailViews[v.Key].Viewing && Simulation.Industries.ContainsKey(v.Key)).Select(v => v.Key).ToHashSet();
         var nearby = Simulation.Industries.Values.Where(i => (i.Position - Camera.WorldPosition).LengthSquared <= DrawDistance * DrawDistance).Select(i => i.Id).ToHashSet();
         nearby.UnionWith(inspected);
         foreach (var id in _visuals.Keys.Where(id => !nearby.Contains(id)).ToArray())
-        { var visual = _visuals[id]; RemoveChild(visual); visual.QueueFree(); _visuals.Remove(id); }
+        { var visual = _visuals[id]; RemoveChild(visual); visual.QueueFree(); _visuals.Remove(id); _visualStages.Remove(id); }
+        int Stage(IndustryState state) => state.Town?.Revision ?? 0;
+        foreach (string id in nearby.Where(id => _visuals.ContainsKey(id) && _visualStages.GetValueOrDefault(id) != Stage(Simulation.Industries[id])).ToArray())
+        { var old = _visuals[id]; RemoveChild(old); old.QueueFree(); _visuals.Remove(id); }
         int budget = 3;
         foreach (string id in nearby.Where(id => !_visuals.ContainsKey(id)).OrderByDescending(inspected.Contains))
         {
             if (!inspected.Contains(id) && budget-- <= 0) break;
-            var state = Simulation.Industries[id]; var visual = IndustryGeometry.Create(state.Type);
+            var state = Simulation.Industries[id]; var visual = state.Type == "town" ? TownGeometry.Create(state) : IndustryGeometry.Create(state.Type, state.Population);
+            _visualStages[id] = Stage(state);
             visual.Position = Network.Space.ToLocal(state.Position); AddChild(visual); _visuals[id] = visual;
         }
+    }
+    private void RefreshSceneryClearance()
+    {
+        if (Terrain == null || !_sceneryDirty && _scenerySites == Simulation.Industries.Count) return;
+        _scenerySites = Simulation.Industries.Count; _sceneryDirty = false;
+        var boxes = new List<TreeExclusion>();
+        foreach (var site in Simulation.Industries.Values)
+        {
+            if (site.Type != "town") { boxes.Add(new(site.Position.X - 38, site.Position.Z - 36, site.Position.X + 38, site.Position.Z + 36)); continue; }
+            if (site.Town == null) continue;
+            foreach (var house in site.Town.Buildings) boxes.Add(new(house.Position.X - 10, house.Position.Z - 10, house.Position.X + 10, house.Position.Z + 10));
+            foreach (var road in site.Town.Roads)
+            {
+                var a = road.Points[0]; var b = road.Points[^1];
+                boxes.Add(new(Math.Min(a.X, b.X) - 7, Math.Min(a.Z, b.Z) - 7, Math.Max(a.X, b.X) + 7, Math.Max(a.Z, b.Z) + 7));
+            }
+        }
+        Terrain.SetSceneryClearance(boxes);
     }
     public void BeginPlacement(string type)
     {
@@ -238,7 +287,11 @@ public partial class IndustryWorld : Node3D
         if (position.Y <= Generator.SeaLevel + 1) throw new InvalidOperationException("Place the industry on dry land.");
         if (Simulation.Industries.Values.Any(i => Math.Abs(i.Position.X - position.X) < 80 && Math.Abs(i.Position.Z - position.Z) < 75))
             throw new InvalidOperationException("Another industry occupies this site.");
+        if (Simulation.Industries.Values.Where(i => i.Town != null).Any(i => i.Town!.Buildings.Any(h => Math.Abs(h.Position.X - position.X) < 45 && Math.Abs(h.Position.Z - position.Z) < 45)
+            || i.Town.Roads.Any(r => IndustrySimulation.DistanceTo(r.Points, position) < 45)))
+            throw new InvalidOperationException("Town streets or buildings occupy this site.");
         var industry = new IndustryState { Id = "manual-" + _nextManual++, Type = type, Position = position };
+        if (type == "town" && !GrowTown(industry, 200)) throw new InvalidOperationException("Not enough dry, gently sloping land for a town away from tracks and industries.");
         Simulation.Add(industry); RefreshList(); SyncVisuals(); return industry;
     }
     public override void _UnhandledInput(InputEvent input)
@@ -258,27 +311,32 @@ public partial class IndustryWorld : Node3D
         string? picked = null; float best = float.PositiveInfinity;
         foreach (var (id, visual) in _visuals)
         {
+            if (Simulation.Industries[id].Type == "town" && TownGeometry.RayDistance(Simulation.Industries[id], Network.Space.ToWorld(ray), TrackVector.From(direction)) is { } hit && hit * hit < best)
+            { best = (float)(hit * hit); picked = id; continue; }
             var p = new Plane(Vector3.Up, visual.Position.Y + 6).IntersectsRay(ray, direction);
-            if (p is { } point && Math.Abs(point.X - visual.Position.X) <= 35 && Math.Abs(point.Z - visual.Position.Z) <= 33 && ray.DistanceSquaredTo(point) < best)
+            if (p is { } point && (Simulation.Industries[id].Type == "town" ? TownGeometry.Contains(Simulation.Industries[id], Network.Space.ToWorld(point))
+                : Math.Abs(point.X - visual.Position.X) <= 35 && Math.Abs(point.Z - visual.Position.Z) <= 33) && ray.DistanceSquaredTo(point) < best)
             { best = ray.DistanceSquaredTo(point); picked = id; }
         }
         if (picked != null) { OpenIndustry(picked); GetViewport().SetInputAsHandled(); }
     }
     public void Capture(GameSave save)
     {
-        save.Industries = Simulation.Industries.Values.Select(i => new IndustryState { Id = i.Id, Type = i.Type, Position = i.Position, Inputs = new(i.Inputs), Outputs = new(i.Outputs) }).ToArray();
-        save.StationCargo = Simulation.Stations.Values.Select(s => new StationCargo { Id = s.Id, Inbound = new(s.Inbound), Outbound = new(s.Outbound) }).ToArray();
+        save.Industries = Simulation.Industries.Values.Select(i => i.Copy()).ToArray();
+        save.StationCargo = Simulation.Stations.Values.Select(s => s.Copy()).ToArray();
+        save.IndustryGenerationVersion = IndustryGeneration.Version;
         save.IndustryRegions = Regions.ToArray(); save.NextIndustry = _nextManual;
         save.CargoVisits = Simulation.SaveVisits();
     }
     public void Restore(GameSave save)
     {
         _epoch++; CancelPlacement(); Simulation.Industries.Clear(); Simulation.Stations.Clear(); Simulation.ClearVisits(); Simulation.SetPlatforms(Array.Empty<StationPolyline>()); Regions.Clear();
+        _townRails.Clear(); _townRetry.Clear(); _connectionsDirty = true; _townRailsDirty = true; _sceneryDirty = true;
         foreach (var state in save.Industries) Simulation.Add(state);
         foreach (var station in save.StationCargo) Simulation.Stations.Add(station.Id, station);
-        foreach (string region in save.IndustryRegions) Regions.Add(region);
+        if (save.IndustryGenerationVersion >= IndustryGeneration.Version) foreach (string region in save.IndustryRegions) Regions.Add(region);
         _nextManual = Math.Max(save.NextIndustry, 1); _connectionsDirty = true;
         Simulation.RestoreVisits(save.CargoVisits);
-        foreach (var visual in _visuals.Values) visual.QueueFree(); _visuals.Clear(); RefreshConnections(); RefreshList();
+        foreach (var visual in _visuals.Values) visual.QueueFree(); _visuals.Clear(); _visualStages.Clear(); RefreshConnections(); RefreshList();
     }
 }

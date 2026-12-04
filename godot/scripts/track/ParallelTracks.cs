@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace TransportSandbox;
 
-public sealed record ParallelTrackPlan(TrackNode Source, TrackNode? Target, float Offset, Vector3[] Controls, float LengthA, float LengthB);
+public sealed record ParallelTrackPlan(TrackNode Source, TrackNode? Target, float Offset, Vector3[] Controls, float LengthA, float LengthB, string? Error = null);
 public sealed partial class TrackNetwork
 {
     public bool CanExtendParallel(TrackNode node, int side) => node.Group != 0 && Groups.TryGetValue(node.Group, out var group) &&
@@ -20,7 +20,7 @@ public sealed partial class TrackNetwork
             second = point + target.Axis * (target.Axis.Dot(chord) >= 0 ? -1 : 1) * length;
         return new[] { source.Position, first, second, point };
     }
-    public ParallelTrackPlan[] PreviewParallel(TrackNode source, int side, Vector3 point, TrackNode? target = null, Vector3 endDirection = default)
+    public ParallelTrackPlan[] PreviewParallel(TrackNode source, int side, Vector3 point, TrackNode? target = null, Vector3 endDirection = default, bool validate = true)
     {
         if (!CanExtendParallel(source, side))
             throw new InvalidOperationException("Choose a parallel group with no station-facing junctions.");
@@ -74,8 +74,12 @@ public sealed partial class TrackNetwork
                 br += Dot(b, residual);
             }
             double determinant = aa * bb - ab * ab, aLength = (ar * bb - br * ab) / determinant, bLength = (br * aa - ar * ab) / determinant;
+            string? error = null;
             if (!double.IsFinite(aLength + bLength) || aLength < .25 || bLength < .25)
-                throw new InvalidOperationException("Parallel turn is too tight. Use a gentler curve.");
+                error = "Parallel turn is too tight. Use a gentler curve.";
+            // Invalid fits still need finite control points for their warning preview.
+            if (!double.IsFinite(aLength)) aLength = (end - start).Length / 3;
+            if (!double.IsFinite(bLength)) bLength = (end - start).Length / 3;
             var controls = new[] { start.Float(), (start + d0 * aLength).Float(), (end - d1 * bLength).Float(), end.Float() };
             var fitted = new TrackCurve(controls);
             for (int i = 0; i <= 128; i++)
@@ -83,9 +87,10 @@ public sealed partial class TrackNetwork
                 double t = i / 128.0;
                 if ((fitted.Point(t) - Sample(t)).Length > .25 || Dot(fitted.Tangent(t), baseCurve.Tangent(t)) <= 0 ||
                     i > 0 && Dot(Sample(t) - Sample(t - 1 / 128.0), baseCurve.Tangent(t)) <= 0)
-                    throw new InvalidOperationException("Cannot keep parallel spacing here. Use a gentler curve or shorter segment.");
+                    error ??= "Cannot keep parallel spacing here. Use a gentler curve or shorter segment.";
             }
-            plan.Add(new(node, matching, offset, controls, (float)aLength, (float)bLength));
+            if (validate && error != null) throw new InvalidOperationException(error);
+            plan.Add(new(node, matching, offset, controls, (float)aLength, (float)bLength, error));
         }
         return plan.ToArray();
     }

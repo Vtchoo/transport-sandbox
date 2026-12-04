@@ -260,6 +260,40 @@ public static class TrainPlacementChecks
             check(editor.Valid && editor.SnappedStation == narrow.Station, "Placement snaps the leading coupler to its own station end");
             TrainMovementChecks.Movement(check, editor, ui, steam);
             CameraOriginChecks.TrainOrigin(check, editor, camera);
+            var copySource = editor.Builder.Create();
+            var copyEngine = editor.Builder.Add(copySource, catalog.Get("atsf-f7a"));
+            var copyHopper = editor.Builder.Add(copySource, catalog.Get("open-hopper"));
+            copySource.Items[0] = copyEngine with { Facing = -1, Livery = copyEngine.Definition.ResolveLivery(null) };
+            copySource.Items[1] = copyHopper with { CargoAssignment = "coal", Cargo = new CargoLoad("coal", 12) };
+            copySource.Orders.Add(TrainOrderKind.Station, target: narrow.Station);
+            copySource.Orders.Add(TrainOrderKind.Wait, seconds: 45);
+            copySource.Orders.Add(TrainOrderKind.Waypoint, target: graph.Nodes.Keys.First());
+            copySource.Orders.Index = 1; copySource.Orders.WaitRemaining = 17;
+            ui.OpenTrain(copySource.Id, true);
+            int countBeforeCopy = editor.Builder.Trains.Count;
+            ui.Views[copySource.Id].Copy.EmitSignal(Button.SignalName.Pressed);
+            var copyDialog = manager.Windows.OfType<ConfirmationDialog>().Single();
+            check(copyDialog.Modal && editor.Builder.Trains.Count == countBeforeCopy, "Copy train requires confirmation before creating anything");
+            copyDialog.Choices[DialogResult.No].EmitSignal(Button.SignalName.Pressed);
+            await frame(); await frame();
+            check(editor.Builder.Trains.Count == countBeforeCopy, "Declining copy leaves the fleet unchanged");
+            ui.Views[copySource.Id].Copy.EmitSignal(Button.SignalName.Pressed);
+            copyDialog = manager.Windows.OfType<ConfirmationDialog>().Single();
+            copyDialog.Choices[DialogResult.Yes].EmitSignal(Button.SignalName.Pressed);
+            await frame(); await frame();
+            var copiedTrain = editor.Builder.Selected!;
+            check(editor.Builder.Trains.Count == countBeforeCopy + 1 && copiedTrain.Id != copySource.Id && copiedTrain.Stopped && !copiedTrain.Placed,
+                "Confirmed copy creates a new stopped, unplaced train");
+            check(copiedTrain.Items[0] == copySource.Items[0] with { Id = copiedTrain.Items[0].Id, Cargo = null }
+                && copiedTrain.Items[1] == copySource.Items[1] with { Id = copiedTrain.Items[1].Id, Cargo = null }
+                && !copiedTrain.Items.Select(i => i.Id).Intersect(copySource.Items.Select(i => i.Id)).Any() && copySource.Items[1].Cargo?.Quantity == 12,
+                "Copy preserves vehicle configuration with unique IDs and no duplicated cargo");
+            check(copiedTrain.Orders.Items.Select(o => (o.Kind, o.Target, o.Seconds, o.Cargo)).SequenceEqual(copySource.Orders.Items.Select(o => (o.Kind, o.Target, o.Seconds, o.Cargo)))
+                && copiedTrain.Orders.Index == 0 && copiedTrain.Orders.WaitRemaining == -1,
+                "Copy includes station, wait and waypoint orders without execution progress");
+            copiedTrain.Orders.Remove(copiedTrain.Orders.Items[0].Id);
+            check(copySource.Orders.Items.Count == 3 && ui.Views[copiedTrain.Id].EditTab && manager.Active == ui.Views[copiedTrain.Id].Window,
+                "Copied orders are independent and the new train editor opens focused");
             var empty=editor.Builder.Create();ui.OpenTrain(empty.Id,true);
             check(ui.Views[empty.Id].Trash.Visible,"Empty train construction windows can also be deleted");
             ui.Views[empty.Id].Trash.EmitSignal(Button.SignalName.Pressed);
@@ -270,11 +304,13 @@ public static class TrainPlacementChecks
             confirmation.Choices[DialogResult.No].EmitSignal(Button.SignalName.Pressed);
             await frame();await frame();
             check(editor.Builder.Trains.Any(t=>t.Id==empty.Id)&&!manager.HasModal,"Declining keeps the train and removes the dialog");
+            foreach (var view in ui.Views.Where(v => v.Key != empty.Id).Select(v => v.Value)) view.Window.Close();
             ui.Views[empty.Id].Trash.EmitSignal(Button.SignalName.Pressed);
             confirmation=manager.Windows.OfType<ConfirmationDialog>().Single();
             confirmation.Choices[DialogResult.Yes].EmitSignal(Button.SignalName.Pressed);
             await frame();await frame();
             check(editor.Builder.Trains.All(t=>t.Id!=empty.Id)&&!ui.Views.ContainsKey(empty.Id),"Confirmed deletion removes an empty train and its window");
+            check(ui.Views.Values.All(v => !v.Window.Visible), "Deleting a train does not open another train window");
             var answer=ConfirmationDialog.ShowAsync(manager,"Continue?","Reusable confirmation",MessageBoxButtons.OKCancel);
             manager._Input(new InputEventKey{Pressed=true,Keycode=Key.Escape});
             check(await answer==DialogResult.Cancel&&!manager.HasModal,"Escape resolves a reusable OK/Cancel dialog as Cancel");

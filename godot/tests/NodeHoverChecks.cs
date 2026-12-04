@@ -51,6 +51,33 @@ public static class NodeHoverChecks
             check(graph.Groups[node.Group].Offsets.Count == 2 && editor.NodeMenu.ContinueParallel.Visible, "Parallel groups expose grouped continuation");
             renderer.ShowPreviews(graph.PreviewParallel(node, 1, new(0, 0, 120)).Select(p => p.Controls).ToArray());
             check(renderer.Preview.GetChildCount() == 2, "Grouped construction previews every parallel track");
+            var tightEnd = new Vector3(2, 0, 2);
+            var invalidPlan = graph.PreviewParallel(node, 1, tightEnd, endDirection: Vector3.Right, validate: false);
+            check(invalidPlan.Any(p => p.Error != null), "Tight parallel curves report invalidity without losing preview geometry");
+            renderer.ShowPreviews(invalidPlan.Select(p => p.Controls).ToArray(), invalid: invalidPlan.Select(p => p.Error != null).ToArray());
+            var ghosts = renderer.Preview.GetChildren().OfType<TrackVisual>().ToArray();
+            check(renderer.Preview.Visible && ghosts.Length == invalidPlan.Length, "Invalid parallel construction keeps every ghost visible");
+            for (int i = 0; i < ghosts.Length; i++)
+            {
+                var material = (StandardMaterial3D)ghosts[i].GetChildren().OfType<MeshInstance3D>().First().MaterialOverride;
+                check(material.Transparency == BaseMaterial3D.TransparencyEnum.Alpha && material.AlbedoColor.A < 1,
+                    "Parallel warning preview remains translucent");
+                check((material.AlbedoColor.R > material.AlbedoColor.G) == (invalidPlan[i].Error != null),
+                    "Only invalid parallel curves use the red warning tint");
+            }
+            int nodesBefore = graph.Nodes.Count;
+            bool rejected = false;
+            try { graph.ExtendParallel(node, 1, tightEnd, endDirection: Vector3.Right); }
+            catch (InvalidOperationException) { rejected = true; }
+            check(rejected && graph.Nodes.Count == nodesBefore && graph.Edges.Count == 0, "Invalid parallel ghosts cannot be committed");
+            var validPlan = graph.PreviewParallel(node, 1, new(0, 0, 120));
+            // Same geometry, different validity must refresh the cached preview material.
+            var validCurves = validPlan.Select(p => p.Controls).ToArray();
+            renderer.ShowPreviews(validCurves, invalid: validPlan.Select(_ => true).ToArray());
+            renderer.ShowPreviews(validCurves);
+            check(renderer.Preview.GetChildren().OfType<TrackVisual>().All(ghost =>
+                ((StandardMaterial3D)ghost.GetChildren().OfType<MeshInstance3D>().First().MaterialOverride).AlbedoColor.G > .5f),
+                "Valid parallel previews restore their normal tint");
             editor.NodeMenu.ContinueParallel.EmitSignal(Button.SignalName.Pressed);
             check(editor.BuildingParallel && editor.Place(new(0, 0, 120)) && graph.Edges.Count == 2, "Grouped continuation builds every parallel track");
             check(editor.BuildingParallel && editor.Place(new(0, 0, 240)) && graph.Edges.Count == 4, "Grouped construction continues until cancelled");

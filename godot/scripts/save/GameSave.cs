@@ -19,6 +19,7 @@ public sealed class GameSave
     public SavedLease[] Reservations { get; set; } = Array.Empty<SavedLease>();
     public IndustryState[] Industries { get; set; } = Array.Empty<IndustryState>();
     public StationCargo[] StationCargo { get; set; } = Array.Empty<StationCargo>();
+    public int IndustryGenerationVersion { get; set; } = 1;
     public string[] IndustryRegions { get; set; } = Array.Empty<string>();
     public int NextIndustry { get; set; } = 1;
     public CargoVisitSave[] CargoVisits { get; set; } = Array.Empty<CargoVisitSave>();

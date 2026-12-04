@@ -4,14 +4,14 @@ using System.Linq;
 
 namespace TransportSandbox;
 
-public sealed record RailStationAlternative(TrainRoute Route, int[] States, TrainPosition Target, double Distance);
+public sealed record RailDestinationAlternative(TrainRoute Route, int[] States, TrainPosition Target, double Distance);
 
 public sealed partial class RailDetourSearch
 {
-    /// <summary>Live station search accepts any platform end of the same station, with no original-route rejoin.</summary>
-    public RailStationAlternative? FindStation(TrackNetwork network, TrainPlacement placement, SignalTrain train,
+    /// <summary>Live search reaches any valid station end or waypoint approach, without an original-route rejoin.</summary>
+    public RailDestinationAlternative? FindDestination(TrackNetwork network, TrainPlacement placement, SignalTrain train,
         IReadOnlyDictionary<int, double> targets, double originalDistance, RailRoutingPolicy policy,
-        Func<int, bool> available, Func<RailStationAlternative, bool> accept, Func<int, int>? conflicts = null)
+        Func<int, bool> available, Func<RailDestinationAlternative, bool> accept, Func<int, int>? conflicts = null)
     {
         Searches++;
         var leading = train.Route.Sample(train.Position, train.Direction * train.Length / 2).Position;
@@ -20,8 +20,8 @@ public sealed partial class RailDetourSearch
         var distances = new Dictionary<int, double> { [initial] = 0 };
         var previous = new Dictionary<int, int>(); var clear = new Dictionary<int, bool>();
         var queue = new PriorityQueue<int, (double Cost, int State)>(); queue.Enqueue(initial, (0, initial));
-        RailStationAlternative? best = null; double bestCost = double.PositiveInfinity;
-        RailStationAlternative? Finish() { if (best != null) Successes++; return best; }
+        RailDestinationAlternative? best = null; double bestCost = double.PositiveInfinity;
+        RailDestinationAlternative? Finish() { if (best != null) Successes++; return best; }
         int expanded = 0, candidates = 0;
         while (queue.TryDequeue(out int state, out var priority) && expanded < MaxStates)
         {
@@ -41,12 +41,12 @@ public sealed partial class RailDetourSearch
                     for (int at = state; previous.TryGetValue(at, out int parent); at = parent) path.Add(parent);
                     path.Reverse(); int[] states = path.ToArray();
                     var route = train.Route.Copy(); route.SetPath(leading, train.Direction, states);
-                    var candidate = new RailStationAlternative(route, states, route.PathTarget(leading, train.Direction, states, u), distance);
+                    var candidate = new RailDestinationAlternative(route, states, route.PathTarget(leading, train.Direction, states, u), distance);
                     double cost = priority.Cost + direction * (u - startU) * length * (1 + (conflicts?.Invoke(edge.Id) ?? 0));
                     if (cost < bestCost && accept(candidate)) { best = candidate; bestCost = cost; }
                     if (++candidates >= 4) return Finish();
                 }
-                // Do not route through a destination platform just to reach another platform end.
+                // Reaching the destination ends this search, including pass-through waypoints.
                 continue;
             }
             if (!network.SignalAllows(node, -TrackNetwork.SideAt(edge, node))) continue;

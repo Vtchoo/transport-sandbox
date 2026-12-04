@@ -20,5 +20,26 @@
     "detailDistance": 70,
     "displacementMetres": 0.055,
     "normalStrength": 0.45
+  },
+  "stone": {
+    "baseColor": "96998c",
+    "texture": "res://assets/cargo/stone.tres",
+    "tileMetres": 1.2,
+    "textureDistance": 250,
+    "detailDistance": 70
+  },
+  "steel": {
+    "baseColor": "899198",
+    "texture": "res://assets/cargo/steel.tres",
+    "tileMetres": 1.2,
+    "textureDistance": 250,
+    "detailDistance": 70
+  },
+  "construction-materials": {
+    "baseColor": "ad946e",
+    "texture": "res://assets/cargo/construction-materials.tres",
+    "tileMetres": 1.2,
+    "textureDistance": 250,
+    "detailDistance": 70
   }
 }

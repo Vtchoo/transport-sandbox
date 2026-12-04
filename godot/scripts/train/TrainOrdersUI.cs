@@ -11,7 +11,7 @@ public sealed class TrainOrderView
     public Label Status = null!;
     public SpinBox Duration = null!;
     public OptionButton Unit = null!, Item = null!;
-    public Button Station = null!, Waypoint = null!, Wait = null!, FullLoad = null!, Copy = null!, Paste = null!, Stations = null!;
+    public Button Station = null!, Waypoint = null!, Wait = null!, FullLoad = null!, Empty = null!, Copy = null!, Paste = null!, Stations = null!;
     public TrainDragButton Trash = null!;
     public readonly Dictionary<int, TrainDragButton> Rows = new();
     public int Revision = -1;
@@ -61,6 +61,7 @@ public partial class TrainWindows
         wait.AddChild(ui.Duration);
         ui.Unit = new(); UiSkin.Selector(ui.Unit);
         ui.Unit.AddItem("seconds", 1); ui.Unit.AddItem("minutes", 60); ui.Unit.AddItem("hours", 3600); wait.AddChild(ui.Unit);
+        ui.Empty = Button(ui.Root, "Wait until empty", () => AddOrder(id, TrainOrderKind.Empty), "pickup");
         var load = new HFlowContainer(); ui.Root.AddChild(load);
         ui.FullLoad = Button(load, "Wait for full load of", () =>
         {
@@ -105,6 +106,7 @@ public partial class TrainWindows
         TrainOrderKind.Station => $"Go to Station {order.Target}" + (Editor.Network.Edges.Values.Any(edge => edge.Station == order.Target) ? "" : " (missing)"),
         TrainOrderKind.Waypoint => $"Go to Waypoint {order.Target}" + (Editor.Network.Nodes.ContainsKey(order.Target) ? "" : " (missing)"),
         TrainOrderKind.FullLoad => "Wait for full load of " + CargoTypes.Get(order.Cargo!).Name,
+        TrainOrderKind.Empty => "Wait until empty",
         _ => order.Seconds >= 3600 && order.Seconds % 3600 == 0 ? $"Wait {order.Seconds / 3600:g} hours"
             : order.Seconds >= 60 && order.Seconds % 60 == 0 ? $"Wait {order.Seconds / 60:g} minutes" : $"Wait {order.Seconds:g} seconds"
     };
@@ -129,7 +131,7 @@ public partial class TrainWindows
             {
                 var order = train.Orders.Items[i]; int before = i;
                 var row = new TrainDragButton { Text = $"{i + 1}. {OrderText(order)}", ToggleMode = true, Alignment = HorizontalAlignment.Left, ClipText = true,
-                    Icon = UiSkin.Icon(order.Kind == TrainOrderKind.Station ? "station" : order.Kind == TrainOrderKind.Waypoint ? "waypoint" : order.Kind == TrainOrderKind.FullLoad ? "fullLoad" : "wait"), IconAlignment = HorizontalAlignment.Left,
+                    Icon = UiSkin.Icon(order.Kind == TrainOrderKind.Station ? "station" : order.Kind == TrainOrderKind.Waypoint ? "waypoint" : order.Kind == TrainOrderKind.FullLoad ? "fullLoad" : order.Kind == TrainOrderKind.Empty ? "pickup" : "wait"), IconAlignment = HorizontalAlignment.Left,
                     Payload = TrainDragButton.Data("order", train.Id, order.Id), TooltipText = OrderText(order), CustomMinimumSize = new(0, 34) };
                 UiSkin.Button(row); ui.List.AddChild(row); ui.Rows[order.Id] = row;
                 row.Accept = data => TrainDragButton.Read(data) is { } d && d["type"].AsString() == "order" && d["train"].AsInt32() == train.Id;

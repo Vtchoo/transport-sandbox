@@ -170,6 +170,7 @@ public partial class TrainEditor : Node3D
         if (result && lifted) { Message = "Not enough free track for the edited train. It has been lifted for repositioning."; Warning?.Invoke(Message); Changed?.Invoke(null); }
         return result;
     }
+    public bool CopyTrain(int id) => Perform("Copy train", () => { Builder.Duplicate(id); return true; });
     public bool AddVehicle(string id, int? target = null, int? index = null) => Edit("Add vehicle", () =>
     {
         if (Catalog.Get(id).AiCreated && !UseAiModelledVehicles)

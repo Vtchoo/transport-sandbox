@@ -14,8 +14,8 @@ public static class CargoChecks
     {
         var catalog = VehicleCatalog.Load(); var hopper = catalog.Get("open-hopper");
         var hold = hopper.Cargo!;
-        check(CargoTypes.All.Count == 5 && CargoTypes.Get("coal").Name == "Coal" && CargoTypes.Get("iron-ore").Name == "Iron ore", "Coal and iron ore have stable cargo definitions");
-        check(hold.CapacityFor("coal") == 70 && hold.CapacityFor("iron-ore") == 70 && !hold.Accepts("passengers"), "Hopper accepts only coal and iron ore at 70 tonnes each");
+        check(CargoTypes.All.Count == 8 && CargoTypes.Get("coal").Name == "Coal" && CargoTypes.Get("iron-ore").Name == "Iron ore", "Coal and iron ore have stable cargo definitions");
+        check(hold.CapacityFor("coal") == 70 && hold.CapacityFor("iron-ore") == 70 && hold.CapacityFor("stone") == 70 && !hold.Accepts("passengers"), "Hopper accepts coal, iron ore and stone at 70 tonnes each");
         var different = new CargoHold(new Dictionary<string, double> { ["coal"] = 70, ["iron-ore"] = 50 });
         different.Validate(new("coal", 60));
         bool Reject(Action action) { try { action(); return false; } catch (InvalidOperationException) { return true; } }
@@ -38,7 +38,7 @@ public static class CargoChecks
         metadata["cargo"] = JsonNode.Parse("{\"capacities\":{\"oil\":40000,\"passengers\":80}}");
         var example = new VehicleDefinition(JsonSerializer.SerializeToElement(metadata));
         check(example.CargoSummary == "Oil: 40000 L / Passengers: 80 passengers", "Vehicle capacity labels use each cargo's unit");
-        check(hopper.CargoSummary == "Coal: 70 t / Iron ore: 70 t", "Hopper capacities remain in tonnes");
+        check(hopper.CargoSummary == "Coal: 70 t / Iron ore: 70 t / Stone: 70 t", "Hopper capacities remain in tonnes");
         var legacyLoad = JsonSerializer.Deserialize<CargoLoad>("{\"Type\":\"coal\",\"MassKg\":70000}")!;
         check(legacyLoad.Quantity == 70 && legacyLoad.MassKg == 70000, "Old kilogram-only cargo saves preserve their mass");
         var oil = new CargoLoad("oil", 12500.5);

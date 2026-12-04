@@ -62,6 +62,15 @@ public sealed class TrainBuilder
         return Selected = train;
     }
     public TrainConsist Get(int id) => Trains.FirstOrDefault(t => t.Id == id) ?? throw new InvalidOperationException("Choose an existing train.");
+    public TrainConsist Duplicate(int id)
+    {
+        var source = Get(id);
+        if (source.Items.Count == 0) throw new InvalidOperationException("Add vehicles before copying this train.");
+        var copy = Create();
+        copy.Items = source.Items.Select(item => item with { Id = _nextItem++, Cargo = null }).ToList();
+        copy.Orders.Append(source.Orders.Items);
+        return copy;
+    }
     public TrainItem Add(TrainConsist train, VehicleDefinition definition, int? index = null)
     {
         RequireStopped(train);

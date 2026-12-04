@@ -43,6 +43,15 @@ public partial class TestRunner : Node
             string suite = _args.GetValueOrDefault("suite", "all");
             switch (suite)
             {
+                case "yard-routing-save":
+                    await YardRoutingProbe.Run(this, Frame, _args.GetValueOrDefault("save", "res://.godot/yard-route-repro"));
+                    break;
+                case "waypoint-detour-save":
+                    await YardRoutingProbe.Run(this, Frame, _args.GetValueOrDefault("save", "res://.godot/yard-route-repro"), Check);
+                    break;
+                case "waypoint-detours":
+                    await WaypointDetourChecks.Run(Check, Frame, this);
+                    break;
                 case "fleet-performance":
                     await FleetPerformance.Run(this, Frame);
                     await Frames(); GC.Collect(); GC.WaitForPendingFinalizers(); await Frames();
@@ -103,6 +112,17 @@ public partial class TestRunner : Node
                 case "bridges":
                     await BridgeChecks.Run(Check, Frame, this);
                     await Frames(); GC.Collect(); GC.WaitForPendingFinalizers(); await Frames();
+                    break;
+                case "production":
+                    await ProductionChainChecks.Run(Check, Frame, this);
+                    await Frames(); GC.Collect(); GC.WaitForPendingFinalizers(); await Frames();
+                    break;
+                case "towns":
+                    TownChecks.Run(Check, this);
+                    break;
+                case "towns-render":
+                    TownChecks.Run(Check, this);
+                    await TownChecks.Capture(this, Frame);
                     break;
                 case "industries":
                     await IndustryChecks.Run(Check, Frame, this);
@@ -188,6 +208,9 @@ public partial class TestRunner : Node
                 case "tree-performance":
                     await TreeStreamingPerformance.Run(this, Frame);
                     break;
+                case "tree-streaming":
+                    await TreeStreamingChecks.Run(Check, Frame, this);
+                    break;
                 case "visuals":
                     await WorldVisualChecks.Run(Check, Frame, this);
                     break;
@@ -211,6 +234,9 @@ public partial class TestRunner : Node
                     await RoutingInvalidationChecks.Benchmark(Check);
                     break;
                 case "all":
+                    await WaypointDetourChecks.Run(Check, Frame, this);
+                    TownChecks.Run(Check, this);
+                    await ProductionChainChecks.Run(Check, Frame, this);
                     await RenderDistanceChecks.Run(Check, Frame, this);
                     await IndustryChecks.Run(Check, Frame, this);
                     await CargoChecks.Run(Check, Frame, this);
@@ -515,9 +541,9 @@ public partial class TestRunner : Node
         ui.Relief.Value = 2400;
         ui.Landform.Select(2);
         ui.Physics.Select(1);
-        Check(ui.Advanced.Visible && ui.ChosenSettings() == new WorldSettings("a reproducible world", 2400, 2, 0, "realistic"), "Advanced settings preserved");
+        Check(ui.Advanced.Visible && ui.ChosenSettings() == new WorldSettings("a reproducible world", 2400, 2, 0, "realistic", "locomotion"), "Advanced settings preserved");
         ui.Recommended.ButtonPressed = true;
-        Check(!ui.Advanced.Visible && ui.ChosenSettings() == new WorldSettings(), "Recommended ignores advanced values");
+        Check(!ui.Advanced.Visible && ui.ChosenSettings() == new WorldSettings(CargoHandling: "locomotion"), "Recommended ignores advanced values");
         ui.Custom.ButtonPressed = true;
         await Frames();
         float bottom = ui.Launch.GlobalPosition.Y + ui.Launch.Size.Y;
@@ -655,7 +681,7 @@ public partial class TestRunner : Node
         main.MenuUI.Relief.Value = 800;
         main.MenuUI.Physics.Select(1);
         main.StartWorld(true);
-        Check(main.HUD.IndustriesButton.Icon != null && main.Industries.Simulation.Catalog.Types.Count == 3, "Industry toolbar and production simulation start with the world");
+        Check(main.HUD.IndustriesButton.Icon != null && main.Industries.Simulation.Catalog.Types.Count == 7, "Industry toolbar and production simulation start with the world");
         Check(main.Camera.Enabled && main.Generator.SeedText == "native-startup-check", "Advanced world starts");
         Check(main.World.GetMeta("physics_mode").AsString() == "realistic", "Physics option preserved");
         Check(main.Camera.Target.X == 600 && main.Camera.Target.Z == 900 && main.Camera.Distance == 1100 && main.Camera.Fov == 65, "Browser startup framing preserved");
