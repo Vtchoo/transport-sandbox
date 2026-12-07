@@ -60,7 +60,8 @@ public static class IndustryChecks
         var track = new TrackEditor { Network = network, Renderer = renderer, Camera = camera, Generator = generator, Interface = layer, Windows = manager }; parent.AddChild(track); track.SetProcess(false);
         var trains = new TrainEditor { Network = network, Catalog = VehicleCatalog.Load(), Camera = camera, Windows = manager, SoundSettings = new() { Muted = true } }; parent.AddChild(trains); trains.SetProcess(false);
         var ui = new TrainWindows { Editor = trains, Manager = manager, TrackEditor = track, Interface = layer }; parent.AddChild(ui); ui.SetProcess(false);
-        var industries = new IndustryWorld { Generator = generator, Network = network, Camera = camera, TrackEditor = track, Trains = trains, TrainUI = ui, Interface = layer, Windows = manager };
+        var terrainWorld = new TerrainWorld { Generator = generator };
+        var industries = new IndustryWorld { Generator = generator, Terrain = terrainWorld, Network = network, Camera = camera, TrackEditor = track, Trains = trains, TrainUI = ui, Interface = layer, Windows = manager };
         parent.AddChild(industries); industries.SetProcess(false);
         try
         {
@@ -83,6 +84,11 @@ public static class IndustryChecks
             check(detail.ProductionDetails.Text.Contains("Coal 12/500 t") && detail.ProductionDetails.Text.Contains("Iron ore 34/1000 t")
                 && detail.ProductionDetails.Text.Contains("Steel 56/500 t") && detail.ProductionDetails.Text.Contains("Consumes:\nCoal 30 t/min\nIron ore 60 t/min")
                 && detail.ProductionDetails.Text.EndsWith("Produces:\nSteel 48 t/min"), "Factory tab lists every input/output store and correct recipe rates");
+            var largeTown = Site("uncapped-town-ui", "town", 0, 0); largeTown.Population = 6000; recipe.Add(largeTown);
+            TownGrowth.Ensure(largeTown, 6100);
+            largeTown.Inputs[CargoTypes.ConstructionMaterialsId] = 10; detail.Refresh(recipe, largeTown);
+            check(detail.ProductionDetails.Text.Contains($"Population: {largeTown.Population:N0}\nHousing capacity:") && detail.Status.Text.StartsWith("Growing\n"),
+                "Town windows show population without a fixed maximum and remain Growing above 5,000");
             detail.Refresh(industries.Simulation, mine);
             detail.Tabs[(int)IndustryTab.Viewport].EmitSignal(Button.SignalName.Pressed);
             check(detail.Overview.Visible && viewport.RenderTargetUpdateMode == SubViewport.UpdateMode.Always, "Returning to viewport resumes live rendering");
@@ -109,13 +115,60 @@ public static class IndustryChecks
             save = JsonSerializer.Deserialize<GameSave>(JsonSerializer.Serialize(save))!; industries.Restore(save);
             check(industries.Simulation.Industries.Keys.Order().SequenceEqual(savedIds) && industries.Regions.Order().SequenceEqual(savedRegions), "Generated discoveries and evaluated regions survive restart without duplication");
             check(industries.Simulation.Industries.ContainsKey(mine.Id) && industries.Place("iron-mine", new(200, 100, 250)).Id != mine.Id, "Industry positions, storage and manual IDs survive a save roundtrip");
+            PlotInvalidation(check, network, industries);
             await Movement(check, frame, network, trains, industries, ui);
         }
         finally
         {
             industries.QueueFree(); ui.QueueFree(); trains.QueueFree(); track.QueueFree(); renderer.QueueFree(); layer.QueueFree(); camera.QueueFree();
             generator.Backend.Shutdown(); generator.Backend.Dispose(); await frame(); await frame();
+            terrainWorld.Free();
         }
+    }
+    private static void PlotInvalidation(Action<bool, string> check, TrackNetwork network, IndustryWorld world)
+    {
+        var town = Site("plot-invalidation-probe", "town", 100000, 100000);
+        town.Population = 200; town.Town = new(); world.Simulation.Industries.Add(town.Id, town);
+        var cache = town.Town.BlockedPlots;
+        var a = network.AddNode(new(100000, 10, 100000)); var b = network.AddNode(new(100000, 10, 100100));
+        var edge = network.ConnectNodes(a, b)!;
+        var site = Site("plot-obstruction", "steel-mill", 100020, 100020); world.Simulation.Add(site);
+        world._Process(.25);
+        var trackKey = TownPlotKey.Home(network.Space.ToWorld(a.Position));
+        var siteKey = TownPlotKey.Home(network.Space.ToWorld(b.Position));
+        var unrelated = TownPlotKey.Home(new(101000, 10, 101000));
+        cache.Reject(trackKey, TownPlotBounds.Around(network.Space.ToWorld(a.Position), 10), new[] { $"track:{edge.Id}" });
+        cache.Reject(siteKey, TownPlotBounds.Around(network.Space.ToWorld(b.Position), 10), new[] { $"site:{site.Id}" });
+        cache.Reject(unrelated, TownPlotBounds.Around(new(101000, 10, 101000), 10), new[] { "track:elsewhere" });
+        network.MoveNode(a, a.Position + new Vector3(20, 0, 0));
+        world._Process(.25);
+        check(!cache.Blocked.ContainsKey(trackKey) && cache.Blocked.ContainsKey(siteKey) && cache.Blocked.ContainsKey(unrelated),
+            "Moving track invalidates only plots linked to that track in live towns");
+        cache.Reject(trackKey, TownPlotBounds.Around(network.Space.ToWorld(a.Position), 10), new[] { $"track:{edge.Id}" });
+        network.Edges.Remove(edge.Id); network.NotifyChanged(); world._Process(.25);
+        check(!cache.Blocked.ContainsKey(trackKey) && cache.Blocked.ContainsKey(unrelated), "Deleting track releases its cached town plots");
+        site.Position += new TrackVector(200, 0, 200); world._Process(.25);
+        check(!cache.Blocked.ContainsKey(siteKey), "Moving an industry releases its previously obstructed town plots");
+        cache.Reject(siteKey, TownPlotBounds.Around(network.Space.ToWorld(b.Position), 10), new[] { $"site:{site.Id}" });
+        world.Simulation.Industries.Remove(site.Id); world._Process(.25);
+        check(!cache.Blocked.ContainsKey(siteKey) && cache.Blocked.ContainsKey(unrelated), "Deleting an industry releases its linked plots without clearing unrelated blockers");
+        var terrainKey = TownPlotKey.Home(new(100020, 10, 100020));
+        var distantTerrain = TownPlotKey.Home(new(102000, 10, 102000));
+        cache.Reject(terrainKey, TownPlotBounds.Around(new(100020, 10, 100020), 10), new[] { TownPlotCache.Terrain });
+        cache.Reject(distantTerrain, TownPlotBounds.Around(new(102000, 10, 102000), 10), new[] { TownPlotCache.Terrain });
+        var changedPath = new[] { new Terrain.EarthPoint(100000, 10, 100000, Left: 10, Right: 10), new Terrain.EarthPoint(100000, 10, 100100, Left: 10, Right: 10) };
+        world.Terrain!.SetEarthworks(new Terrain.EarthworkField(Array.Empty<Terrain.EarthPoint[]>()), new Terrain.EarthworkChanges(new[] { changedPath }));
+        check(!cache.Blocked.ContainsKey(terrainKey) && cache.Blocked.ContainsKey(distantTerrain) && cache.Blocked.ContainsKey(unrelated),
+            "Applying local cut/fill invalidates nearby terrain failures and preserves distant town candidates");
+        var crossingEdge = network.ConnectNodes(network.AddNode(new(100040, 10, 99900)), network.AddNode(new(100040, 10, 100100)))!;
+        var crossing = new TownLevelCrossing(1, new(100000, 10, 100000), new(100096, 10, 100000), new(100036, 10, 100000), new(100044, 10, 100000),
+            new[] { new CrossingTrack(crossingEdge.Id, .5, 1435, new(100040, 10, 100000), new(0, 0, 1)) });
+        town.Town.Crossings.Add(crossing);
+        town.Town.Roads.Add(new(new TrackVector[] { crossing.Start, crossing.End }, 1));
+        network.Edges.Remove(crossingEdge.Id); network.NotifyChanged(); world._Process(.25);
+        check(town.Town.Crossings.Count == 0 && town.Town.Roads.Single().Crossing == 0,
+            "Removing crossing tracks retains the ordinary town road and removes orphan gates");
+        world.Simulation.Industries.Remove(town.Id);
     }
     private static async Task Movement(Action<bool, string> check, Func<Task> frame, TrackNetwork network, TrainEditor trains, IndustryWorld world, TrainWindows ui)
     {

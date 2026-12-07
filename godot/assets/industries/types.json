@@ -126,7 +126,6 @@
       "outputStorage": {},
       "town": {
         "initialPopulation": 200,
-        "maximumPopulation": 5000,
         "materialsPerResident": 0.5,
         "consumptionPerResidentPerSecond": 0.0005
       }
