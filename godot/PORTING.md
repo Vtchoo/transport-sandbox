@@ -535,3 +535,49 @@ in effect. `waypoint-detours` checks blocked approaches, an alternate arrival,
 waiting inside a yard, reverse-running consists, waypoint passage and the next
 station stop. `waypoint-detour-save --save=<snapshot folder>` checks the captured
 Train 20/Waypoint 292 yard reproduction without modifying its source save.
+
+Town growth caches rejected building plots and road extensions in the transient
+`TownLayout.BlockedPlots` dictionary. Candidates use world-coordinate keys and
+retain all known blockers, with a reverse index from tracks, industry sites,
+town buildings/roads and terrain to rejected candidates. Moving/removing a
+blocking object releases its entries for full revalidation; remaining blockers
+still prevent construction. Cut/fill application invalidates terrain failures
+only in affected chunks. Successful clearance is never cached, so newly added
+obstacles are checked before construction. Caches are excluded from save files
+and rebuilt lazily after load.
+The `towns` suite checks cache reuse, multiple blockers, terrain changes and
+save behavior; `industries` checks live track/site edits and localized earthworks.
+
+Towns now have no gameplay population ceiling. Deliveries still fund each new
+resident and growth requires available housing. The road expansion envelope
+scales with the square root of population above 5,000 (retaining the original
+640 m envelope below that size), and clearance searches expand with it. Building
+height/density rules remain bounded; larger towns can keep adding outskirts.
+Existing saves resume growth above the former limit. The town UI shows current
+population and housing capacity without a maximum-population label. The `towns`
+suite checks growth past 5,000, save/reload continuation, housing for 25,000 and
+road expansion beyond 640 m. Integer overflow guards are storage safeguards,
+not a configured gameplay limit.
+
+Town growth can now create saved level crossings at suitable railway corridors.
+`TownCrossingPlanner` uses a world-coordinate spatial index, checks 45-degree
+minimum crossing angles, 8% approach/inter-track grades, platform/bridge and
+junction clearance, terrain, buildings, and 180 m crossing spacing. A proposal
+may span up to four grid streets to reach the far side of parallel tracks. One
+deck corridor and one gate pair cover all crossed tracks without modifying the
+rail graph. Approaches have saved profiles/ground samples and rendered shoulders;
+sidewalks stop at the railway deck. Candidate failures continue using the blocked
+plot cache. Buildings remain excluded from the rail corridor.
+
+Barrier arms and alternating warning lights follow trains on all crossing tracks,
+including reversing trains and stopped tails. Lookahead uses copies of train
+itineraries, preserves their routing decisions, and allows ten seconds of approach
+time. Road vehicles are not implemented yet. Crossing data survives world saves;
+track edits revalidate crossings, and removing the railway leaves an ordinary
+road without orphan barriers. Sites that become unsuitable lose the crossing
+road span instead of retaining an invalid at-grade intersection.
+
+Checks: `crossings`, `crossings-render` (capture `.godot/crossings.png`), and
+`crossings-save --save=<snapshot folder>`. The copied Oakhaven layout builds two
+crossings during an additional town-growth simulation; the source save is never
+written. The save probe is explicit and is excluded from the general suite.

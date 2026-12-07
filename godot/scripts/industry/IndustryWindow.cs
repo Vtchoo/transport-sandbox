@@ -83,19 +83,13 @@ public sealed class IndustryWindow
             : type.Inputs;
         ProductionDetails.Text = "Storage:\n" + (storage.Length > 0 ? string.Join("\n", storage) : "None")
             + (consumes.Count > 0 ? "\n\nConsumes:\n" + Rates(consumes) : "") + "\n\nProduces:\n" + Rates(type.Outputs);
-        if (type.Town is { } definition)
+        if (type.Town != null)
         {
-            var buildings = industry.Town?.Buildings ?? new();
-            int Count(TownBuildingKind kind) => buildings.Count(b => b.Kind == kind);
-            ProductionDetails.Text += $"\n\nPopulation: {industry.Population:N0} / {definition.MaximumPopulation:N0}"
+            ProductionDetails.Text += $"\n\nPopulation: {industry.Population:N0}"
                 + $"\nHousing capacity: {industry.Town?.ResidentialCapacity ?? 0:N0}"
-                + $"\nHouses: {Count(TownBuildingKind.House)} | Apartments: {Count(TownBuildingKind.Apartments)}"
-                + $"\nShops: {Count(TownBuildingKind.Shop)} | Commercial: {Count(TownBuildingKind.Commercial)} | Mixed-use: {Count(TownBuildingKind.MixedUse)}"
-                + $"\nFloors: {(buildings.Count > 0 ? buildings.Min(b => b.Floors) : 0)}-{(buildings.Count > 0 ? buildings.Max(b => b.Floors) : 0)}"
-                + $"\nStreet segments: {industry.Town?.Roads.Count ?? 0}\nConstruction progress: {industry.ConstructionProgress:P0} toward the next resident"
+                + $"\nConstruction progress: {industry.ConstructionProgress:P0} toward the next resident"
                 + $"\nMaterials consumed: {CargoTypes.ConstructionMaterials.FormatAmount(IndustrySimulation.Stock(industry.Consumed, CargoTypes.ConstructionMaterialsId))}";
-            Status.Text = industry.Population >= definition.MaximumPopulation ? "Population limit reached"
-                : IndustrySimulation.Stock(industry.Inputs, CargoTypes.ConstructionMaterialsId) <= 0 ? "Waiting for construction materials"
+            Status.Text = IndustrySimulation.Stock(industry.Inputs, CargoTypes.ConstructionMaterialsId) <= 0 ? "Waiting for construction materials"
                 : (industry.Town?.ResidentialCapacity ?? 0) <= industry.Population ? "Waiting for building space" : "Growing";
         }
         else

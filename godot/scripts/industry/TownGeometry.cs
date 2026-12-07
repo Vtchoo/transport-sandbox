@@ -28,6 +28,7 @@ public static class TownGeometry
         void Box(string color, Vector3 size, Vector3 p, float angle = 0) => Part(boxes, color, size, p, angle);
         var road = new SurfaceTool(); road.Begin(Mesh.PrimitiveType.Triangles);
         var pavement = new SurfaceTool(); pavement.Begin(Mesh.PrimitiveType.Triangles);
+        var shoulders = new SurfaceTool(); shoulders.Begin(Mesh.PrimitiveType.Triangles); int shoulderCount = 0;
         int sections = 0;
         void Strip(SurfaceTool surface, Vector3 a, Vector3 b, float left, float right, float lift)
         {
@@ -41,12 +42,34 @@ public static class TownGeometry
             {
                 var a = (street.Points[i - 1] - town.Position).Float(); var b = (street.Points[i] - town.Position).Float();
                 Strip(road, a, b, -3.2f, 3.2f, 0);
-                Strip(pavement, a, b, -4.6f, -3.2f, .09f); Strip(pavement, a, b, 3.2f, 4.6f, .09f); sections++;
+                var crossing = layout.Crossings.FirstOrDefault(c => c.Id == street.Crossing);
+                var midpoint = (street.Points[i - 1] + street.Points[i]) * .5;
+                bool deck = crossing != null && IndustrySimulation.DistanceTo(new[] { crossing.DeckStart, crossing.DeckEnd }, midpoint) < .1;
+                if (!deck)
+                {
+                    Strip(pavement, a, b, -4.6f, -3.2f, .09f); Strip(pavement, a, b, 3.2f, 4.6f, .09f);
+                    if (street.GroundHeights is { } ground && ground.Length == street.Points.Length)
+                    {
+                        var side = (b - a).Cross(Vector3.Up).Normalized();
+                        foreach (int sign in new[] { -1, 1 })
+                        {
+                            float ha = Math.Max(0, (float)(street.Points[i - 1].Y - ground[i - 1]));
+                            float hb = Math.Max(0, (float)(street.Points[i].Y - ground[i]));
+                            var vertices = new[] { a + side * (sign * 4.6f), b + side * (sign * 4.6f),
+                                b + side * (sign * (4.6f + hb * 2)) - Vector3.Up * hb,
+                                a + side * (sign * (4.6f + ha * 2)) - Vector3.Up * ha };
+                            foreach (int index in new[] { 0, 1, 2, 0, 2, 3 }) { shoulders.SetNormal(Vector3.Up); shoulders.AddVertex(vertices[index]); }
+                            shoulderCount++;
+                        }
+                    }
+                }
+                sections++;
             }
         if (sections > 0)
         {
             root.AddChild(new MeshInstance3D { Name = "streets", Mesh = road.Commit(), MaterialOverride = Material("535c59") });
             root.AddChild(new MeshInstance3D { Name = "sidewalks", Mesh = pavement.Commit(), MaterialOverride = Material("a8a99b") });
+            if (shoulderCount > 0) root.AddChild(new MeshInstance3D { Name = "crossing_approaches", Mesh = shoulders.Commit(), MaterialOverride = Material("898977") });
         }
         string[] walls = { "d2bda0", "b7c0b0", "be9275", "d4d1bc", "9aaeb3" };
         string[] roof = { "86584a", "59665e", "685f59", "716957", "4f5e65" };
@@ -93,6 +116,7 @@ public static class TownGeometry
         }
         Batch(boxes, new BoxMesh { Size = Vector3.One }, "buildings_");
         Batch(roofs, new PrismMesh { Size = Vector3.One }, "roofs_");
+        foreach (var crossing in layout.Crossings) root.AddChild(new TownCrossingVisual(crossing, town.Position));
         return root;
     }
     public static double Radius(IndustryState town) => town.Town?.Buildings.Select(h => (h.Position - town.Position).Length).DefaultIfEmpty(35).Max() + 15 ?? 50;

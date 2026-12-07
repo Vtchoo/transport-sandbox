@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace TransportSandbox;
 
-public sealed record TownDefinition(int InitialPopulation, int MaximumPopulation, double MaterialsPerResident, double ConsumptionPerResidentPerSecond);
+public sealed record TownDefinition(int InitialPopulation, double MaterialsPerResident, double ConsumptionPerResidentPerSecond);
 public sealed record IndustryDefinition(string Id, string Name, Dictionary<string, double> Inputs, Dictionary<string, double> Outputs,
     Dictionary<string, double> InputStorage, Dictionary<string, double> OutputStorage, TownDefinition? Town = null);
 public sealed class IndustryCatalog
@@ -23,12 +23,12 @@ public sealed class IndustryCatalog
         {
             var type = new IndustryDefinition(item.GetProperty("id").GetString()!, item.GetProperty("name").GetString()!,
                 Amounts(item.GetProperty("inputs")), Amounts(item.GetProperty("outputs")), Amounts(item.GetProperty("inputStorage")), Amounts(item.GetProperty("outputStorage")),
-                item.TryGetProperty("town", out var town) ? new TownDefinition(town.GetProperty("initialPopulation").GetInt32(), town.GetProperty("maximumPopulation").GetInt32(), town.GetProperty("materialsPerResident").GetDouble(), town.GetProperty("consumptionPerResidentPerSecond").GetDouble()) : null);
+                item.TryGetProperty("town", out var town) ? new TownDefinition(town.GetProperty("initialPopulation").GetInt32(), town.GetProperty("materialsPerResident").GetDouble(), town.GetProperty("consumptionPerResidentPerSecond").GetDouble()) : null);
             foreach (var (cargo, amount) in type.Inputs.Concat(type.Outputs).Concat(type.InputStorage).Concat(type.OutputStorage))
             { CargoTypes.Get(cargo); if (!double.IsFinite(amount) || amount <= 0) throw new ArgumentException("Industry amounts must be positive."); }
             if (type.Inputs.Keys.Any(c => !type.InputStorage.ContainsKey(c)) || type.Outputs.Keys.Any(c => !type.OutputStorage.ContainsKey(c)))
                 throw new ArgumentException("Every recipe cargo needs storage.");
-            if (type.Town is { } t && (t.InitialPopulation < 1 || t.MaximumPopulation < t.InitialPopulation || !double.IsFinite(t.MaterialsPerResident) || t.MaterialsPerResident <= 0 || !double.IsFinite(t.ConsumptionPerResidentPerSecond) || t.ConsumptionPerResidentPerSecond <= 0))
+            if (type.Town is { } t && (t.InitialPopulation < 1 || !double.IsFinite(t.MaterialsPerResident) || t.MaterialsPerResident <= 0 || !double.IsFinite(t.ConsumptionPerResidentPerSecond) || t.ConsumptionPerResidentPerSecond <= 0))
                 throw new ArgumentException("Invalid town growth configuration.");
             Types.Add(type.Id, type);
         }
@@ -170,20 +170,18 @@ public sealed class IndustrySimulation
             if (type.Town is { } town)
             {
                 double consumed = Math.Min(Stock(industry.Inputs, CargoTypes.ConstructionMaterialsId), industry.Population * town.ConsumptionPerResidentPerSecond * seconds);
-                if (industry.Population < town.MaximumPopulation)
+                // No gameplay population cap. Guard the storage type against numeric overflow.
+                consumed = Math.Min(consumed, Math.Max(0, ((double)int.MaxValue - industry.Population - industry.ConstructionProgress) * town.MaterialsPerResident));
+                int target = (int)Math.Min(int.MaxValue, industry.Population + Math.Floor(industry.ConstructionProgress + consumed / town.MaterialsPerResident + 1e-9));
+                if (target > industry.Population && TownGrowth.NeedsGrowth(industry, target))
                 {
-                    consumed = Math.Min(consumed, Math.Max(0, (town.MaximumPopulation - industry.Population - industry.ConstructionProgress) * town.MaterialsPerResident));
-                    int target = industry.Population + (int)Math.Floor(industry.ConstructionProgress + consumed / town.MaterialsPerResident + 1e-9);
-                    if (target > industry.Population && TownGrowth.NeedsGrowth(industry, target))
-                    {
-                        if (GrowTown != null) GrowTown(industry, target); else TownGrowth.Ensure(industry, target);
-                        // Keep materials in storage when the town cannot find a legal plot.
-                        consumed = Math.Min(consumed, Math.Max(0, ((industry.Town?.ResidentialCapacity ?? 0) - industry.Population - industry.ConstructionProgress) * town.MaterialsPerResident));
-                    }
-                    industry.ConstructionProgress += consumed / town.MaterialsPerResident;
-                    int residents = (int)Math.Floor(industry.ConstructionProgress + 1e-9);
-                    industry.Population += residents; industry.ConstructionProgress = Math.Max(0, industry.ConstructionProgress - residents);
+                    if (GrowTown != null) GrowTown(industry, target); else TownGrowth.Ensure(industry, target);
+                    // Keep materials in storage when the town cannot find a legal plot.
+                    consumed = Math.Min(consumed, Math.Max(0, ((industry.Town?.ResidentialCapacity ?? 0) - industry.Population - industry.ConstructionProgress) * town.MaterialsPerResident));
                 }
+                industry.ConstructionProgress += consumed / town.MaterialsPerResident;
+                int residents = (int)Math.Min(int.MaxValue - industry.Population, Math.Floor(industry.ConstructionProgress + 1e-9));
+                industry.Population += residents; industry.ConstructionProgress = Math.Max(0, industry.ConstructionProgress - residents);
                 AddStock(industry.Inputs, CargoTypes.ConstructionMaterialsId, -consumed);
                 AddStock(industry.Consumed, CargoTypes.ConstructionMaterialsId, consumed);
                 industry.Town?.AssignResidents(industry.Population);

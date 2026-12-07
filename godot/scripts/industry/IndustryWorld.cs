@@ -53,6 +53,7 @@ public partial class IndustryWorld : Node3D
         Simulation ??= new(IndustryCatalog.Load(), Generator.Settings.CargoHandling);
         Simulation.GrowTown = GrowTown;
         Network.Changed += Changed; Network.Space.Rebased += Rebased;
+        if (Terrain != null) Terrain.EarthworksChanged += TownTerrainChanged;
         Trains.ServiceStation = Service;
         Trains.EndCargoVisit = Simulation.EndVisit;
         Trains.CargoServiceStatus = id => Simulation.ServiceMessages.GetValueOrDefault(id);
@@ -72,10 +73,43 @@ public partial class IndustryWorld : Node3D
         Windows.StackingChanged += ActiveTool;
         RefreshList();
     }
-    private void Changed() { _connectionsDirty = true; _townRailsDirty = true; _townRetry.Clear(); }
+    private TownCrossingPlanner? _crossingPlanner;
+    private bool _crossingsDirty = true;
+    private void Changed() { _connectionsDirty = true; _townRailsDirty = true; _crossingPlanner = null; _crossingsDirty = true; }
     private bool GrowTown(IndustryState town, int population)
     {
+        SyncTownObstacles();
         if (_townRetry.GetValueOrDefault(town.Id) > _townClock) return false;
+        double reach = TownGrowth.ExpansionRadius(population);
+        bool Nearby(TrackVector p, double margin) => Math.Abs(p.X - town.Position.X) < reach + margin && Math.Abs(p.Z - town.Position.Z) < reach + margin;
+        var rails = _townRails.Where(r => r.Value.Points.Any(p => Nearby(p, 80))).ToArray();
+        var sites = Simulation.Industries.Values.Where(i => i.Id != town.Id &&
+            (i.Type == "town" ? i.Town?.Buildings.Any(b => Nearby(b.Position, 160)) == true : Nearby(i.Position, 160))).ToArray();
+        IEnumerable<string> Blockers(TrackVector p, double radius)
+        {
+            foreach (var (id, rail) in rails)
+                if (IndustrySimulation.DistanceTo(rail.Points, p) < radius + 8) yield return $"track:{id}";
+            foreach (var site in sites)
+                if (site.Type == "town" ? site.Town?.Buildings.Any(b => Math.Abs(p.X - b.Position.X) < radius + 9 && Math.Abs(p.Z - b.Position.Z) < radius + 9) == true
+                    : Math.Abs(p.X - site.Position.X) < radius + 42 && Math.Abs(p.Z - site.Position.Z) < radius + 40) yield return $"site:{site.Id}";
+        }
+        int revision = town.Town?.Revision ?? 0;
+        bool SiteClear(TrackVector p, double radius) => !sites.Any(site => site.Type == "town"
+            ? site.Town?.Buildings.Any(h => Math.Abs(p.X - h.Position.X) < radius + 9 && Math.Abs(p.Z - h.Position.Z) < radius + 9) == true
+            : Math.Abs(p.X - site.Position.X) < radius + 42 && Math.Abs(p.Z - site.Position.Z) < radius + 40);
+        TownCrossingPlan? Crossing(TrackVector a, TrackVector b)
+        {
+            _crossingPlanner ??= new(Network);
+            var plan = _crossingPlanner.Plan(town, a, b, Generator.HeightWorld, Generator.SeaLevel, SiteClear);
+            return plan != null && (plan.Crossing.End - town.Position).Length <= reach ? plan : null;
+        }
+        bool result = TownGrowth.Ensure(town, population, Generator.HeightWorld, seaLevel: Generator.SeaLevel, blockers: Blockers, crossing: Crossing);
+        if ((town.Town?.Revision ?? 0) != revision) { _connectionsDirty = true; _sceneryDirty = true; }
+        if (!result) _townRetry[town.Id] = _townClock + 30;
+        return result;
+    }
+    private void SyncTownObstacles()
+    {
         if (_townRailsDirty)
         {
             foreach (var edge in Network.Edges.Values)
@@ -83,23 +117,49 @@ public partial class IndustryWorld : Node3D
                 var controls = Network.WorldControls(edge);
                 if (!_townRails.TryGetValue(edge.Id, out var cached) || !cached.Controls.AsSpan().SequenceEqual(controls))
                 {
+                    InvalidateTownBlocker($"track:{edge.Id}");
                     var curve = new TrackCurve(controls); int steps = Math.Max(1, (int)Math.Ceiling(curve.Length / 8));
                     _townRails[edge.Id] = (controls, Enumerable.Range(0, steps + 1).Select(i => curve.PointAt((double)i / steps)).ToArray());
                 }
             }
-            foreach (int id in _townRails.Keys.Where(id => !Network.Edges.ContainsKey(id)).ToArray()) _townRails.Remove(id);
+            foreach (int id in _townRails.Keys.Where(id => !Network.Edges.ContainsKey(id)).ToArray())
+            { InvalidateTownBlocker($"track:{id}"); _townRails.Remove(id); }
             _townRailsDirty = false;
         }
-        var rails = _townRails.Values.Select(r => r.Points).Where(points => points.Any(p => Math.Abs(p.X - town.Position.X) < 720 && Math.Abs(p.Z - town.Position.Z) < 720)).ToArray();
-        var sites = Simulation.Industries.Values.Where(i => i.Id != town.Id && Math.Abs(i.Position.X - town.Position.X) < 800 && Math.Abs(i.Position.Z - town.Position.Z) < 800).ToArray();
-        bool Clear(TrackVector p, double radius) => !rails.Any(r => IndustrySimulation.DistanceTo(r, p) < radius + 8)
-            && !sites.Any(i => i.Type == "town" ? i.Town?.Buildings.Any(b => Math.Abs(p.X - b.Position.X) < radius + 9 && Math.Abs(p.Z - b.Position.Z) < radius + 9) == true
-                : Math.Abs(p.X - i.Position.X) < radius + 42 && Math.Abs(p.Z - i.Position.Z) < radius + 40);
-        int revision = town.Town?.Revision ?? 0;
-        bool result = TownGrowth.Ensure(town, population, Generator.HeightWorld, Clear, Generator.SeaLevel);
-        if ((town.Town?.Revision ?? 0) != revision) { _connectionsDirty = true; _sceneryDirty = true; }
-        if (!result) _townRetry[town.Id] = _townClock + 30;
-        return result;
+        if (_crossingsDirty && (Terrain == null || Network.Edges.Count == 0 || Generator.Earthworks != null))
+        {
+            _crossingsDirty = false;
+            foreach (var town in Simulation.Industries.Values.Where(i => i.Town?.Crossings.Count > 0))
+                RepairCrossings(town);
+        }
+        foreach (var site in Simulation.Industries.Values)
+        {
+            var stamp = (site.Position, site.Type, site.Town, site.Town?.Revision ?? 0);
+            if (!_townSites.TryGetValue(site.Id, out var previous) || previous != stamp)
+            { InvalidateTownBlocker($"site:{site.Id}"); _townSites[site.Id] = stamp; }
+        }
+        foreach (string id in _townSites.Keys.Where(id => !Simulation.Industries.ContainsKey(id)).ToArray())
+        { InvalidateTownBlocker($"site:{id}"); _townSites.Remove(id); }
+    }
+    private readonly Dictionary<string, (TrackVector Position, string Type, TownLayout? Layout, int Revision)> _townSites = new();
+    private void InvalidateTownBlocker(string blocker)
+    {
+        foreach (var town in Simulation.Industries.Values)
+            if ((town.Town?.BlockedPlots.Invalidate(blocker) ?? 0) > 0) _townRetry.Remove(town.Id);
+    }
+    private void TownTerrainChanged(Terrain.EarthworkChanges? changes)
+    {
+        _crossingsDirty = true;
+        bool Affected(TownPlotBounds bounds)
+        {
+            if (changes == null) return true;
+            for (int x = (int)Math.Floor(bounds.MinX / 512); x <= (int)Math.Floor(bounds.MaxX / 512); x++)
+                for (int z = (int)Math.Floor(bounds.MinZ / 512); z <= (int)Math.Floor(bounds.MaxZ / 512); z++)
+                    if (changes.Affects(new(x, z))) return true;
+            return false;
+        }
+        foreach (var town in Simulation.Industries.Values)
+            if ((town.Town?.BlockedPlots.InvalidateTerrain(Affected) ?? 0) > 0) _townRetry.Remove(town.Id);
     }
     private void Rebased(TrackVector shift)
     {
@@ -112,6 +172,7 @@ public partial class IndustryWorld : Node3D
     public override void _ExitTree()
     {
         Network.Changed -= Changed; Network.Space.Rebased -= Rebased; TrackEditor.EnabledChanged -= TrackMode;
+        if (Terrain != null) Terrain.EarthworksChanged -= TownTerrainChanged;
         Windows.StackingChanged -= ActiveTool;
         Trains.ServiceStation = null; Trains.EndCargoVisit = null; Trains.CargoServiceStatus = null;
         Simulation.GrowTown = null;
@@ -197,7 +258,9 @@ public partial class IndustryWorld : Node3D
         _townClock += Math.Clamp(delta, 0, 1);
         if (_connectionsDirty) RefreshConnections();
         _tick += Math.Clamp(delta, 0, 1);
+        if (_tick >= .25) SyncTownObstacles();
         while (_tick >= .25) { Simulation.Advance(.25); _tick -= .25; }
+        UpdateCrossings(delta);
         _refresh -= delta;
         if (_refresh > 0) return; _refresh = .25;
         Discover(); SyncVisuals();
@@ -331,7 +394,8 @@ public partial class IndustryWorld : Node3D
     public void Restore(GameSave save)
     {
         _epoch++; CancelPlacement(); Simulation.Industries.Clear(); Simulation.Stations.Clear(); Simulation.ClearVisits(); Simulation.SetPlatforms(Array.Empty<StationPolyline>()); Regions.Clear();
-        _townRails.Clear(); _townRetry.Clear(); _connectionsDirty = true; _townRailsDirty = true; _sceneryDirty = true;
+        _townRails.Clear(); _townSites.Clear(); _townRetry.Clear(); _connectionsDirty = true; _townRailsDirty = true; _sceneryDirty = true;
+        _crossingPlanner = null; _crossingsDirty = true;
         foreach (var state in save.Industries) Simulation.Add(state);
         foreach (var station in save.StationCargo) Simulation.Stations.Add(station.Id, station);
         if (save.IndustryGenerationVersion >= IndustryGeneration.Version) foreach (string region in save.IndustryRegions) Regions.Add(region);

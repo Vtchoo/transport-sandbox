@@ -69,6 +69,8 @@ public static class TownChecks
             && blocked.Town.Roads.All(r => r.Points.All(p => p.X + 5 < 60 && p.Z + 5 < 60)), "Town roads and houses respect track/industry clearance boundaries");
         check(blocked.Town.Buildings.All(h => Math.Abs(h.Position.Y - (10 + (h.Position.X + 6) * .04)) < 1e-7), "Buildings sit on terrain-following foundations");
         var water = Town("water"); check(!TownGrowth.Ensure(water, 200, (_, _) => -2, seaLevel: 0) && water.Town!.Roads.Count == 0, "No town roads are built underwater");
+        BlockedPlots(check);
+        UnboundedGrowth(check);
         var steep = Town("steep"); check(!TownGrowth.Ensure(steep, 200, (x, z) => 100 + x + z, seaLevel: 0), "Steep terrain prevents road and building construction");
         var sim = new IndustrySimulation(IndustryCatalog.Load()); var constrained = Town("landlocked"); sim.Add(constrained);
         constrained.Population = constrained.Town!.ResidentialCapacity;
@@ -86,6 +88,85 @@ public static class TownChecks
         var terrain = new Terrain.TerrainSampler("town-density", 100, 2, 0);
         int established = regions.SelectMany(r => r).Where(i => i.Type == "town").Count(t => TownGrowth.Ensure(t, 200, terrain.Height, seaLevel: 0));
         check(established > 0, "Generated town sites support real streets and populated buildings on the seeded terrain");
+    }
+    private static void UnboundedGrowth(Action<bool, string> check)
+    {
+        var sim = new IndustrySimulation(IndustryCatalog.Load());
+        var town = Town("past-former-cap"); town.Population = 4999; sim.Add(town);
+        town.Inputs[CargoTypes.ConstructionMaterialsId] = 100;
+        sim.Advance(20);
+        check(town.Population > 5000 && town.Population <= town.Town!.ResidentialCapacity,
+            "Construction deliveries continue growing towns beyond the former 5,000-resident cap");
+        double consumed = IndustrySimulation.Stock(town.Consumed, CargoTypes.ConstructionMaterialsId);
+        check(Math.Abs((town.Population - 4999 + town.ConstructionProgress) * .5 - consumed) < 1e-7
+            && Math.Abs(IndustrySimulation.Stock(town.Inputs, CargoTypes.ConstructionMaterialsId) + consumed - 100) < 1e-7,
+            "Uncapped growth still conserves materials and requires real housing");
+        var restored = JsonSerializer.Deserialize<IndustryState>(JsonSerializer.Serialize(town))!;
+        var loaded = new IndustrySimulation(IndustryCatalog.Load()); loaded.Add(restored);
+        int before = restored.Population; loaded.Advance(1);
+        check(restored.Population > before, "A saved town above the former limit resumes growing after load");
+        var large = Town("large-town-growth");
+        var timer = Stopwatch.StartNew();
+        for (int i = 0; i < 4 && (large.Town?.ResidentialCapacity ?? 0) < 25000; i++) TownGrowth.Ensure(large, 25000);
+        check(large.Town!.ResidentialCapacity >= 25000, "Real town layout can provide housing for 25,000 residents");
+        GD.Print($"Large town growth: {large.Town.Buildings.Count} buildings, {large.Town.Roads.Count} roads in {timer.Elapsed.TotalMilliseconds:F1} ms");
+        var corridor = Town("radius-growth");
+        corridor.Town = new() { Roads = new() { new(new TrackVector[] { new(624, 10, 0), new(672, 10, 0) }) } };
+        TownGrowth.Ensure(corridor, 25000, (_, _) => 10, (p, radius) => p.X >= 620 && (radius > 5 || Math.Abs(p.Z) < .1), 0);
+        check(corridor.Town.Roads.Skip(1).Any(r => r.Points[0].X > 640 && r.Points[^1].X > 640),
+            "Larger towns extend roads beyond the former fixed 640 m boundary");
+    }
+    private static void BlockedPlots(Action<bool, string> check)
+    {
+        var town = Town("cached-plots");
+        town.Town = new() { Roads = new() { new(new TrackVector[] { new(0, 10, 0), new(48, 10, 0) }) } };
+        var cache = town.Town.BlockedPlots;
+        var obstacles = new System.Collections.Generic.HashSet<string> { "track:1", "site:mill" };
+        int clearanceCalls = 0, heightCalls = 0;
+        System.Collections.Generic.IEnumerable<string> Blockers(TrackVector p, double radius) { clearanceCalls++; return obstacles; }
+        double Height(double x, double z) { heightCalls++; return 10; }
+        bool Grow(int population = 200) => TownGrowth.Ensure(town, population, Height, seaLevel: 0, blockers: Blockers);
+        check(!Grow() && cache.Blocked.Count > 0 && town.Town.Buildings.Count == 0, "Rejected roads and home plots remember their blockers");
+        int firstClearance = clearanceCalls, firstHeight = heightCalls;
+        check(!Grow() && clearanceCalls == firstClearance && heightCalls == firstHeight && cache.Hits > 0,
+            "Retrying an unchanged blocked town skips clearance scans and terrain sampling");
+        check(cache.Blocked.Values.Any(p => p.Blockers.Contains("track:1") && p.Blockers.Contains("site:mill")),
+            "A plot records every external obstruction, not just the first one");
+        check(cache.Invalidate("track:elsewhere") == 0, "Editing an unrelated blocker leaves this town's rejected plots cached");
+        obstacles.Remove("track:1"); cache.Invalidate("track:1");
+        check(!Grow() && town.Town.Buildings.Count == 0 && clearanceCalls > firstClearance,
+            "Removing one blocker retries plots but cannot build through the remaining industry");
+        obstacles.Clear(); cache.Invalidate("site:mill");
+        check(Grow(), "Removing the last obstruction allows the town to occupy previously rejected plots");
+        int homes = town.Town.Buildings.Count;
+        obstacles.Add("track:new");
+        Grow(5000);
+        check(town.Town.Buildings.Count == homes && cache.Blocked.Values.Any(p => p.Blockers.Contains("track:new")),
+            "New obstacles are checked before construction; no positive clearance result is reused");
+        var encoded = JsonSerializer.Serialize(town);
+        var loaded = JsonSerializer.Deserialize<IndustryState>(encoded)!;
+        check(loaded.Town!.BlockedPlots.Blocked.Count == 0 && loaded.Town.Buildings.SequenceEqual(town.Town.Buildings),
+            "Plot caches are transient and town geometry still round-trips through saves");
+        var terrainTown = Town("cached-water");
+        int samples = 0;
+        double ground = -2;
+        double Sample(double x, double z) { samples++; return ground; }
+        TownGrowth.Ensure(terrainTown, 200, Sample, seaLevel: 0);
+        int before = samples;
+        TownGrowth.Ensure(terrainTown, 200, Sample, seaLevel: 0);
+        check(samples == before, "Unchanged underwater road attempts reuse terrain rejection entries");
+        var terrainCache = terrainTown.Town!.BlockedPlots;
+        int blockedCount = terrainCache.Blocked.Count;
+        check(terrainCache.InvalidateTerrain(b => b.MinX > 10000) == 0 && terrainCache.Blocked.Count == blockedCount,
+            "Distant earthworks preserve unrelated terrain rejection entries");
+        ground = 10; terrainCache.InvalidateTerrain(_ => true);
+        check(TownGrowth.Ensure(terrainTown, 200, Sample, seaLevel: 0), "Local terrain changes release cached water and slope failures");
+        var own = Town("local-removal"); TownGrowth.Ensure(own, 200);
+        var ownCache = own.Town!.BlockedPlots;
+        var key = TownPlotKey.Home(own.Town.Buildings[0].Position);
+        ownCache.Reject(key, TownPlotBounds.Around(own.Town.Buildings[0].Position, 10), new[] { TownPlotCache.Building(0) });
+        own.Town.Buildings.RemoveAt(0); ownCache.SyncLayout(own.Town);
+        check(!ownCache.Blocked.ContainsKey(key), "Removing a town building releases the plots linked to its old footprint");
     }
     public static async Task Capture(Node parent, Func<Task> frame)
     {

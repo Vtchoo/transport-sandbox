@@ -67,12 +67,14 @@ public partial class TerrainWorld : Node3D
     public int NaturalTreeCount => _naturalTrees.Values.Sum(t => t.Length);
     public int VisibleTreeCount => _visibleTrees.Values.Sum(t => t.Length);
     internal IEnumerable<Vector2I> EarthworkCandidates() => Wanted.Keys.Concat(Chunks.Keys).Concat(MeshCache.Chunks).Concat(_tasks).Distinct();
+    public event Action<Terrain.EarthworkChanges?>? EarthworksChanged;
     public void SetEarthworks(Terrain.EarthworkField field, Terrain.EarthworkChanges? changes = null)
     {
         using var probe = FrameProbe.Measure("earthworks.apply");
         var previous = _clearance;
         _clearance = field;
         Generator.Earthworks = field;
+        EarthworksChanged?.Invoke(changes);
         _lodHeights.Clear(); _lodHeightOrder.Clear();
         _terrainRevision++;
         var affected = new HashSet<Vector2I>();

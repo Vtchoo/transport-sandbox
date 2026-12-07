@@ -120,6 +120,16 @@ public partial class TestRunner : Node
                 case "towns":
                     TownChecks.Run(Check, this);
                     break;
+                case "crossings":
+                    LevelCrossingChecks.Run(Check, this);
+                    break;
+                case "crossings-render":
+                    LevelCrossingChecks.Run(Check, this);
+                    await LevelCrossingChecks.Capture(this, Frame);
+                    break;
+                case "crossings-save":
+                    await LevelCrossingChecks.Saved(Check, this, Frame, _args.GetValueOrDefault("save", "res://.godot/level-crossing-repro"));
+                    break;
                 case "towns-render":
                     TownChecks.Run(Check, this);
                     await TownChecks.Capture(this, Frame);
@@ -237,6 +247,7 @@ public partial class TestRunner : Node
                     await WaypointDetourChecks.Run(Check, Frame, this);
                     TownChecks.Run(Check, this);
                     await ProductionChainChecks.Run(Check, Frame, this);
+                    LevelCrossingChecks.Run(Check, this);
                     await RenderDistanceChecks.Run(Check, Frame, this);
                     await IndustryChecks.Run(Check, Frame, this);
                     await CargoChecks.Run(Check, Frame, this);
