@@ -136,5 +136,26 @@
         "id": "up-streamlined-coach"
       }
     ]
+  },
+  {
+    "id": "polar-express",
+    "gauge": 1435,
+    "vehicles": [
+      {
+        "id": "polar-express-284"
+      },
+      {
+        "id": "polar-express-coach"
+      },
+      {
+        "id": "polar-express-hot-chocolate"
+      },
+      {
+        "id": "polar-express-coach"
+      },
+      {
+        "id": "polar-express-observation"
+      }
+    ]
   }
 ]

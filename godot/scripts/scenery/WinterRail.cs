@@ -50,9 +50,8 @@ public partial class WinterRail : MeshInstance3D
     public bool Clear(double u)
     {
         int center = Math.Clamp((int)Math.Round(u * (_cover.Length - 1)), 0, _cover.Length - 1);
-        bool changed = false;
-        for (int i = Math.Max(0, center - 1); i <= Math.Min(_cover.Length - 1, center + 1); i++)
-        { changed |= _cover[i] > .08f; _cover[i] = 0; }
+        bool changed = _cover[center] > .08f;
+        _cover[center] = 0;
         _dirty = true; return changed;
     }
     public void Accumulate(float amount)

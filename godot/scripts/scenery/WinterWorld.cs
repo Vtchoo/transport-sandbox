@@ -82,7 +82,7 @@ public partial class WinterWorld : Node3D
         UpdateEnvironment();
     }
     public static ShaderMaterial BulbMaterial() => new() { Shader = GD.Load<Shader>("res://shaders/christmas_lights.gdshader") };
-    private static CpuParticles3D Particles(int amount, float lifetime, float radius)
+    internal static CpuParticles3D Particles(int amount, float lifetime, float radius)
     {
         var material = new StandardMaterial3D { AlbedoColor = new(.92f, .96f, 1), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         return new() { Amount = amount, Lifetime = lifetime, Emitting = false,
@@ -180,7 +180,10 @@ public partial class WinterWorld : Node3D
             var train = Game.Trains.Builder.Get(parked.Id);
             bool cleared = false;
             if (Math.Abs(train.Speed) > .2 && parked.Supported)
-                for (double offset = -train.Length / 2; offset <= train.Length / 2 + 4; offset += 4)
+                // Keep the four-metre mask footprint inside the train, including its
+                // filtered edge, so snow disappears beneath the body rather than ahead.
+                for (double offset = -train.Length / 2 + Math.Min(4,train.Length/4);
+                    offset <= train.Length / 2 - Math.Min(4,train.Length/4); offset += 2)
                 {
                     try
                     {

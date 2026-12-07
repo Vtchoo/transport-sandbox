@@ -32,6 +32,8 @@ public partial class MenuDiorama : Node3D
     public double ApproachSpeedLimit { get; private set; }
     public bool Arrived { get; private set; }
     public double ArrivalSpeed { get; private set; }
+    public bool ChristmasScene { get; private set; }
+    public MenuWinter? Winter { get; private set; }
 
     public override void _Ready()
     {
@@ -41,6 +43,7 @@ public partial class MenuDiorama : Node3D
             throw new InvalidOperationException("No menu consists are configured.");
         if (Preset < 0)
             Preset = GD.RandRange(0, Definitions.Count - 1);
+        ChristmasScene = Definitions[Preset].Vehicles.Any(v => v.Id == PolarExpressModels.Engine);
         double Length(ConsistDefinition definition) => TrainConnections.Length(definition.Vehicles
             .Select((item, i) => new TrainItem(i + 1, Catalog.Get(item.Id), item.Reversed ? -1 : 1)).ToArray());
         _longestConsist = Definitions.Max(Length);
@@ -60,6 +63,12 @@ public partial class MenuDiorama : Node3D
         AddChild(Audio);
         BuildTrainScene();
         UpdateCamera(0, 16.0 / 9);
+        if (ChristmasScene)
+        {
+            Winter = new MenuWinter { Diorama = this };
+            AddChild(Winter);
+            Winter.DecorateTrain();
+        }
     }
     private void BuildTrainScene()
     {
@@ -78,6 +87,7 @@ public partial class MenuDiorama : Node3D
         Train = ConsistVisual.Create(Catalog, Composition, posed: true);
         Train.Name = Composition.Id;
         Scenery.AddChild(Train);
+        Winter?.DecorateTrain();
         float half = (float)(_longestConsist / 2 + 16);
         _stopCenter = _cameraFront - Train.Length / 2;
         double stationCenter = _cameraFront + 16 - half;
@@ -279,6 +289,7 @@ public partial class MenuDiorama : Node3D
             Train.PosedVehicles[i].Apply(poses[i]);
             Train.PosedVehicles[i].AdvanceRunningGear(travelled * _consist.Items[i].Facing);
         }
+        Winter?.UpdateSnow(_placement, position, Train.Length, ArrivalSpeed);
         Smoke.Outlets.Clear();
         foreach (var visual in Train.PosedVehicles)
             Smoke.Outlets.AddRange(visual.Exhausts().Select(outlet => outlet with { Effort = _effort }));

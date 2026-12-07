@@ -43,6 +43,12 @@ public partial class TestRunner : Node
             string suite = _args.GetValueOrDefault("suite", "all");
             switch (suite)
             {
+                case "polar-express-author":
+                    PolarExpressCars.Export();
+                    break;
+                case "polar-express":
+                    await PolarExpressChecks.Run(Check,this,Frame);
+                    break;
                 case "winter":
                     await WinterChecks.Run(Check, this, Frame);
                     break;

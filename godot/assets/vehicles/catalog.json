@@ -1399,5 +1399,169 @@
       }
     },
     "thumbnail": "res://assets/vehicles/thumbnails/covered-hopper.svg"
+  },
+  {
+    "id": "polar-express-284",
+    "name": "Polar Express No. 1225 - Berkshire + tender",
+    "kind": "locomotive",
+    "length": 29.62,
+    "width": 3.15,
+    "height": 4.572,
+    "bogieCenters": 23.51,
+    "runningGear": "steam",
+    "runningGearWheelRadius": 0.8763,
+    "physics": {
+      "massKg": 350000,
+      "powerW": 2200000,
+      "tractiveEffortN": 305000,
+      "maxSpeedMps": 31.3
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/polar-express-284-composition-1435.tscn"
+    },
+    "thumbnail": "res://assets/vehicles/thumbnails/polar-express-284.svg",
+    "exhausts": [
+      {
+        "position": [
+          0,
+          4.582,
+          11.26
+        ],
+        "kind": "steam"
+      }
+    ],
+    "sections": [
+      {
+        "offset": 5.96,
+        "definition": {
+          "id": "polar-express-284-engine",
+          "name": "Polar Express No. 1225 engine",
+          "kind": "locomotive",
+          "length": 17.7,
+          "width": 3.15,
+          "height": 4.572,
+          "bogieCenters": 13.2,
+          "runningGear": "steam",
+          "runningGearWheelRadius": 0.8763,
+          "physics": {
+            "massKg": 200000,
+            "powerW": 2200000,
+            "tractiveEffortN": 305000,
+            "maxSpeedMps": 31.3
+          }
+        }
+      },
+      {
+        "offset": -8.91,
+        "definition": {
+          "id": "polar-express-tender",
+          "name": "Polar Express coal tender",
+          "kind": "coach",
+          "length": 11.8,
+          "width": 3.15,
+          "height": 3.9624,
+          "bogieCenters": 7.6,
+          "physics": {
+            "massKg": 150000,
+            "powerW": 0,
+            "tractiveEffortN": 0,
+            "maxSpeedMps": 31.3
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "polar-express-coach",
+    "name": "Polar Express Passenger Coach",
+    "kind": "coach",
+    "length": 25.908,
+    "bodyLength": 24.054,
+    "width": 3.048,
+    "height": 4.11,
+    "bogieCenters": 18.1356,
+    "physics": {
+      "massKg": 56000,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 31.3
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/polar-express-coach-1435.tscn"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/thumbnails/polar-express-coach.svg",
+    "cargo": {
+      "capacities": {
+        "passengers": 64
+      }
+    },
+    "runningGearWheelRadius": 0.4572
+  },
+  {
+    "id": "polar-express-hot-chocolate",
+    "name": "Polar Express Hot Chocolate Car",
+    "kind": "coach",
+    "length": 25.908,
+    "bodyLength": 24.054,
+    "width": 3.048,
+    "height": 4.11,
+    "bogieCenters": 18.1356,
+    "physics": {
+      "massKg": 56000,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 31.3
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/polar-express-hot-chocolate-1435.tscn"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/thumbnails/polar-express-hot-chocolate.svg",
+    "cargo": {
+      "capacities": {
+        "passengers": 40
+      }
+    },
+    "runningGearWheelRadius": 0.4572
+  },
+  {
+    "id": "polar-express-observation",
+    "name": "Polar Express Observation Car",
+    "kind": "coach",
+    "length": 25.908,
+    "bodyLength": 24.054,
+    "width": 3.048,
+    "height": 4.11,
+    "bogieCenters": 18.1356,
+    "physics": {
+      "massKg": 56000,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 31.3
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/polar-express-observation-1435.tscn"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/thumbnails/polar-express-observation.svg",
+    "cargo": {
+      "capacities": {
+        "passengers": 32
+      }
+    },
+    "runningGearWheelRadius": 0.4572
   }
 ]

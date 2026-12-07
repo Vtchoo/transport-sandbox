@@ -92,6 +92,12 @@ public static class WinterChecks
         game.Winter._Process(.2);
         var rail=game.TrackRenderer.Holders[edge.Id].GetChildren().OfType<WinterRail>().Single();
         check(!rail.Clear(.5),"A moving train clears the snow underneath its occupied track");
+        double beyondNose = .5 + (moving.Length/2 + 2)/300;
+        double beyondTail = .5 - (moving.Length/2 + 2)/300;
+        var clearedMask = rail.Capture();
+        check(clearedMask[(int)Math.Round(beyondNose*(clearedMask.Length-1))]>.08f
+            && clearedMask[(int)Math.Round(beyondTail*(clearedMask.Length-1))]>.08f,
+            "Snow clearing stays beneath the train instead of reaching beyond either end");
         check(rail.Clear(.9),"Untouched rails retain snow away from the train");
         rail.Accumulate(1);check(rail.Clear(.5),"Snow accumulates again on cleared rail during a storm");
         check(visuals[0].Vehicle.Model.FindChildren("ChristmasLights","MultiMeshInstance3D",true,false).Count>0,"Imported vehicle bodies carry colored static bulbs");
