@@ -49,15 +49,33 @@ public static class WinterChecks
         logistics.Service(train,2,2,_=>true);
         logistics.Advance(200);
         check(IndustrySimulation.Stock(town.Consumed,CargoTypes.GiftsId) == loaded, "Gifts travel through station storage and are delivered to towns");
-        town.Population = logistics.Catalog.Types["town"].Town!.MaximumPopulation;
+        town.Population = 6000;
         double previouslyConsumed = IndustrySimulation.Stock(town.Consumed,CargoTypes.GiftsId);
         town.Inputs[CargoTypes.GiftsId] = 100;
-        int cappedPopulation = town.Population;
+        int populationWithoutMaterials = town.Population;
         logistics.Advance(200);
         check(IndustrySimulation.Stock(town.Inputs,CargoTypes.GiftsId) == 0
             && IndustrySimulation.Stock(town.Consumed,CargoTypes.GiftsId) == previouslyConsumed + 100
-            && town.Population == cappedPopulation,
-            "Towns continue consuming gifts at maximum population without construction materials");
+            && town.Population == populationWithoutMaterials,
+            "Towns above the former population cap consume gifts without construction materials or population growth");
+        town.Inputs[CargoTypes.ConstructionMaterialsId] = 10;
+        town.Inputs[CargoTypes.GiftsId] = 100;
+        logistics.Advance(2);
+        check(town.Population > populationWithoutMaterials
+            && IndustrySimulation.Stock(town.Inputs, CargoTypes.GiftsId) < 100,
+            "Construction-driven growth above 5,000 residents and Christmas gift consumption work together");
+        town.Town = new();
+        logistics.GrowTown = (_, _) => false;
+        town.Inputs[CargoTypes.ConstructionMaterialsId] = 10;
+        town.Inputs[CargoTypes.GiftsId] = 100;
+        int blockedPopulation = town.Population;
+        previouslyConsumed = IndustrySimulation.Stock(town.Consumed, CargoTypes.GiftsId);
+        logistics.Advance(200);
+        check(town.Population == blockedPopulation
+            && IndustrySimulation.Stock(town.Inputs, CargoTypes.ConstructionMaterialsId) == 10
+            && IndustrySimulation.Stock(town.Inputs, CargoTypes.GiftsId) == 0
+            && IndustrySimulation.Stock(town.Consumed, CargoTypes.GiftsId) == previouslyConsumed + 100,
+            "Blocked housing preserves construction materials while gifts continue to be consumed");
         check(catalog.Definitions.Where(v=>v.Id.Contains("baggage")).All(v=>v.Cargo!.Accepts(CargoTypes.GiftsId)), "Baggage cars accept gifts");
         var game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Main>();
         game.MenuPresetOverride=0;

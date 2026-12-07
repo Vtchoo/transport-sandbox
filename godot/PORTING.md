@@ -498,14 +498,14 @@ per building; taller residential buildings therefore house more people. This is
 the initial layout/visual system; retail supply, jobs and passenger generation
 are not separate simulated systems yet.
 
-Towns start at 200 residents and currently cap at 5,000. Consumption is
+Towns start at 200 residents with no configured population cap. Consumption is
 0.0005 t of construction materials per resident per simulation second; each
 0.5 t consumed funds one additional resident, within real building capacity. There
 is no growth without materials. When no legal new housing plot is available,
-materials remain stored and growth retries later. At maximum population, demand
-continues without further population growth. Town catchment uses the individual
-building locations, so outskirts can connect to stations. The industry/town list
-and town viewport show population, homes, streets, demand and stored materials.
+materials remain stored and growth retries later. Christmas gifts are consumed
+independently of construction materials, including when housing growth is blocked.
+Town catchment uses the individual building locations, so outskirts can connect
+to stations. Town details show population, housing capacity, consumption and storage.
 Roads currently support town layout only; road vehicles and a road-building tool
 are separate future systems.
 
