@@ -5,6 +5,7 @@ namespace TransportSandbox;
 // DTOs contain absolute double world coordinates and stable IDs; no scene objects or terrain meshes.
 public sealed class GameSave
 {
+    public WinterState? Environment { get; set; }
     public int Version { get; set; } = 1;
     public string Name { get; set; } = "New World";
     public bool UseAiModelledVehicles { get; set; }

@@ -186,6 +186,10 @@ public sealed class IndustrySimulation
                 }
                 AddStock(industry.Inputs, CargoTypes.ConstructionMaterialsId, -consumed);
                 AddStock(industry.Consumed, CargoTypes.ConstructionMaterialsId, consumed);
+                // Gifts are consumed independently of construction and population growth limits.
+                double gifts = Math.Min(Stock(industry.Inputs, CargoTypes.GiftsId), Math.Max(1, industry.Population / 100.0) * seconds);
+                AddStock(industry.Inputs, CargoTypes.GiftsId, -gifts);
+                AddStock(industry.Consumed, CargoTypes.GiftsId, gifts);
                 industry.Town?.AssignResidents(industry.Population);
                 continue;
             }

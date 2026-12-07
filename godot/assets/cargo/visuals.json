@@ -41,5 +41,11 @@
     "tileMetres": 1.2,
     "textureDistance": 250,
     "detailDistance": 70
+  },
+  "christmas-gifts": {
+    "baseColor": "d72f39",
+    "giftWrap": true,
+    "packages": { "across": 2, "along": 5, "layers": 5 },
+    "tileMetres": 1.0
   }
 }

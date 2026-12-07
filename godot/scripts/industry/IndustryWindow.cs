@@ -94,6 +94,7 @@ public sealed class IndustryWindow
                 + $"\nFloors: {(buildings.Count > 0 ? buildings.Min(b => b.Floors) : 0)}-{(buildings.Count > 0 ? buildings.Max(b => b.Floors) : 0)}"
                 + $"\nStreet segments: {industry.Town?.Roads.Count ?? 0}\nConstruction progress: {industry.ConstructionProgress:P0} toward the next resident"
                 + $"\nMaterials consumed: {CargoTypes.ConstructionMaterials.FormatAmount(IndustrySimulation.Stock(industry.Consumed, CargoTypes.ConstructionMaterialsId))}";
+            ProductionDetails.Text += $"\nGifts delivered: {IndustrySimulation.Stock(industry.Consumed, CargoTypes.GiftsId):N0}";
             Status.Text = industry.Population >= definition.MaximumPopulation ? "Population limit reached"
                 : IndustrySimulation.Stock(industry.Inputs, CargoTypes.ConstructionMaterialsId) <= 0 ? "Waiting for construction materials"
                 : (industry.Town?.ResidentialCapacity ?? 0) <= industry.Population ? "Waiting for building space" : "Growing";

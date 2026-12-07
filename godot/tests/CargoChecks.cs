@@ -13,8 +13,23 @@ public static class CargoChecks
     public static async Task Run(Action<bool, string> check, Func<Task> frame, Node parent)
     {
         var catalog = VehicleCatalog.Load(); var hopper = catalog.Get("open-hopper");
+        var parcels = new CargoVisual(catalog.Get("flatcar"));
+        parcels.SetLoad(new(CargoTypes.GiftsId, 200));
+        var parcelTemplate = parcels.Template;
+        using (var arrays = parcelTemplate.SurfaceGetArrays(0))
+        {
+            var thresholds = arrays[(int)Mesh.ArrayType.Color].AsColorArray().Select(c=>c.R).Distinct().ToArray();
+            check(thresholds.Length == 50 && thresholds.Count(t=>Math.Floor(t * 50) < 5) == 5,
+                "200 gifts display five rigid parcels out of fifty bottom-up package slots");
+        }
+        parcels.SetLoad(new(CargoTypes.GiftsId, 800));
+        check(ReferenceEquals(parcelTemplate,parcels.Template) && Mathf.IsEqualApprox(parcels.InstanceData.G,.4f),
+            "Packaged loads reuse geometry while updating their independent quantity fraction");
+        parcels.SetLoad(null);
+        check(parcels.Multimesh.InstanceCount == 0,"Empty packaged loads show no parcels");
+        parcels.Free();
         var hold = hopper.Cargo!;
-        check(CargoTypes.All.Count == 8 && CargoTypes.Get("coal").Name == "Coal" && CargoTypes.Get("iron-ore").Name == "Iron ore", "Coal and iron ore have stable cargo definitions");
+        check(CargoTypes.All.Count == 9 && CargoTypes.Get("coal").Name == "Coal" && CargoTypes.Get("iron-ore").Name == "Iron ore", "Coal and iron ore have stable cargo definitions");
         check(hold.CapacityFor("coal") == 70 && hold.CapacityFor("iron-ore") == 70 && hold.CapacityFor("stone") == 70 && !hold.Accepts("passengers"), "Hopper accepts coal, iron ore and stone at 70 tonnes each");
         var different = new CargoHold(new Dictionary<string, double> { ["coal"] = 70, ["iron-ore"] = 50 });
         different.Validate(new("coal", 60));

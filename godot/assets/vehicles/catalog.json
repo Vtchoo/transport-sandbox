@@ -1,46 +1,46 @@
 [
   {
-	"id": "atsf-f7a",
-	"name": "Santa Fe F7A · Warbonnet",
-	"kind": "locomotive",
-	"length": 15.4432,
-	"bodyLength": 14.4,
-	"width": 2.9972,
-	"height": 4.5,
-	"bogieCenters": 9.144,
-	"exhaust": {
-	  "position": [
-		0,
-		4.34,
-		0.2
-	  ],
-	  "kind": "diesel",
-	  "idleRate": 1.2
-	},
-	"physics": {
-	  "massKg": 104326,
-	  "powerW": 1118550,
-	  "tractiveEffortN": 251326,
-	  "maxSpeedMps": 45.599
-	},
-	"gauges": [
-	  1435
-	],
-	"models": {
-	  "1435": "res://assets/vehicles/atsf-f7a-1435.glb"
-	},
-	"exhausts": [
-	  {
-		"position": [
-		  0,
-		  4.34,
-		  0.2
-		],
-		"kind": "diesel",
-		"idleRate": 1.2
-	  }
-	],
-	"thumbnail": "res://assets/vehicles/thumbnails/atsf-f7a.svg"
+    "id": "atsf-f7a",
+    "name": "Santa Fe F7A \u00b7 Warbonnet",
+    "kind": "locomotive",
+    "length": 15.4432,
+    "bodyLength": 14.4,
+    "width": 2.9972,
+    "height": 4.5,
+    "bogieCenters": 9.144,
+    "exhaust": {
+      "position": [
+        0,
+        4.34,
+        0.2
+      ],
+      "kind": "diesel",
+      "idleRate": 1.2
+    },
+    "physics": {
+      "massKg": 104326,
+      "powerW": 1118550,
+      "tractiveEffortN": 251326,
+      "maxSpeedMps": 45.599
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/atsf-f7a-1435.glb"
+    },
+    "exhausts": [
+      {
+        "position": [
+          0,
+          4.34,
+          0.2
+        ],
+        "kind": "diesel",
+        "idleRate": 1.2
+      }
+    ],
+    "thumbnail": "res://assets/vehicles/thumbnails/atsf-f7a.svg"
   },
   {
     "id": "emd-f7a",
@@ -103,52 +103,52 @@
     ]
   },
   {
-	"id": "atsf-coach",
-	"name": "Santa Fe · Streamlined coach",
-	"kind": "coach",
-	"length": 25.908,
-	"bodyLength": 24.6,
-	"width": 3.048,
-	"height": 4.04,
-	"bogieCenters": 18.288,
-	"physics": {
-	  "massKg": 56800,
-	  "powerW": 0,
-	  "tractiveEffortN": 0,
-	  "maxSpeedMps": 45.599
-	},
-	"gauges": [
-	  1435
-	],
-	"models": {
-	  "1435": "res://assets/vehicles/atsf-coach-1435.glb"
-	},
-	"exhausts": [],
-	"thumbnail": "res://assets/vehicles/thumbnails/atsf-coach.svg"
+    "id": "atsf-coach",
+    "name": "Santa Fe \u00b7 Streamlined coach",
+    "kind": "coach",
+    "length": 25.908,
+    "bodyLength": 24.6,
+    "width": 3.048,
+    "height": 4.04,
+    "bogieCenters": 18.288,
+    "physics": {
+      "massKg": 56800,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 45.599
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/atsf-coach-1435.glb"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/thumbnails/atsf-coach.svg"
   },
   {
-	"id": "atsf-pleasure-dome",
-	"name": "Santa Fe · Pleasure Dome lounge",
-	"kind": "dome",
-	"length": 25.7048,
-	"bodyLength": 24.4,
-	"width": 3.048,
-	"height": 4.72,
-	"bogieCenters": 18.288,
-	"physics": {
-	  "massKg": 75000,
-	  "powerW": 0,
-	  "tractiveEffortN": 0,
-	  "maxSpeedMps": 45.599
-	},
-	"gauges": [
-	  1435
-	],
-	"models": {
-	  "1435": "res://assets/vehicles/atsf-pleasure-dome-1435.glb"
-	},
-	"exhausts": [],
-	"thumbnail": "res://assets/vehicles/thumbnails/atsf-pleasure-dome.svg"
+    "id": "atsf-pleasure-dome",
+    "name": "Santa Fe \u00b7 Pleasure Dome lounge",
+    "kind": "dome",
+    "length": 25.7048,
+    "bodyLength": 24.4,
+    "width": 3.048,
+    "height": 4.72,
+    "bogieCenters": 18.288,
+    "physics": {
+      "massKg": 75000,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 45.599
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/atsf-pleasure-dome-1435.glb"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/thumbnails/atsf-pleasure-dome.svg"
   },
   {
     "id": "up-streamlined-coach",
@@ -220,135 +220,140 @@
       "1435": "res://assets/vehicles/up-streamlined-baggage-1435.tscn"
     },
     "exhausts": [],
-    "thumbnail": "res://assets/vehicles/thumbnails/up-streamlined-baggage.svg"
+    "thumbnail": "res://assets/vehicles/thumbnails/up-streamlined-baggage.svg",
+    "cargo": {
+      "capacities": {
+        "christmas-gifts": 1200
+      }
+    }
   },
   {
-	"id": "ge-809",
-	"name": "GE 809 · Wide-cab demonstrator",
-	"kind": "locomotive",
-	"length": 20.2184,
-	"bodyLength": 19.2,
-	"width": 3.0861,
-	"height": 4.6863,
-	"bogieCenters": 11.9888,
-	"exhaust": {
-	  "position": [
-		0,
-		4.6,
-		-1.65
-	  ],
-	  "kind": "diesel",
-	  "idleRate": 1.2
-	},
-	"physics": {
-	  "massKg": 127006,
-	  "powerW": 2908230,
-	  "tractiveEffortN": 304704,
-	  "maxSpeedMps": 31.2928
-	},
-	"gauges": [
-	  1435
-	],
-	"models": {
-	  "1435": "res://assets/vehicles/ge-809-1435.glb"
-	},
-	"exhausts": [
-	  {
-		"position": [
-		  0,
-		  4.6,
-		  -1.65
-		],
-		"kind": "diesel",
-		"idleRate": 1.2
-	  }
-	],
-	"thumbnail": "res://assets/vehicles/thumbnails/ge-809.svg"
+    "id": "ge-809",
+    "name": "GE 809 \u00b7 Wide-cab demonstrator",
+    "kind": "locomotive",
+    "length": 20.2184,
+    "bodyLength": 19.2,
+    "width": 3.0861,
+    "height": 4.6863,
+    "bogieCenters": 11.9888,
+    "exhaust": {
+      "position": [
+        0,
+        4.6,
+        -1.65
+      ],
+      "kind": "diesel",
+      "idleRate": 1.2
+    },
+    "physics": {
+      "massKg": 127006,
+      "powerW": 2908230,
+      "tractiveEffortN": 304704,
+      "maxSpeedMps": 31.2928
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/ge-809-1435.glb"
+    },
+    "exhausts": [
+      {
+        "position": [
+          0,
+          4.6,
+          -1.65
+        ],
+        "kind": "diesel",
+        "idleRate": 1.2
+      }
+    ],
+    "thumbnail": "res://assets/vehicles/thumbnails/ge-809.svg"
   },
   {
-	"id": "drgw-consolidation",
-	"name": "Rio Grande · 2-8-0 + tender",
-	"kind": "locomotive",
-	"length": 18.3,
-	"bodyLength": 17.6,
-	"width": 2.75,
-	"height": 3.95,
-	"bogieCenters": 14,
-	"runningGear": "steam",
-	"exhaust": {
-	  "position": [
-		0,
-		3.97,
-		3.65
-	  ]
-	},
-	"physics": {
-	  "massKg": 93200,
-	  "powerW": 700000,
-	  "tractiveEffortN": 142608,
-	  "maxSpeedMps": 12.5
-	},
-	"gauges": [
-	  914,
-	  1435
-	],
-	"models": {
-	  "914": "res://assets/vehicles/drgw-consolidation-914.glb",
-	  "1435": "res://assets/vehicles/drgw-consolidation-1435.glb"
-	},
-	"exhausts": [
-	  {
-		"position": [
-		  0,
-		  3.97,
-		  7.15
-		],
-		"kind": "steam"
-	  }
-	],
-	"sections": [
-	  {
-		"offset": 3.5,
-		"definition": {
-		  "id": "drgw-consolidation-engine",
-		  "name": "Rio Grande · 2-8-0 engine",
-		  "kind": "locomotive",
-		  "length": 11.3,
-		  "width": 2.75,
-		  "height": 3.95,
-		  "bogieCenters": 5.1,
-		  "physics": {
-			"massKg": 60341,
-			"powerW": 700000,
-			"tractiveEffortN": 142608,
-			"maxSpeedMps": 12.5
-		  }
-		}
-	  },
-	  {
-		"offset": -5.75,
-		"definition": {
-		  "id": "drgw-consolidation-tender",
-		  "name": "Rio Grande · Coal tender",
-		  "kind": "coach",
-		  "length": 6.8,
-		  "width": 2.7,
-		  "height": 2.85,
-		  "bogieCenters": 4.1,
-		  "physics": {
-			"massKg": 32659,
-			"powerW": 0,
-			"tractiveEffortN": 0,
-			"maxSpeedMps": 12.5
-		  }
-		}
-	  }
-	],
-	"thumbnail": "res://assets/vehicles/thumbnails/drgw-consolidation.svg"
+    "id": "drgw-consolidation",
+    "name": "Rio Grande \u00b7 2-8-0 + tender",
+    "kind": "locomotive",
+    "length": 18.3,
+    "bodyLength": 17.6,
+    "width": 2.75,
+    "height": 3.95,
+    "bogieCenters": 14,
+    "runningGear": "steam",
+    "exhaust": {
+      "position": [
+        0,
+        3.97,
+        3.65
+      ]
+    },
+    "physics": {
+      "massKg": 93200,
+      "powerW": 700000,
+      "tractiveEffortN": 142608,
+      "maxSpeedMps": 12.5
+    },
+    "gauges": [
+      914,
+      1435
+    ],
+    "models": {
+      "914": "res://assets/vehicles/drgw-consolidation-914.glb",
+      "1435": "res://assets/vehicles/drgw-consolidation-1435.glb"
+    },
+    "exhausts": [
+      {
+        "position": [
+          0,
+          3.97,
+          7.15
+        ],
+        "kind": "steam"
+      }
+    ],
+    "sections": [
+      {
+        "offset": 3.5,
+        "definition": {
+          "id": "drgw-consolidation-engine",
+          "name": "Rio Grande \u00b7 2-8-0 engine",
+          "kind": "locomotive",
+          "length": 11.3,
+          "width": 2.75,
+          "height": 3.95,
+          "bogieCenters": 5.1,
+          "physics": {
+            "massKg": 60341,
+            "powerW": 700000,
+            "tractiveEffortN": 142608,
+            "maxSpeedMps": 12.5
+          }
+        }
+      },
+      {
+        "offset": -5.75,
+        "definition": {
+          "id": "drgw-consolidation-tender",
+          "name": "Rio Grande \u00b7 Coal tender",
+          "kind": "coach",
+          "length": 6.8,
+          "width": 2.7,
+          "height": 2.85,
+          "bogieCenters": 4.1,
+          "physics": {
+            "massKg": 32659,
+            "powerW": 0,
+            "tractiveEffortN": 0,
+            "maxSpeedMps": 12.5
+          }
+        }
+      }
+    ],
+    "thumbnail": "res://assets/vehicles/thumbnails/drgw-consolidation.svg"
   },
   {
     "id": "up-big-boy",
-    "name": "Union Pacific Big Boy · Coal",
+    "name": "Union Pacific Big Boy \u00b7 Coal",
     "kind": "locomotive",
     "length": 40.476075,
     "width": 3.4,
@@ -457,56 +462,61 @@
     ]
   },
   {
-	"id": "drgw-wood-baggage",
-	"name": "Rio Grande · Wooden baggage car",
-	"kind": "coach",
-	"length": 15.2,
-	"bodyLength": 13.2,
-	"width": 2.65,
-	"height": 3.85,
-	"bogieCenters": 10.2,
-	"physics": {
-	  "massKg": 20000,
-	  "powerW": 0,
-	  "tractiveEffortN": 0,
-	  "maxSpeedMps": 12.5
-	},
-	"gauges": [
-	  914,
-	  1435
-	],
-	"models": {
-	  "914": "res://assets/vehicles/drgw-wood-baggage-914.glb",
-	  "1435": "res://assets/vehicles/drgw-wood-baggage-1435.glb"
-	},
-	"exhausts": [],
-	"thumbnail": "res://assets/vehicles/thumbnails/drgw-wood-baggage.svg"
+    "id": "drgw-wood-baggage",
+    "name": "Rio Grande \u00b7 Wooden baggage car",
+    "kind": "coach",
+    "length": 15.2,
+    "bodyLength": 13.2,
+    "width": 2.65,
+    "height": 3.85,
+    "bogieCenters": 10.2,
+    "physics": {
+      "massKg": 20000,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 12.5
+    },
+    "gauges": [
+      914,
+      1435
+    ],
+    "models": {
+      "914": "res://assets/vehicles/drgw-wood-baggage-914.glb",
+      "1435": "res://assets/vehicles/drgw-wood-baggage-1435.glb"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/thumbnails/drgw-wood-baggage.svg",
+    "cargo": {
+      "capacities": {
+        "christmas-gifts": 1200
+      }
+    }
   },
   {
-	"id": "drgw-wood-coach",
-	"name": "Rio Grande · Wooden passenger coach",
-	"kind": "coach",
-	"length": 15.2,
-	"bodyLength": 13.2,
-	"width": 2.65,
-	"height": 3.85,
-	"bogieCenters": 10.2,
-	"physics": {
-	  "massKg": 24000,
-	  "powerW": 0,
-	  "tractiveEffortN": 0,
-	  "maxSpeedMps": 12.5
-	},
-	"gauges": [
-	  914,
-	  1435
-	],
-	"models": {
-	  "914": "res://assets/vehicles/drgw-wood-coach-914.glb",
-	  "1435": "res://assets/vehicles/drgw-wood-coach-1435.glb"
-	},
-	"exhausts": [],
-	"thumbnail": "res://assets/vehicles/thumbnails/drgw-wood-coach.svg"
+    "id": "drgw-wood-coach",
+    "name": "Rio Grande \u00b7 Wooden passenger coach",
+    "kind": "coach",
+    "length": 15.2,
+    "bodyLength": 13.2,
+    "width": 2.65,
+    "height": 3.85,
+    "bogieCenters": 10.2,
+    "physics": {
+      "massKg": 24000,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 12.5
+    },
+    "gauges": [
+      914,
+      1435
+    ],
+    "models": {
+      "914": "res://assets/vehicles/drgw-wood-coach-914.glb",
+      "1435": "res://assets/vehicles/drgw-wood-coach-1435.glb"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/thumbnails/drgw-wood-coach.svg"
   },
   {
     "id": "tgv-sud-est-power",
@@ -581,29 +591,29 @@
     }
   },
   {
-	"id": "tgv-sud-est-coach",
-  "aiCreated": true,
-	"name": "TGV Sud-Est passenger coach",
-	"kind": "coach",
-	"length": 20.275,
-	"bodyLength": 19.975,
-	"width": 2.904,
-	"height": 3.42,
-	"bogieCenters": 16.2,
-	"physics": {
-	  "massKg": 31125,
-	  "powerW": 0,
-	  "tractiveEffortN": 0,
-	  "maxSpeedMps": 75
-	},
-	"gauges": [
-	  1435
-	],
-	"models": {
-	  "1435": "res://assets/vehicles/ai/tgv/tgv-sud-est-coach-1435.glb"
-	},
-	"exhausts": [],
-	"thumbnail": "res://assets/vehicles/thumbnails/tgv-sud-est-coach.svg"
+    "id": "tgv-sud-est-coach",
+    "aiCreated": true,
+    "name": "TGV Sud-Est passenger coach",
+    "kind": "coach",
+    "length": 20.275,
+    "bodyLength": 19.975,
+    "width": 2.904,
+    "height": 3.42,
+    "bogieCenters": 16.2,
+    "physics": {
+      "massKg": 31125,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 75
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/ai/tgv/tgv-sud-est-coach-1435.glb"
+    },
+    "exhausts": [],
+    "thumbnail": "res://assets/vehicles/thumbnails/tgv-sud-est-coach.svg"
   },
   {
     "id": "tgv-sud-est-intermediate-coach-sketchup",
@@ -703,107 +713,107 @@
     }
   },
   {
-	"id": "ge-dash9",
-	"name": "GE Dash 9 · SketchUp prototype",
-	"kind": "locomotive",
-	"length": 21.673018456,
-	"bodyLength": 21.673018456,
-	"width": 3.660552263,
-	"height": 4.698999882,
-	"bogieCenters": 14.097,
-	"exhaust": {
-	  "position": [
-		0,
-		4.748999882,
-		0
-	  ],
-	  "kind": "diesel",
-	  "idleRate": 1.2
-	},
-	"physics": {
-	  "massKg": 181437,
-	  "powerW": 3281080,
-	  "tractiveEffortN": 600000,
-	  "maxSpeedMps": 31.2928
-	},
-	"gauges": [
-	  1435
-	],
-	"models": {
-	  "1435": "res://assets/vehicles/ge-dash9-1435.glb"
-	},
-	"exhausts": [
-	  {
-		"position": [
-		  0,
-		  4.748999882,
-		  0
-		],
-		"kind": "diesel",
-		"idleRate": 1.2
-	  }
-	],
-	"thumbnail": "res://assets/vehicles/thumbnails/ge-dash9.svg",
-	"liveryMaterial": "Santa Fe paintable panels",
-	"liveries": [
-	  {
-		"id": "default",
-		"name": "Default",
-		"texture": "res://assets/vehicles/liveries/dash9/default.png"
-	  },
-	  {
-		"id": "santa-fe",
-		"name": "Santa Fe",
-		"texture": "res://assets/vehicles/liveries/dash9/santa-fe.png"
-	  },
-	  {
-		"id": "vale",
-		"name": "Vale",
-		"texture": "res://assets/vehicles/liveries/dash9/vale.png"
-	  },
-	  {
-		"id": "ferronorte",
-		"name": "Ferronorte",
-		"texture": "res://assets/vehicles/liveries/dash9/ferronorte.png"
-	  }
-	]
+    "id": "ge-dash9",
+    "name": "GE Dash 9 \u00b7 SketchUp prototype",
+    "kind": "locomotive",
+    "length": 21.673018456,
+    "bodyLength": 21.673018456,
+    "width": 3.660552263,
+    "height": 4.698999882,
+    "bogieCenters": 14.097,
+    "exhaust": {
+      "position": [
+        0,
+        4.748999882,
+        0
+      ],
+      "kind": "diesel",
+      "idleRate": 1.2
+    },
+    "physics": {
+      "massKg": 181437,
+      "powerW": 3281080,
+      "tractiveEffortN": 600000,
+      "maxSpeedMps": 31.2928
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/ge-dash9-1435.glb"
+    },
+    "exhausts": [
+      {
+        "position": [
+          0,
+          4.748999882,
+          0
+        ],
+        "kind": "diesel",
+        "idleRate": 1.2
+      }
+    ],
+    "thumbnail": "res://assets/vehicles/thumbnails/ge-dash9.svg",
+    "liveryMaterial": "Santa Fe paintable panels",
+    "liveries": [
+      {
+        "id": "default",
+        "name": "Default",
+        "texture": "res://assets/vehicles/liveries/dash9/default.png"
+      },
+      {
+        "id": "santa-fe",
+        "name": "Santa Fe",
+        "texture": "res://assets/vehicles/liveries/dash9/santa-fe.png"
+      },
+      {
+        "id": "vale",
+        "name": "Vale",
+        "texture": "res://assets/vehicles/liveries/dash9/vale.png"
+      },
+      {
+        "id": "ferronorte",
+        "name": "Ferronorte",
+        "texture": "res://assets/vehicles/liveries/dash9/ferronorte.png"
+      }
+    ]
   },
   {
-	"id": "open-hopper",
-	"name": "Open hopper",
-	"kind": "freight",
-	"length": 14.5,
-	"width": 3.25,
-	"height": 3.9,
-	"bogieCenters": 9.6,
-	"physics": {
-	  "massKg": 23000,
-	  "powerW": 0,
-	  "tractiveEffortN": 0,
-	  "maxSpeedMps": 27.777777778
-	},
-	"gauges": [
-	  1435
-	],
-	"models": {
-	  "1435": "res://assets/vehicles/open-hopper-1435.glb"
-	},
-	"exhausts": [],
-	"cargo": {
-	  "capacities": {
-		"coal": 70,
-		"iron-ore": 70,
-		"stone": 70
-	  },
-	  "visual": {
-		"bottomY": 1.92,
-		"topY": 3.66,
-		"bottomWidth": 1.24,
-		"topWidth": 2.78,
-		"length": 11.6
-	  }
-	},
-	"thumbnail": "res://assets/vehicles/thumbnails/open-hopper.svg"
+    "id": "open-hopper",
+    "name": "Open hopper",
+    "kind": "freight",
+    "length": 14.5,
+    "width": 3.25,
+    "height": 3.9,
+    "bogieCenters": 9.6,
+    "physics": {
+      "massKg": 23000,
+      "powerW": 0,
+      "tractiveEffortN": 0,
+      "maxSpeedMps": 27.777777778
+    },
+    "gauges": [
+      1435
+    ],
+    "models": {
+      "1435": "res://assets/vehicles/open-hopper-1435.glb"
+    },
+    "exhausts": [],
+    "cargo": {
+      "capacities": {
+        "coal": 70,
+        "iron-ore": 70,
+        "stone": 70
+      },
+      "visual": {
+        "bottomY": 1.92,
+        "topY": 3.66,
+        "bottomWidth": 1.24,
+        "topWidth": 2.78,
+        "length": 11.6
+      }
+    },
+    "thumbnail": "res://assets/vehicles/thumbnails/open-hopper.svg"
   },
   {
     "id": "brightline-scb40",
@@ -1349,7 +1359,8 @@
     "cargo": {
       "capacities": {
         "steel": 60,
-        "construction-materials": 60
+        "construction-materials": 60,
+        "christmas-gifts": 2000
       },
       "visual": {
         "bottomY": 1.32,

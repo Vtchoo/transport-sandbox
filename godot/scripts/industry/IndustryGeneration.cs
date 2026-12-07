@@ -28,6 +28,7 @@ public static class IndustryGeneration
             int pick = (int)(terrain.Hash(rx, rz, 98000 + slot) % (uint)choices.Count);
             selected.Add(choices[pick]); choices.RemoveAt(pick);
         }
+        if (settings.Christmas) selected.Add("santas-factory");
         selected.Add("town"); var types = selected.ToArray();
         for (int type = 0; type < types.Length; type++)
         {

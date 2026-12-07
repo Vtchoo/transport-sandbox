@@ -15,6 +15,7 @@ public partial class MenuUI : Control
     public Button StartButton = null!, Launch = null!;
     public Button LoadButton = null!;
     public LineEdit WorldName = null!;
+    public CheckBox Christmas = null!;
     public CheckBox UseAiModelledVehicles = null!;
     public WindowManager Windows = null!;
     public GameWindow Dialog = null!;
@@ -129,6 +130,8 @@ public partial class MenuUI : Control
         Content.AddChild(WorldName);
         UseAiModelledVehicles = new CheckBox { Text = "Use AI modelled vehicles", ButtonPressed = false };
         Content.AddChild(UseAiModelledVehicles);
+        Christmas = new CheckBox { Text = "Christmas world (snow, lights and gifts)" };
+        Content.AddChild(Christmas);
         var scroller = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = SizeFlags.ExpandFill };
         Label("Game setup", Content);
         Gap(Content, 4);
@@ -299,9 +302,9 @@ public partial class MenuUI : Control
     public WorldSettings ChosenSettings()
     {
         if (!Custom.ButtonPressed)
-            return new(CargoHandling: "locomotion");
+            return new(CargoHandling: "locomotion", Christmas: Christmas.ButtonPressed);
         string seed = SeedInput.Text.Trim();
-        return new(seed.Length == 0 ? "the-long-way-home" : seed, Relief.Value, Scales[Landform.Selected], 0, Physics.Selected == 1 ? "realistic" : "ho", CargoHandling.Selected == 1 ? "finite" : "locomotion");
+        return new(seed.Length == 0 ? "the-long-way-home" : seed, Relief.Value, Scales[Landform.Selected], 0, Physics.Selected == 1 ? "realistic" : "ho", CargoHandling.Selected == 1 ? "finite" : "locomotion", Christmas.ButtonPressed);
     }
     private void Start()
     {

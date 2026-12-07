@@ -6,7 +6,8 @@
     "steel": 1000,
     "stone": 1000,
     "cement": 1000,
-    "construction-materials": 1000
+    "construction-materials": 1000,
+    "christmas-gifts": 10000
   },
   "transferRates": {
     "coal": 2,
@@ -14,7 +15,8 @@
     "steel": 2,
     "stone": 2,
     "cement": 2,
-    "construction-materials": 2
+    "construction-materials": 2,
+    "christmas-gifts": 100
   },
   "types": [
     {
@@ -113,11 +115,13 @@
       "id": "town",
       "name": "Town",
       "inputs": {
-        "construction-materials": 0.1
+        "construction-materials": 0.1,
+        "christmas-gifts": 1
       },
       "outputs": {},
       "inputStorage": {
-        "construction-materials": 500
+        "construction-materials": 500,
+        "christmas-gifts": 5000
       },
       "outputStorage": {},
       "town": {
@@ -125,6 +129,18 @@
         "maximumPopulation": 5000,
         "materialsPerResident": 0.5,
         "consumptionPerResidentPerSecond": 0.0005
+      }
+    },
+    {
+      "id": "santas-factory",
+      "name": "Santa's factory",
+      "inputs": {},
+      "outputs": {
+        "christmas-gifts": 20
+      },
+      "inputStorage": {},
+      "outputStorage": {
+        "christmas-gifts": 5000
       }
     }
   ]

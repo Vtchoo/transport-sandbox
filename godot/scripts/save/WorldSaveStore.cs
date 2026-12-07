@@ -59,6 +59,14 @@ public static class WorldSaveStore
         if (!double.IsFinite(save.Settings.MountainHeight) || !double.IsFinite(save.Settings.HorizontalScale) || save.Settings.HorizontalScale <= 0
             || !double.IsFinite(save.Settings.SeaLevel) || save.Settings.Physics is not ("ho" or "realistic"))
             throw new InvalidDataException("Invalid world settings");
+        if (save.Environment is { } winter && (!double.IsFinite(winter.Hour) || winter.Hour < 0 || winter.Hour >= 24
+            || !double.IsFinite(winter.Snow) || winter.Snow < 0 || winter.Snow > 1
+            || !double.IsFinite(winter.Snowfall) || winter.Snowfall < 0 || winter.Snowfall > 1
+            || !double.IsFinite(winter.WeatherRemaining) || winter.Weather is < 0 or > 2
+            || winter.Trees == null || winter.Trees.Count > 2000 || winter.Trees.Any(p => !Finite(p))
+            || winter.RailSnow == null || winter.RailSnow.Any(p => !edges.ContainsKey(p.Key)
+                || p.Value == null || p.Value.Length > 32768 || p.Value.Any(v => !float.IsFinite(v) || v < 0 || v > 1))))
+            throw new InvalidDataException("Invalid saved environment");
         if (nodes.Keys.Any(id => id < 1) || edges.Keys.Any(id => id < 1) || save.Trains.Select(t => t.Id).Distinct().Count() != save.Trains.Length)
             throw new InvalidDataException("Invalid or duplicate object IDs");
         foreach (var node in save.Nodes)

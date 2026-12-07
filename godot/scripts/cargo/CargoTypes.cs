@@ -21,6 +21,8 @@ public sealed record CargoType(string Id, string Name, CargoUnit Unit, double Ki
 
 public static class CargoTypes
 {
+    public const string GiftsId = "christmas-gifts";
+    public static readonly CargoType Gifts = new(GiftsId, "Christmas gifts", CargoUnit.Items, 2);
     public const string CoalId = "coal";
     public const string IronOreId = "iron-ore";
     public const string OilId = "oil";
@@ -37,7 +39,7 @@ public static class CargoTypes
     public static readonly CargoType Cement = new(CementId, "Cement", CargoUnit.Tonnes, 1000);
     public static readonly CargoType ConstructionMaterials = new(ConstructionMaterialsId, "Construction materials", CargoUnit.Tonnes, 1000);
     public static IReadOnlyDictionary<string, CargoType> All { get; } = new ReadOnlyDictionary<string, CargoType>(
-        new Dictionary<string, CargoType> { [CoalId] = Coal, [IronOreId] = IronOre, [OilId] = Oil, [PassengersId] = Passengers, [SteelId] = Steel, [StoneId] = Stone, [CementId] = Cement, [ConstructionMaterialsId] = ConstructionMaterials });
+        new Dictionary<string, CargoType> { [GiftsId] = Gifts, [CoalId] = Coal, [IronOreId] = IronOre, [OilId] = Oil, [PassengersId] = Passengers, [SteelId] = Steel, [StoneId] = Stone, [CementId] = Cement, [ConstructionMaterialsId] = ConstructionMaterials });
     public static CargoType Get(string id) => All.TryGetValue(id, out var cargo) ? cargo : throw new ArgumentException("Unknown cargo: " + id);
 }
 

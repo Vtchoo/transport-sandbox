@@ -1,0 +1,126 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+namespace TransportSandbox.Tests;
+
+public static class WinterChecks
+{
+    public static async Task Run(Action<bool,string> check, Node parent, Func<Task> frame)
+    {
+        var catalog = VehicleCatalog.Load();
+        var launch = SnowPlowParticles.LaunchVelocity(Vector3.Forward,20,4,3);
+        check(Math.Abs(launch.Dot(Vector3.Forward)-20)<.001f && launch.Y==3,
+            "Plowed snow inherits the complete forward train speed plus independent outward/upward spray");
+        var slowed = SnowPlowParticles.AdvanceVelocity(launch,.5f);
+        check(slowed.Dot(Vector3.Forward)>0 && slowed.Dot(Vector3.Forward)<launch.Dot(Vector3.Forward)/2,
+            "Air resistance slows airborne snow after emission");
+        var plume = new SnowPlowParticles { Emitting=true, Forward=Vector3.Forward, TrainSpeed=20 };
+        parent.AddChild(plume); plume.SetProcess(false); plume._Process(.1);
+        check(plume.Multimesh.VisibleInstanceCount==90,"Dense plowing emits 900 particles per second within a bounded pool");
+        plume.Restart(); check(plume.Multimesh.VisibleInstanceCount==0,"Origin rebasing clears the world-space plow trail");
+        plume.QueueFree();
+        var forest = Enumerable.Range(0,100).Select(i => new TreeData(i*5,0,0,14,3,(float)((i+.5)*Math.Tau/100),1)).ToArray();
+        check(forest.Count(ChristmasDecorations.IsNaturalChristmasTree)==12,
+            "Twelve percent of naturally generated conifers are stable Christmas tree variants");
+        check(!ChristmasDecorations.IsNaturalChristmasTree(forest[0] with { Species=0 }),
+            "Natural Christmas decorations select conifers rather than deciduous trees");
+        var naturalTrees = TreeScenery.Create(forest);
+        parent.AddChild(naturalTrees);
+        check(naturalTrees.GetChildren().OfType<MultiMeshInstance3D>().Single(n=>n.Name=="ChristmasLights").Multimesh.InstanceCount==12*48,
+            "Naturally spawned Christmas trees carry batched static lights");
+        naturalTrees.QueueFree(); await frame();
+        var logistics = new IndustrySimulation(IndustryCatalog.Load());
+        var factory = new IndustryState { Id = "factory", Type = "santas-factory", Position = new(0,10,0) };
+        var town = new IndustryState { Id = "town", Type = "town", Position = new(2000,10,0) };
+        logistics.Add(factory); logistics.Add(town);
+        logistics.SetPlatforms(new[] {
+            new StationPolyline(1, new[] {new TrackVector(0,10,-50),new TrackVector(0,10,50)}),
+            new StationPolyline(2, new[] {new TrackVector(2000,10,-50),new TrackVector(2000,10,50)}) });
+        logistics.Advance(10);
+        var train = new TrainConsist { Id = 1 };
+        train.Items.Add(new(1,catalog.Get("flatcar")));
+        logistics.Service(train,1,2,_=>true);
+        check(train.Items[0].Cargo is { Type: CargoTypes.GiftsId, Quantity: > 0 }, "Factory gifts load onto compatible flatcars");
+        double loaded = train.Items[0].Cargo!.Quantity;
+        logistics.EndVisit(1);
+        logistics.Service(train,2,2,_=>true);
+        logistics.Advance(200);
+        check(IndustrySimulation.Stock(town.Consumed,CargoTypes.GiftsId) == loaded, "Gifts travel through station storage and are delivered to towns");
+        town.Population = logistics.Catalog.Types["town"].Town!.MaximumPopulation;
+        double previouslyConsumed = IndustrySimulation.Stock(town.Consumed,CargoTypes.GiftsId);
+        town.Inputs[CargoTypes.GiftsId] = 100;
+        int cappedPopulation = town.Population;
+        logistics.Advance(200);
+        check(IndustrySimulation.Stock(town.Inputs,CargoTypes.GiftsId) == 0
+            && IndustrySimulation.Stock(town.Consumed,CargoTypes.GiftsId) == previouslyConsumed + 100
+            && town.Population == cappedPopulation,
+            "Towns continue consuming gifts at maximum population without construction materials");
+        check(catalog.Definitions.Where(v=>v.Id.Contains("baggage")).All(v=>v.Cargo!.Accepts(CargoTypes.GiftsId)), "Baggage cars accept gifts");
+        var game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Main>();
+        game.MenuPresetOverride=0;
+        game.MenuSettingsFile="res://.godot/winter-menu-check.cfg";
+        game.HudSettingsFile="res://.godot/winter-hud-check.cfg";
+        parent.AddChild(game);
+        game.StartWithSettings(new WorldSettings(Christmas:true));
+        game.SetProcess(false); game.World.SetProcess(false); game.Trains.SetProcess(false);
+        game.Industries.SetProcess(false); game.Camera.SetProcess(false); game.Winter.SetProcess(false);
+        var center=game.Camera.Target;
+        center.Y=(float)game.Generator.HeightWorld(center.X,center.Z)+1;
+        var a=game.TrackNetwork.AddNode(center-new Vector3(0,0,150));
+        var b=game.TrackNetwork.AddNode(center+new Vector3(0,0,150));
+        var edge=game.TrackNetwork.ConnectNodes(a,b)!;
+        game.TrackNetwork.NotifyChanged(); game.TrackRenderer._Process(0);
+        var moving=game.Trains.Builder.Create();
+        game.Trains.Builder.Add(moving,catalog.Get("ge-dash9"));
+        game.Trains.Builder.Add(moving,catalog.Get("flatcar"));
+        moving.Items[1]=moving.Items[1] with { Cargo=new(CargoTypes.GiftsId,1500) };
+        var position=new TrainPosition(edge.Id,.5);
+        var poses=game.Trains.Placement.Poses(moving,position);
+        var visuals=moving.Items.Select(item=>new PosedVehicleVisual(item.Definition,1435)).ToArray();
+        for(int i=0;i<visuals.Length;i++) {game.Trains.AddChild(visuals[i]);visuals[i].Apply(poses[i]);visuals[i].Vehicle.CargoFill?.SetLoad(moving.Items[i].Cargo);}
+        moving.Speed=8;moving.Placed=true;
+        game.Trains.Parked.Add(new ParkedTrain { Id=moving.Id,Position=position,Poses=poses,Visuals=visuals,Supported=true });
+        game.Camera.Position=center+new Vector3(-30,16,50);game.Camera.LookAt(center+Vector3.Up*3);
+        var ground=new MeshInstance3D { Mesh=new PlaneMesh { Size=new(800,800) }, Position=center-Vector3.Up,
+            MaterialOverride=new ShaderMaterial { Shader=GD.Load<Shader>("res://shaders/terrain.gdshader") } };
+        game.AddChild(ground);
+        var workshop=IndustryGeometry.Create("santas-factory");workshop.Position=center+new Vector3(65,0,-30);game.AddChild(workshop);
+        game.Winter.State.Hour=15;game.Winter.State.DayNight=false;game.Winter.State.Weather=2;
+        game.Winter._Process(.2);
+        var rail=game.TrackRenderer.Holders[edge.Id].GetChildren().OfType<WinterRail>().Single();
+        check(!rail.Clear(.5),"A moving train clears the snow underneath its occupied track");
+        check(rail.Clear(.9),"Untouched rails retain snow away from the train");
+        rail.Accumulate(1);check(rail.Clear(.5),"Snow accumulates again on cleared rail during a storm");
+        check(visuals[0].Vehicle.Model.FindChildren("ChristmasLights","MultiMeshInstance3D",true,false).Count>0,"Imported vehicle bodies carry colored static bulbs");
+        game.Winter.PlantTree();
+        var saved=game.CaptureGame();
+        var saveOptions = new JsonSerializerOptions { IncludeFields = true };
+        var restored=JsonSerializer.Deserialize<GameSave>(JsonSerializer.Serialize(saved,saveOptions),saveOptions)!;
+        WorldSaveStore.Validate(restored);
+        check(restored.Environment!.RailSnow.ContainsKey(edge.Id),"Cleared rail snow is included in world saves");
+        check(restored.Settings.Christmas && restored.Environment!.Enabled && restored.Environment.Trees.Count==1,
+            "Christmas preference, environment and planted trees round trip with the world save");
+        check(!JsonSerializer.Deserialize<GameSave>("{}")!.Settings.Christmas,"Legacy saves remain opt-in");
+        game.Winter.State.Hour=23;game.Winter.State.DayNight=true;
+        game.Winter._Process(.25);
+        check(game.Winter.State.Hour>23,"The day/night clock advances using game time");
+        game.Winter.SetEnabled(false);
+        check(game.GetTree().GetNodesInGroup("christmas_lights").OfType<Node3D>().All(n=>!n.Visible),"Disabling Christmas hides decorations immediately");
+        game.Winter.SetEnabled(true);game.Winter._Process(.2);
+        if(DisplayServer.GetName()!="headless")
+        {
+            foreach(double hour in new[]{15.0,23.0})
+            {
+                game.Winter.State.Hour=hour;game.Winter._Process(.2);
+                for(int i=0;i<10;i++) await frame();
+                await parent.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                using var image=parent.GetViewport().GetTexture().GetImage();
+                image.SavePng($"res://.godot/christmas-{hour:0}.png");
+            }
+        }
+        game.QueueFree();await frame();await frame();
+    }
+}

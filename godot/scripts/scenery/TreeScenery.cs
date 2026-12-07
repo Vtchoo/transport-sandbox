@@ -105,6 +105,7 @@ public static class TreeScenery
             chunk.AddChild(crownNode);
             chunk.Batches.Add(new(batch.Species, trunkNode, crownNode, batch.Trunks, batch.Crowns, batch.Colors));
         }
+        ChristmasDecorations.DecorateTrees(chunk, prepared.Trees);
         return chunk;
     }
     public static Color LeafColor(int species, double yaw)

@@ -9,7 +9,7 @@ public static class IndustryGeometry
     private static readonly Dictionary<string, StandardMaterial3D> Materials = new();
     private static Material Material(string color)
     {
-        if (!Materials.TryGetValue(color, out var material)) Materials[color] = material = new() { AlbedoColor = new(color), Roughness = .9f };
+        if (!Materials.TryGetValue(color, out var material)) Materials[color] = material = new() { AlbedoColor = new(color), Roughness = .9f, EmissionEnabled = color == "ffdc78", Emission = new(color), EmissionEnergyMultiplier = .8f };
         return material;
     }
     public static Node3D Create(string type, int population = 200)
@@ -25,7 +25,27 @@ public static class IndustryGeometry
         void Stack(float x, float z, float height)
             => root.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 1.8f, BottomRadius = 2.5f, Height = height, RadialSegments = 12 }, MaterialOverride = Material("725f4c"), Position = new(x, height / 2, z) });
         Box("foundation", new(70, 2, 65), new(0, -1, 0), "68675a");
-        if (type == "quarry")
+        if (type == "santas-factory")
+        {
+            Box("Workshop", new(40, 14, 28), new(0, 7, 0), "a52e38");
+            Box("SnowyRoof", new(43, 1.2f, 31), new(0, 14.6f, 0), "edf4fa");
+            Box("Door", new(9, 8, .4f), new(0, 4, 14.2f), "265139");
+            for (int side = -1; side <= 1; side += 2)
+                for (int i = 0; i < 4; i++) Box("Window", new(3, 4, .3f), new(-15 + i * 10, 8, side * 14.2f), "ffdc78");
+            for (int i = 0; i < 8; i++)
+            {
+                float x = -25 + i % 4 * 7, z = 22 + i / 4 * 7;
+                Box("Gift", new(4, 3, 4), new(x, 1.5f, z), i % 2 == 0 ? "b91e37" : "24774d");
+                Box("Ribbon", new(.4f, 3.05f, 4.1f), new(x, 1.5f, z), "efc746");
+            }
+            var bulbs = new List<(Vector3, int)>();
+            for (int i = 0; i < 40; i++) bulbs.Add((new(-20 + i, 14.5f, 15.5f), i));
+            root.AddChild(ChristmasDecorations.Bulbs(bulbs, 2));
+            var tree = ChristmasDecorations.ChristmasTree(17); tree.Position = new(28, 0, 0); root.AddChild(tree);
+            var sign = new Label3D { Text = "SANTA'S FACTORY", FontSize = 72, PixelSize = .025f, Position = new(0, 17, 14.3f), Modulate = new("ffdf80") };
+            root.AddChild(sign);
+        }
+        else if (type == "quarry")
         {
             Box("crusher", new(16, 12, 20), new(-17, 6, -13), "9b9884");
             Box("conveyor", new(32, 2, 4), new(0, 8, -13), "4a5550");

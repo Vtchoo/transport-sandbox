@@ -233,7 +233,7 @@ public partial class IndustryWorld : Node3D
         {
             int rx = x + dx, rz = z + dz; string key = $"{rx}:{rz}"; if (Regions.Contains(key)) continue;
             _pendingRegion = key; _generationEpoch = _epoch;
-            var settings = Generator.Settings; _generation = Task.Run(() => IndustryGeneration.Generate(settings, rx, rz)); return;
+            var settings = Generator.Settings with { Christmas = (GetTree().GetFirstNodeInGroup("winter_world") as WinterWorld)?.State.Enabled ?? Generator.Settings.Christmas }; _generation = Task.Run(() => IndustryGeneration.Generate(settings, rx, rz)); return;
         }
     }
     private void SyncVisuals()

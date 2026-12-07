@@ -98,3 +98,5 @@ godot/*.log.*
 # Optional output-device audio profiling helper
 scripts/audio-loopback/bin/
 scripts/audio-loopback/obj/
+
+.build/

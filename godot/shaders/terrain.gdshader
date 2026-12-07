@@ -42,6 +42,10 @@ void fragment() {
     vec2 p = ground_position + terrain_origin;
     float grain = ground_noise(p * 0.7) * 0.13 + ground_noise(p * 0.08) * 0.13;
     vec3 color = terrain_color * (0.87 + grain);
+    vec3 world_normal = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+    float snow = winter_snow * smoothstep(0.25, 0.8, world_normal.y);
+    vec3 powder = browser_linear(vec3(0.89, 0.94, 0.98)) * (0.91 + grain * 0.55);
+    color = mix(color, powder, snow);
 	if (contours) {
 		float h = elevation / contour_interval;
 		float minor_line = contour_line(h, 0.8);

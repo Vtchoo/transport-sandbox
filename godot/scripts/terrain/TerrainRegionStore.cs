@@ -30,7 +30,7 @@ public sealed class TerrainRegionStore
     {
         _root = Path.Combine(worldDirectory, "regions");
         // Bump this generator/cache identity when changing terrain/vegetation geometry algorithms.
-        _identity = "terrain-v1-mesh-v1-vegetation-v2:" + System.Text.Json.JsonSerializer.Serialize(settings);
+        _identity = "terrain-v1-mesh-v1-vegetation-v2:" + System.Text.Json.JsonSerializer.Serialize(new { settings.Seed, settings.MountainHeight, settings.HorizontalScale, settings.SeaLevel, settings.Physics, settings.CargoHandling });
         Directory.CreateDirectory(_root);
     }
     private (string Path, int Slot) Address(int x, int z, int lod)

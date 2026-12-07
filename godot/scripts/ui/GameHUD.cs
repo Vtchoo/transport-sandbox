@@ -219,6 +219,19 @@ public partial class GameHUD : Control
         UseAiModelledVehicles = new CheckBox { Text = "Use AI modelled vehicles", ButtonPressed = AiVehiclesEnabled };
         _gameplayRoot.AddChild(UseAiModelledVehicles);
         UseAiModelledVehicles.Toggled += enabled => AiVehiclesChanged(enabled);
+        var christmas = new CheckBox { Text = "Christmas world (saved with this world)", ButtonPressed = World.Generator.Settings.Christmas };
+        _gameplayRoot.AddChild(christmas);
+        christmas.Toggled += enabled => { if (GetTree().GetFirstNodeInGroup("winter_world") is WinterWorld winter) winter.SetEnabled(enabled); };
+        var plantTree = new Button { Text = "Plant Christmas tree beside camera target" };
+        UiSkin.Button(plantTree); _gameplayRoot.AddChild(plantTree);
+        plantTree.Pressed += () => { if (GetTree().GetFirstNodeInGroup("winter_world") is WinterWorld winter) winter.PlantTree(); };
+        var cycle = new CheckBox { Text = "Day / night cycle", ButtonPressed = true };
+        _gameplayRoot.AddChild(cycle);
+        cycle.Toggled += enabled => { if (GetTree().GetFirstNodeInGroup("winter_world") is WinterWorld winter) winter.State.DayNight = enabled; };
+        SettingsWindow.Opened += () => {
+            if (GetTree().GetFirstNodeInGroup("winter_world") is not WinterWorld winter) return;
+            christmas.SetPressedNoSignal(winter.State.Enabled); cycle.SetPressedNoSignal(winter.State.DayNight);
+        };
         UiSkin.Label(_gameplayRoot, "CAMERA MODE", 9, "c0cbbd");
         CameraMode = new();
         CameraMode.AddItem("Overlook (default)");

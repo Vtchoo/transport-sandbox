@@ -10,6 +10,7 @@ public partial class Main : Node3D
 	public MenuUI MenuUI = null!;
 	public CanvasLayer Interface = new();
 	public TerrainWorld World = null!;
+	public WinterWorld Winter = null!;
 	public RenderViews RenderViews = null!;
 	public TerrainGenerator Generator = null!;
 	public TrackNetwork TrackNetwork = null!;
@@ -197,6 +198,8 @@ public partial class Main : Node3D
 			PauseUI.SettingsButton.GrabFocus();
 		};
 		GraphicsSettings.Apply(this);
+        Winter = new() { Game = this, State = new() { Enabled = settings.Christmas } };
+        AddChild(Winter);
 		PauseUI.Window.Opened += SignalUI.Overlay.Hide;
 		PauseUI.QuitToMenuRequested += ReturnToMenu;
 		PauseUI.QuitGameRequested += QuitWithSave;

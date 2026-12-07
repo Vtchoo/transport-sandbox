@@ -42,7 +42,7 @@ public partial class Main
     }
     public GameSave CaptureGame()
     {
-        var save = new GameSave { Name = WorldName, UseAiModelledVehicles = UseAiModelledVehicles, Settings = Generator.Settings, Camera = Camera.Capture() };
+        var save = new GameSave { Name = WorldName, UseAiModelledVehicles = UseAiModelledVehicles, Settings = Generator.Settings with { Christmas = Winter.State.Enabled }, Environment = Winter.Capture(), Camera = Camera.Capture() };
         TrackNetwork.Capture(save); Trains.Capture(save); Industries?.Capture(save); return save;
     }
     public Task<bool> SaveGame()
@@ -82,6 +82,7 @@ public partial class Main
         UseAiModelledVehicles = save.UseAiModelledVehicles;
         StartWithSettings(save.Settings);
         TrackNetwork.Restore(save); Camera.Restore(save.Camera); Trains.Restore(save); Industries.Restore(save);
+        Winter.Restore(save.Environment ?? new WinterState { Enabled = save.Settings.Christmas });
         World.InitialReady = () => !TreeClearance.IsPending;
     }
     public void OpenLoadGames()

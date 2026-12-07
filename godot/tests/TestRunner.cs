@@ -43,6 +43,9 @@ public partial class TestRunner : Node
             string suite = _args.GetValueOrDefault("suite", "all");
             switch (suite)
             {
+                case "winter":
+                    await WinterChecks.Run(Check, this, Frame);
+                    break;
                 case "yard-routing-save":
                     await YardRoutingProbe.Run(this, Frame, _args.GetValueOrDefault("save", "res://.godot/yard-route-repro"));
                     break;
@@ -681,7 +684,8 @@ public partial class TestRunner : Node
         main.MenuUI.Relief.Value = 800;
         main.MenuUI.Physics.Select(1);
         main.StartWorld(true);
-        Check(main.HUD.IndustriesButton.Icon != null && main.Industries.Simulation.Catalog.Types.Count == 7, "Industry toolbar and production simulation start with the world");
+        Check(main.HUD.IndustriesButton.Icon != null && main.Industries.Simulation.Catalog.Types.Count == 8
+            && main.Industries.Simulation.Catalog.Types.ContainsKey("santas-factory"), "Industry toolbar and production simulation start with the world");
         Check(main.Camera.Enabled && main.Generator.SeedText == "native-startup-check", "Advanced world starts");
         Check(main.World.GetMeta("physics_mode").AsString() == "realistic", "Physics option preserved");
         Check(main.Camera.Target.X == 600 && main.Camera.Target.Z == 900 && main.Camera.Distance == 1100 && main.Camera.Fov == 65, "Browser startup framing preserved");

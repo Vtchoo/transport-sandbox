@@ -28,7 +28,7 @@ public partial class CargoVisual : MultiMeshInstance3D
     public float FillHeight { get; private set; }
     public string BatchKey => $"cargo:{_definition.Id}:{Load?.Type}";
     public ArrayMesh Template => (ArrayMesh)Multimesh.Mesh;
-    public Color InstanceData => new(FillHeight, 0, 0, 1);
+    public Color InstanceData => new(FillHeight, Load == null ? 0 : (float)(Load.Quantity / _definition.Cargo!.CapacityFor(Load.Type)), 0, 1);
     private readonly VehicleDefinition _definition;
     private readonly bool _preview;
     public CargoVisual(VehicleDefinition definition, bool preview = false)
@@ -60,6 +60,9 @@ public partial class CargoVisual : MultiMeshInstance3D
             foreach (var entry in JsonData.Read("res://assets/cargo/visuals.json").EnumerateObject()) Styles.Add(entry.Name, entry.Value.Clone());
         var style = Styles[cargo];
         var material = new ShaderMaterial { Shader = GD.Load<Shader>(preview ? "res://assets/cargo/fill-preview.gdshader" : "res://assets/cargo/fill.gdshader") };
+        bool packaged = style.TryGetProperty("packages", out var packages);
+        material.SetShaderParameter("packaged", packaged);
+        material.SetShaderParameter("gift_wrap", style.TryGetProperty("giftWrap", out var wrap) && wrap.GetBoolean());
         material.SetShaderParameter("base_color", new Color(style.GetProperty("baseColor").GetString()!));
         material.SetShaderParameter("profile", new Vector4(p.BottomY, p.TopY, p.BottomWidth, p.TopWidth));
         material.SetShaderParameter("cargo_length", p.Length);
@@ -71,6 +74,7 @@ public partial class CargoVisual : MultiMeshInstance3D
             material.SetShaderParameter("has_" + uniform, available);
             if (available) material.SetShaderParameter(uniform, GD.Load<Texture2D>(path.GetString()!));
         }
+        if (packaged) return Packages(p, material, packages);
         var vertices = new List<Vector3>(); var normals = new List<Vector3>(); var uvs = new List<Vector2>(); var indices = new List<int>();
         // A subdivided horizontal lid for close displacement, and four closed trapezoidal walls.
         const int across = 12, along = 48;
@@ -105,4 +109,36 @@ public partial class CargoVisual : MultiMeshInstance3D
         result.CustomAabb = new(new(-p.TopWidth / 2, p.BottomY - .1f, -p.Length / 2), new(p.TopWidth, p.TopY - p.BottomY + .2f, p.Length));
         return result;
     }
+    private static ArrayMesh Packages(HopperProfile p, Material material, JsonElement layout)
+    {
+        var vertices = new List<Vector3>(); var normals = new List<Vector3>(); var uvs = new List<Vector2>(); var indices = new List<int>();
+        int across = layout.GetProperty("across").GetInt32(), along = layout.GetProperty("along").GetInt32(), layers = layout.GetProperty("layers").GetInt32();
+        if (across < 1 || along < 1 || layers < 1) throw new InvalidOperationException("Package layout dimensions must be positive");
+        ((ShaderMaterial)material).SetShaderParameter("package_count", across * along * layers);
+        var colors = new List<Color>();
+        using var box = new BoxMesh { Size = new(.92f / across, .92f / layers, .92f / along) };
+        using var source = box.GetMeshArrays();
+        var points = source[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var directions = source[(int)Mesh.ArrayType.Normal].AsVector3Array();
+        var boxIndices = source[(int)Mesh.ArrayType.Index].AsInt32Array();
+        var boxUvs = source[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+        for (int layer = 0; layer < layers; layer++) for (int z = 0; z < along; z++) for (int x = 0; x < across; x++)
+        {
+            int offset = vertices.Count;
+            var center = new Vector3((x + .5f) / across - .5f, (layer + .5f) / layers, (z + .5f) / along - .5f);
+            // Each rigid package has a stable bottom-up load threshold; all cars share the mesh.
+            float threshold = (((layer * along + z) * across + x) + .5f) / (layers * along * across);
+            for (int j = 0; j < points.Length; j++)
+            { vertices.Add(points[j] + center); normals.Add(directions[j]); uvs.Add(boxUvs[j]); colors.Add(new(threshold, 0, 0, 1)); }
+            foreach (int index in boxIndices) indices.Add(offset + index);
+        }
+        using var arrays = new Godot.Collections.Array(); arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray(); arrays[(int)Mesh.ArrayType.Normal] = normals.ToArray();
+        arrays[(int)Mesh.ArrayType.Color] = colors.ToArray();
+        arrays[(int)Mesh.ArrayType.TexUV] = uvs.ToArray(); arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
+        var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays); mesh.SurfaceSetMaterial(0, material);
+        mesh.CustomAabb = new(new(-p.TopWidth / 2, p.BottomY, -p.Length / 2), new(p.TopWidth, p.TopY - p.BottomY, p.Length));
+        return mesh;
+    }
+
 }
