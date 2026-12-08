@@ -16,6 +16,7 @@ public static class CargoChecks
         var parcels = new CargoVisual(catalog.Get("flatcar"));
         parcels.SetLoad(new(CargoTypes.GiftsId, 200));
         var parcelTemplate = parcels.Template;
+        CheckUnitLod(parcelTemplate, check);
         using (var arrays = parcelTemplate.SurfaceGetArrays(0))
         {
             var thresholds = arrays[(int)Mesh.ArrayType.TexUV2].AsVector2Array().Select(c=>c.X).Distinct().ToArray();
@@ -47,6 +48,7 @@ public static class CargoChecks
                 && !((ShaderMaterial)parcels.Template.SurfaceGetMaterial(0)).GetShaderParameter("gift_wrap").AsBool(),
                 "Wooden crates fit the deck and never use gift colors");
         }
+        CheckUnitLod(parcels.Template, check);
         var shortDeck = catalog.Get("flatcar").CargoVisual! with { UsableLength = 6.8f };
         check(new CargoUnitLayout(2.2f, "gift", Array.Empty<string>()).Capacity(shortDeck) == 3,
             "Cargo unit capacity is calculated from deck and unit lengths rather than fixed at five");
@@ -156,5 +158,26 @@ public static class CargoChecks
             check(legacy.Cargo == null, "Old save items without cargo remain empty");
         }
         finally { editor.QueueFree(); camera.QueueFree(); await frame(); await frame(); }
+    }
+    private static void CheckUnitLod(ArrayMesh mesh, Action<bool, string> check)
+    {
+        // The dummy renderer has no surface readback; exercise native LOD buffers in cargo-render.
+        if (DisplayServer.GetName() == "headless") return;
+        using var surface = RenderingServer.MeshGetSurface(mesh.GetRid(), 0);
+        var levels = surface["lods"].AsGodotArray();
+        check(levels.Count == 1, "Unit cargo has a native mesh LOD, without additional draw surfaces");
+        if (levels.Count == 0) return;
+        var coarse = levels[0].AsGodotDictionary();
+        int stride = (int)RenderingServer.MeshSurfaceGetFormatIndexStride((RenderingServer.ArrayFormat)surface["format"].AsUInt64(), surface["vertex_count"].AsInt32());
+        var bytes = coarse["index_data"].AsByteArray();
+        int count = bytes.Length / stride;
+        int[] indices = Enumerable.Range(0, count).Select(i => stride == 2 ? BitConverter.ToUInt16(bytes, i * stride) : BitConverter.ToInt32(bytes, i * stride)).ToArray();
+        using var arrays = mesh.SurfaceGetArrays(0);
+        var data = arrays[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
+        check(count == 5 * 36 && count < mesh.SurfaceGetArrayIndexLen(0) / 10
+            && indices.All(i => i >= 0 && i < data.Length && Math.Floor(data[i].Y) == 4)
+            && indices.Select(i => data[i].X).Distinct().Count() == 5,
+            "Far cargo uses five closed boxes with over 90% fewer triangles and preserves all load thresholds");
+        GD.Print($"Cargo LOD: {mesh.SurfaceGetArrayIndexLen(0)/3} -> {count/3} triangles per full car");
     }
 }

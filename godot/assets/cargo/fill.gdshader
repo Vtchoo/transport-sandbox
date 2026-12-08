@@ -56,12 +56,18 @@ void fragment() {
         if (gift_wrap) {
             color = gift_colors[int(round(unit_metadata.b))].rgb;
             if (part == 1) color = vec3(0.95, 0.68, 0.12);
-            // Subtle repeating stars on wrapping paper; the ribbon is separate geometry.
+            // Far LOD paints the ribbon onto the box instead of drawing separate ribbon geometry.
+            if (part == 4) {
+                vec2 distance_to_center = abs(UV - vec2(0.5));
+                float ribbon = 1.0 - smoothstep(0.055, 0.075, min(distance_to_center.x, distance_to_center.y));
+                color = mix(color, vec3(0.95, 0.68, 0.12), ribbon);
+            }
+            // Subtle repeating stars on wrapping paper; the near ribbon is separate geometry.
             vec2 cell = abs(fract(UV * 7.0) - 0.5);
             float star = (1.0 - smoothstep(0.025, 0.045, min(cell.x, cell.y)))
                 * (1.0 - smoothstep(0.10, 0.14, max(cell.x, cell.y)));
             if (part == 0) color = mix(color, vec3(0.95, 0.85, 0.62), star * 0.45);
-        } else {
+        } else if (part != 4) {
             float grain = sin(UV.x * 48.0 + sin(UV.y * 9.0) * 0.65);
             color *= 0.94 + 0.035 * grain;
             if (part == 2) color *= 0.48;

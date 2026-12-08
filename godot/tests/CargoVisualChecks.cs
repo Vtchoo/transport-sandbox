@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace TransportSandbox.Tests;
@@ -64,6 +65,30 @@ public static class CargoVisualChecks
         check?.Invoke(partial, "GPU hides unloaded gift units at 20% and 60% instead of displaying the full shared mesh");
         check?.Invoke(Difference(Sample(2, 0), Sample(2, 1)) > .15f && Difference(Sample(2, 1), Sample(2, 2)) > .15f,
             "GPU displays distinct preset gift colors through normal train instancing");
+        // Isolate cargo primitives so unchanged car bodies/bogies cannot dilute the LOD measurement.
+        foreach (var batch in instances.GetChildren().OfType<MultiMeshInstance3D>())
+            if (!batch.Multimesh.UseCustomData) batch.Visible = false;
+        for (int i = 0; i < 5; i++) await frame();
+        int nearPrimitives = parent.GetViewport().GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.PrimitivesInFrame);
+        camera.Projection = Camera3D.ProjectionType.Perspective; camera.Far = 4000;
+        camera.Position = new Vector3(23, 20, 26).Normalized() * 1500; camera.LookAt(new(0, 2, 0));
+        for (int i = 0; i < 5; i++) await frame();
+        int farPrimitives = parent.GetViewport().GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.PrimitivesInFrame);
+        check?.Invoke(farPrimitives > 0 && farPrimitives < nearPrimitives / 10,
+            $"Distance LOD lowers actual GPU primitives in the same instanced scene ({nearPrimitives} -> {farPrimitives})");
+        var closeViewport = new SubViewport { Size = new(512, 384), World3D = root.GetWorld3D(), RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+        root.AddChild(closeViewport);
+        var closeCamera = new Camera3D { Current = true, Fov = 42, Position = new(23, 20, 26) }; closeViewport.AddChild(closeCamera); closeCamera.LookAt(new(0, 2, 0));
+        for (int i = 0; i < 5; i++) await frame();
+        int closePrimitives = closeViewport.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.PrimitivesInFrame);
+        check?.Invoke(closePrimitives > farPrimitives * 10,
+            $"A close vehicle viewport keeps detailed cargo while the world camera uses simple boxes ({closePrimitives} vs {farPrimitives})");
+        closeViewport.QueueFree(); await frame();
+        camera.Position = new(23, 20, 26); camera.LookAt(new(0, 2, 0));
+        for (int i = 0; i < 5; i++) await frame();
+        int returnedPrimitives = parent.GetViewport().GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.PrimitivesInFrame);
+        check?.Invoke(returnedPrimitives == nearPrimitives, "Returning the camera restores detailed cargo without rebuilding its instances");
+        GD.Print($"Cargo render LOD: near={nearPrimitives}, far={farPrimitives}, close viewport={closePrimitives}, returned={returnedPrimitives}");
         root.QueueFree(); await frame();
     }
 }

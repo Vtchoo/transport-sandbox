@@ -27,6 +27,8 @@ public sealed record CargoUnitLayout(float Length, string Model, string[] Colors
 /// <summary>One shared mesh per cargo/deck. Vertex metadata selects rigid units and their fixed material parts.</summary>
 public static class CargoUnitGeometry
 {
+    // Geometric error in metres; Godot picks the LOD from projected size in each viewport.
+    public const float LodErrorMetres = .2f;
     public static ArrayMesh Build(HopperProfile profile, CargoUnitLayout layout, ShaderMaterial material)
     {
         int count = layout.Capacity(profile);
@@ -37,13 +39,14 @@ public static class CargoUnitGeometry
         material.SetShaderParameter("gift_colors", palette);
         var vertices = new List<Vector3>(); var normals = new List<Vector3>();
         var uvs = new List<Vector2>(); var metadata = new List<Vector2>(); var indices = new List<int>();
+        var coarseIndices = new List<int>();
         float size = layout.Length, gap = (profile.UsableLength - count * size) / (count + 1);
         for (int slot = 0; slot < count; slot++)
         {
             var origin = new Vector3(0, profile.BottomY, -profile.UsableLength / 2 + gap + size / 2 + slot * (size + gap));
             // UV2 stores non-color data: slot threshold, then part + palette index / 8.
             Vector2 Metadata(int part) => new((slot + .5f) / count, part + (slot % Math.Max(1, layout.Colors.Length)) / 8f);
-            void Box(Vector3 scale, Vector3 center, int part = 0, float angle = 0, bool rotateX = false)
+            void Box(Vector3 scale, Vector3 center, int part = 0, float angle = 0, bool rotateX = false, bool coarse = false)
             {
                 using var box = new BoxMesh { Size = scale * size };
                 using var arrays = box.GetMeshArrays();
@@ -54,8 +57,11 @@ public static class CargoUnitGeometry
                 int offset = vertices.Count;
                 for (int i = 0; i < points.Length; i++)
                 { vertices.Add(origin + (center * size + rotation * points[i]) * (gift ? 1f : .93f)); normals.Add(rotation * directions[i]); uvs.Add(tex[i]); metadata.Add(Metadata(part)); }
-                indices.AddRange(arrays[(int)Mesh.ArrayType.Index].AsInt32Array().Select(i => i + offset));
+                (coarse ? coarseIndices : indices).AddRange(arrays[(int)Mesh.ArrayType.Index].AsInt32Array().Select(i => i + offset));
             }
+            // A closed box keeps each unit's load threshold and color, without small-detail triangles.
+            Box(gift ? new(.98f, .8625f, .98f) : new(1.06f, .998f, 1.06f),
+                gift ? new(0, .43125f, 0) : new(0, .49f, 0), 4, coarse: true);
             if (gift)
             {
                 Box(new(.94f, .8f, .94f), new(0, .4f, 0));
@@ -116,7 +122,8 @@ public static class CargoUnitGeometry
         meshArrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray(); meshArrays[(int)Mesh.ArrayType.Normal] = normals.ToArray();
         meshArrays[(int)Mesh.ArrayType.TexUV] = uvs.ToArray(); meshArrays[(int)Mesh.ArrayType.TexUV2] = metadata.ToArray();
         meshArrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
-        var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, meshArrays); mesh.SurfaceSetMaterial(0, material);
+        using var lods = new Godot.Collections.Dictionary { [LodErrorMetres] = coarseIndices.ToArray() };
+        var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, meshArrays, lods: lods); mesh.SurfaceSetMaterial(0, material);
         mesh.CustomAabb = mesh.GetAabb();
         return mesh;
     }

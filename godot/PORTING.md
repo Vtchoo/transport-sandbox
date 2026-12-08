@@ -583,3 +583,17 @@ Checks: `crossings`, `crossings-render` (capture `.godot/crossings.png`), and
 `crossings-save --save=<snapshot folder>`. The copied Oakhaven layout builds two
 crossings during an additional town-growth simulation; the source save is never
 written. The save probe is explicit and is excluded from the general suite.
+
+
+Unit cargo LOD: `CargoUnitGeometry` supplies an authored box-only index LOD on the
+same shared ArrayMesh/material used by train instancing and translucent placement
+previews. The five-unit gift mesh has 820 detailed triangles and 60 coarse
+triangles; wooden crates have 3,240 detailed triangles and 60 coarse triangles.
+Both levels preserve UV2 load thresholds and preset color indices. Coarse gifts
+paint the ribbon onto the box; coarse wood skips plank, brace and nail geometry
+and fine wood grain. `LodErrorMetres` is projected geometric error, not a fixed
+world-distance threshold: Godot chooses detail separately for each viewport
+according to camera projection, resolution and the viewport's mesh LOD threshold.
+No camera-driven mesh rebuilds or additional cargo draw surfaces are needed.
+`cargo-render` checks the native LOD index buffers, actual rendered primitive
+reduction, concurrent near/far viewports and restoration when returning close.
