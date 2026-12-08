@@ -26,18 +26,34 @@ public static class ChristmasDecorations
     {
         void Add(VehicleDefinition definition, string prefix)
         {
-            if (definition.Sections.Count > 0)
-            { for (int i = 0; i < definition.Sections.Count; i++) Add(definition.Sections[i].Definition, $"{prefix}section_{i}_"); return; }
-            if (visual.Vehicle.Model.FindChild(prefix + "body", true, false) is not Node3D body || body.HasNode("ChristmasLights")) return;
-            var points = new List<(Vector3, int)>();
-            int count = Math.Max(4, (int)(definition.Length / 1.2));
-            for (int side = -1; side <= 1; side += 2)
-                for (int i = 0; i <= count; i++)
-                    points.Add((new((float)definition.Width * .49f * side, (float)definition.Height * .85f,
-                        (float)definition.Length * ((float)i / count - .5f) * .95f), i));
-            body.AddChild(Bulbs(points));
+            if (definition.ChristmasLights.Count > 0
+                && visual.Vehicle.Model.FindChild(prefix + "body", true, false) is Node3D body && !body.HasNode("ChristmasLights"))
+                body.AddChild(Bulbs(VehicleBulbs(definition.ChristmasLights)));
+            for (int i = 0; i < definition.Sections.Count; i++) Add(definition.Sections[i].Definition, $"{prefix}section_{i}_");
         }
         Add(visual.Definition, "");
+    }
+    internal static IReadOnlyList<(Vector3 Position, int Color)> VehicleBulbs(IReadOnlyList<ChristmasLightPath> paths)
+    {
+        var bulbs = new List<(Vector3, int)>();
+        foreach (var path in paths)
+        {
+            bulbs.Add((path.Points[0], bulbs.Count));
+            for (int segment = 1; segment < path.Points.Count; segment++)
+            {
+                var a = path.Points[segment - 1]; var b = path.Points[segment];
+                float length = a.DistanceTo(b);
+                if (length < .00001f) continue;
+                int intervals = Math.Max(1, (int)Math.Round(length / path.Spacing));
+                for (int i = 1; i <= intervals; i++)
+                {
+                    // Shared segment endpoints are emitted once; closed paths reuse their first bulb.
+                    if (segment == path.Points.Count - 1 && i == intervals && b.IsEqualApprox(path.Points[0])) continue;
+                    bulbs.Add((a.Lerp(b, (float)i / intervals), bulbs.Count));
+                }
+            }
+        }
+        return bulbs;
     }
     public static Node3D ChristmasTree(float height = 14)
     {

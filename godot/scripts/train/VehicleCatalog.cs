@@ -8,6 +8,7 @@ namespace TransportSandbox;
 
 public sealed record VehicleLivery(string Id, string Name, string Texture);
 public sealed record VehicleConnection(string Type = "coupler", bool SharedBogie = false, double Gap = .12);
+public sealed record ChristmasLightPath(IReadOnlyList<Vector3> Points, float Spacing = 1.2f);
 
 public sealed class VehicleDefinition
 {
@@ -30,6 +31,7 @@ public sealed class VehicleDefinition
     public VehicleConnection FrontConnection { get; } = new();
     public VehicleConnection RearConnection { get; } = new();
     public IReadOnlyList<ArticulatedPartDefinition> ArticulatedParts { get; }
+    public IReadOnlyList<ChristmasLightPath> ChristmasLights { get; }
     public VehiclePhysics Physics { get; }
     public IReadOnlyList<(double Offset, VehicleDefinition Definition)> Sections { get; }
     public string Id
@@ -57,6 +59,24 @@ public sealed class VehicleDefinition
         var name = data.GetProperty("name").GetString()!;
         DisplayName = AiCreated && !name.StartsWith("[AI] ") ? "[AI] " + name : name;
         Kind = data.GetProperty("kind").GetString()!;
+        var lights = new List<ChristmasLightPath>();
+        if (data.TryGetProperty("christmasLights", out var lightPaths))
+            foreach (var path in lightPaths.EnumerateArray())
+            {
+                float spacing = path.TryGetProperty("spacing", out var step) ? step.GetSingle() : 1.2f;
+                if (!float.IsFinite(spacing) || spacing <= 0) throw new ArgumentException($"{Id}: Christmas light spacing must be finite and positive.");
+                var points = path.GetProperty("points").EnumerateArray().Select(point =>
+                {
+                    if (point.ValueKind != JsonValueKind.Array || point.GetArrayLength() != 3)
+                        throw new ArgumentException($"{Id}: Christmas light points require [x, y, z].");
+                    var position = JsonData.Vector(point);
+                    if (!position.IsFinite()) throw new ArgumentException($"{Id}: Christmas light positions must be finite.");
+                    return position;
+                }).ToArray();
+                if (points.Length == 0) throw new ArgumentException($"{Id}: Christmas light paths require at least one point.");
+                lights.Add(new(points, spacing));
+            }
+        ChristmasLights = lights;
         if (data.TryGetProperty("tilt", out var tilt)) Tilt = VehicleTiltDefinition.Read(tilt);
         if (data.TryGetProperty("cargo", out var cargo))
         {

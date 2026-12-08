@@ -43,6 +43,9 @@ public partial class TestRunner : Node
             string suite = _args.GetValueOrDefault("suite", "all");
             switch (suite)
             {
+                case "christmas-lights":
+                    await ChristmasLightChecks.Run(Check,this,Frame);
+                    break;
                 case "polar-express-author":
                     PolarExpressCars.Export();
                     break;
