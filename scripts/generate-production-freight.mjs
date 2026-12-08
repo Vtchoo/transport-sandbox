@@ -56,7 +56,7 @@ const entries = [
   { ...common, id: 'flatcar', name: 'Generic flatcar', height: 2.5,
     physics: { massKg: 21000, powerW: 0, tractiveEffortN: 0, maxSpeedMps: 27.777777778 },
     models: { '1435': 'res://assets/vehicles/freight/flatcar-1435.tscn' },
-    cargo: { capacities: { steel: 60, 'construction-materials': 60 }, visual: { bottomY: 1.32, topY: 2.35, bottomWidth: 2.5, topWidth: 2.5, length: 11.5 } },
+    cargo: { capacities: { steel: 60, 'construction-materials': 60, 'christmas-gifts': 2000 }, visual: { bottomY: 1.32, topY: 2.35, bottomWidth: 2.5, topWidth: 2.5, length: 11.5, usableLength: 11.5 } },
     thumbnail: 'res://assets/vehicles/thumbnails/flatcar.svg' },
   { ...common, id: 'covered-hopper', name: 'Generic cement hopper', height: 4,
     physics: { massKg: 24000, powerW: 0, tractiveEffortN: 0, maxSpeedMps: 27.777777778 },

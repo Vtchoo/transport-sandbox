@@ -78,9 +78,7 @@ public sealed class IndustryWindow
         string Outputs(Dictionary<string, double> capacities, Dictionary<string, double> quantities) => string.Join("\n", capacities.Select(c => Stock(c.Key, IndustrySimulation.Stock(quantities, c.Key), c.Value)));
         var storage = type.InputStorage.Concat(type.OutputStorage).GroupBy(c => c.Key).Select(g =>
             Stock(g.Key, IndustrySimulation.Stock(industry.Inputs, g.Key) + IndustrySimulation.Stock(industry.Outputs, g.Key), g.Sum(c => c.Value))).ToArray();
-        var consumes = type.Town is { } town
-            ? new Dictionary<string, double> { [CargoTypes.ConstructionMaterialsId] = industry.Population * town.ConsumptionPerResidentPerSecond }
-            : type.Inputs;
+        var consumes = type.Inputs.ToDictionary(c => c.Key, c => simulation.ConsumptionRate(industry, c.Key));
         ProductionDetails.Text = "Storage:\n" + (storage.Length > 0 ? string.Join("\n", storage) : "None")
             + (consumes.Count > 0 ? "\n\nConsumes:\n" + Rates(consumes) : "") + "\n\nProduces:\n" + Rates(type.Outputs);
         if (type.Town != null)
@@ -91,7 +89,7 @@ public sealed class IndustryWindow
                 + $"\nMaterials consumed: {CargoTypes.ConstructionMaterials.FormatAmount(IndustrySimulation.Stock(industry.Consumed, CargoTypes.ConstructionMaterialsId))}";
             ProductionDetails.Text += $"\nGifts delivered: {IndustrySimulation.Stock(industry.Consumed, CargoTypes.GiftsId):N0}";
             Status.Text = IndustrySimulation.Stock(industry.Inputs, CargoTypes.ConstructionMaterialsId) <= 0 ? "Waiting for construction materials"
-                : (industry.Town?.ResidentialCapacity ?? 0) <= industry.Population ? "Waiting for building space" : "Growing";
+                : (industry.Town?.ResidentialCapacity ?? 0) <= industry.Population ? "Consuming materials; no room to grow" : "Growing";
         }
         else
         {

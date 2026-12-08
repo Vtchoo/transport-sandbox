@@ -76,7 +76,31 @@ public static class TownChecks
         constrained.Population = constrained.Town!.ResidentialCapacity;
         int constrainedPopulation = constrained.Population;
         sim.GrowTown = (_, _) => false; constrained.Inputs["construction-materials"] = 100; sim.Advance(1000);
-        check(constrained.Population == constrainedPopulation && constrained.Inputs["construction-materials"] == 100, "A town without new plots retains materials instead of creating unhoused residents");
+        check(constrained.Population == constrainedPopulation && IndustrySimulation.Stock(constrained.Inputs, "construction-materials") == 0
+            && IndustrySimulation.Stock(constrained.Consumed, "construction-materials") == 100 && constrained.ConstructionProgress == 0,
+            "A town without new plots consumes materials without creating unhoused residents or banking growth credit");
+        constrained.Inputs[CargoTypes.ConstructionMaterialsId] = 100;
+        constrained.Inputs[CargoTypes.GiftsId] = 100;
+        double materialsBefore = IndustrySimulation.Stock(constrained.Consumed, CargoTypes.ConstructionMaterialsId);
+        double giftsBefore = IndustrySimulation.Stock(constrained.Consumed, CargoTypes.GiftsId);
+        double materialRate = sim.ConsumptionRate(constrained, CargoTypes.ConstructionMaterialsId);
+        double giftRate = sim.ConsumptionRate(constrained, CargoTypes.GiftsId);
+        sim.Advance(.25);
+        check(Math.Abs(IndustrySimulation.Stock(constrained.Consumed, CargoTypes.ConstructionMaterialsId) - materialsBefore - materialRate * .25) < 1e-8
+            && Math.Abs(IndustrySimulation.Stock(constrained.Consumed, CargoTypes.GiftsId) - giftsBefore - giftRate * .25) < 1e-8,
+            "Blocked cities consume every accepted material at its population-based rate, including fractional time steps");
+        var consumingSave = JsonSerializer.Deserialize<IndustryState>(JsonSerializer.Serialize(constrained))!;
+        var consumingLoaded = new IndustrySimulation(IndustryCatalog.Load()); consumingLoaded.Add(consumingSave);
+        consumingLoaded.GrowTown = (_, _) => false;
+        double remaining = IndustrySimulation.Stock(consumingSave.Inputs, CargoTypes.ConstructionMaterialsId);
+        consumingLoaded.Advance(.25);
+        check(consumingSave.Population == constrainedPopulation && consumingSave.ConstructionProgress == 0
+            && Math.Abs(IndustrySimulation.Stock(consumingSave.Inputs, CargoTypes.ConstructionMaterialsId) - (remaining - materialRate * .25)) < 1e-8,
+            "Blocked-city consumption resumes at the same rate after saving and loading");
+        consumingLoaded.GrowTown = null;
+        for (int i = 0; i < 20; i++) consumingLoaded.Advance(.25);
+        check(consumingSave.Population > constrainedPopulation && consumingSave.Population <= consumingSave.Town!.ResidentialCapacity,
+            "Growth resumes with small time steps when housing becomes available, without needing banked upkeep");
         var rendered = TownGeometry.Create(town); parent.AddChild(rendered);
         check(rendered.GetChildren().Count < 32 && rendered.GetChildren().OfType<MultiMeshInstance3D>().Sum(m => m.Multimesh.InstanceCount) > 200,
             "Town buildings/windows use bounded instanced batches instead of per-building scene nodes");

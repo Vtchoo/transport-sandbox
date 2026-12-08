@@ -37,15 +37,14 @@
   },
   "construction-materials": {
     "baseColor": "ad946e",
-    "texture": "res://assets/cargo/construction-materials.tres",
-    "tileMetres": 1.2,
-    "textureDistance": 250,
-    "detailDistance": 70
+    "unit": { "length": 2.2, "model": "wooden-crate" }
   },
   "christmas-gifts": {
     "baseColor": "d72f39",
-    "giftWrap": true,
-    "packages": { "across": 2, "along": 5, "layers": 5 },
-    "tileMetres": 1.0
+    "unit": {
+      "length": 2.2,
+      "model": "gift",
+      "colors": ["c82b3a", "227645", "315fa8", "793d91", "e8d9b6"]
+    }
   }
 }

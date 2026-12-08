@@ -149,6 +149,17 @@ public sealed class IndustrySimulation
         return best;
     }
     public IEnumerable<IndustryState> Connected(int station) => Connections.TryGetValue(station, out var ids) ? ids.Select(id => Industries[id]) : Enumerable.Empty<IndustryState>();
+    public double ConsumptionRate(IndustryState industry, string cargo)
+    {
+        var type = Catalog.Types[industry.Type];
+        if (!type.Inputs.TryGetValue(cargo, out var rate)) return 0;
+        return type.Town is not { } town ? rate : cargo switch
+        {
+            CargoTypes.ConstructionMaterialsId => industry.Population * town.ConsumptionPerResidentPerSecond,
+            CargoTypes.GiftsId => Math.Max(1, industry.Population / 100.0) * rate,
+            _ => rate
+        };
+    }
     public void Advance(double seconds)
     {
         using var probe = FrameProbe.Measure("industries.production");
@@ -169,25 +180,26 @@ public sealed class IndustrySimulation
             var type = Catalog.Types[industry.Type];
             if (type.Town is { } town)
             {
-                double consumed = Math.Min(Stock(industry.Inputs, CargoTypes.ConstructionMaterialsId), industry.Population * town.ConsumptionPerResidentPerSecond * seconds);
-                // No gameplay population cap. Guard the storage type against numeric overflow.
-                consumed = Math.Min(consumed, Math.Max(0, ((double)int.MaxValue - industry.Population - industry.ConstructionProgress) * town.MaterialsPerResident));
-                int target = (int)Math.Min(int.MaxValue, industry.Population + Math.Floor(industry.ConstructionProgress + consumed / town.MaterialsPerResident + 1e-9));
+                double consumed = Math.Min(Stock(industry.Inputs, CargoTypes.ConstructionMaterialsId), ConsumptionRate(industry, CargoTypes.ConstructionMaterialsId) * seconds);
+                // Consumption continues as upkeep when housing cannot grow. Only housed growth earns credit.
+                double construction = Math.Min(consumed, Math.Max(0, ((double)int.MaxValue - industry.Population - industry.ConstructionProgress) * town.MaterialsPerResident));
+                int target = (int)Math.Min(int.MaxValue, industry.Population + Math.Ceiling(industry.ConstructionProgress + construction / town.MaterialsPerResident));
                 if (target > industry.Population && TownGrowth.NeedsGrowth(industry, target))
                 {
                     if (GrowTown != null) GrowTown(industry, target); else TownGrowth.Ensure(industry, target);
-                    // Keep materials in storage when the town cannot find a legal plot.
-                    consumed = Math.Min(consumed, Math.Max(0, ((industry.Town?.ResidentialCapacity ?? 0) - industry.Population - industry.ConstructionProgress) * town.MaterialsPerResident));
                 }
-                industry.ConstructionProgress += consumed / town.MaterialsPerResident;
+                construction = Math.Min(construction, Math.Max(0, ((industry.Town?.ResidentialCapacity ?? 0) - industry.Population - industry.ConstructionProgress) * town.MaterialsPerResident));
+                industry.ConstructionProgress += construction / town.MaterialsPerResident;
                 int residents = (int)Math.Min(int.MaxValue - industry.Population, Math.Floor(industry.ConstructionProgress + 1e-9));
                 industry.Population += residents; industry.ConstructionProgress = Math.Max(0, industry.ConstructionProgress - residents);
                 AddStock(industry.Inputs, CargoTypes.ConstructionMaterialsId, -consumed);
                 AddStock(industry.Consumed, CargoTypes.ConstructionMaterialsId, consumed);
-                // Gifts are consumed independently of construction and population growth limits.
-                double gifts = Math.Min(Stock(industry.Inputs, CargoTypes.GiftsId), Math.Max(1, industry.Population / 100.0) * seconds);
-                AddStock(industry.Inputs, CargoTypes.GiftsId, -gifts);
-                AddStock(industry.Consumed, CargoTypes.GiftsId, gifts);
+                foreach (string cargo in type.Inputs.Keys.Where(c => c != CargoTypes.ConstructionMaterialsId))
+                {
+                    double amount = Math.Min(Stock(industry.Inputs, cargo), ConsumptionRate(industry, cargo) * seconds);
+                    AddStock(industry.Inputs, cargo, -amount);
+                    AddStock(industry.Consumed, cargo, amount);
+                }
                 industry.Town?.AssignResidents(industry.Population);
                 continue;
             }

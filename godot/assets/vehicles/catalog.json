@@ -1367,7 +1367,8 @@
         "topY": 2.35,
         "bottomWidth": 2.5,
         "topWidth": 2.5,
-        "length": 11.5
+        "length": 11.5,
+        "usableLength": 11.5
       }
     },
     "thumbnail": "res://assets/vehicles/thumbnails/flatcar.svg"

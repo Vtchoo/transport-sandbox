@@ -149,7 +149,7 @@ public partial class TestRunner : Node
                     break;
                 case "cargo-render":
                     await CargoChecks.Run(Check, Frame, this);
-                    await CargoVisualChecks.Capture(this, Frame);
+                    await CargoVisualChecks.Capture(this, Frame, Check);
                     break;
                 case "cargo":
                     await CargoChecks.Run(Check, Frame, this);

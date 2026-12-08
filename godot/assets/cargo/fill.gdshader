@@ -4,6 +4,8 @@ uniform bool packaged = false;
 uniform float package_count = 1.0;
 varying float package_visible;
 uniform bool gift_wrap = false;
+uniform vec4 gift_colors[8] : source_color;
+varying vec3 unit_metadata;
 uniform vec4 base_color : source_color;
 uniform vec4 profile;
 uniform float cargo_length;
@@ -22,11 +24,14 @@ varying float camera_distance;
 varying float lid;
 void vertex() {
     float height = clamp(INSTANCE_CUSTOM.r, 0.0, 1.0);
-    package_visible = floor(COLOR.r * package_count) < ceil(INSTANCE_CUSTOM.g * package_count - 0.00001) ? 1.0 : 0.0;
-    float level = VERTEX.y * (packaged ? 1.0 : height);
-    VERTEX.x *= mix(profile.z, profile.w, level);
-    VERTEX.y = mix(profile.x, profile.y, level);
-    VERTEX.z *= cargo_length;
+    package_visible = floor(UV2.x * package_count) < max(1.0, ceil(INSTANCE_CUSTOM.g * package_count - 0.00001)) ? 1.0 : 0.0;
+    unit_metadata = vec3(UV2.x, floor(UV2.y), fract(UV2.y) * 8.0);
+    if (!packaged) {
+        float level = VERTEX.y * height;
+        VERTEX.x *= mix(profile.z, profile.w, level);
+        VERTEX.y = mix(profile.x, profile.y, level);
+        VERTEX.z *= cargo_length;
+    }
     camera_distance = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
     lid = step(0.9, NORMAL.y);
     if (!packaged) UV = vec2(VERTEX.x, VERTEX.z) / max(tile_metres, 0.01);
@@ -46,15 +51,25 @@ void fragment() {
         float amount = 1.0 - smoothstep(texture_distance * 0.7, texture_distance, camera_distance);
         color = mix(color, texture(albedo_map, UV).rgb, amount);
     }
-    if (gift_wrap) {
-        vec2 tile = fract(UV);
-        float alternate = mod(floor(UV.x) + floor(UV.y), 2.0);
-        color = mix(vec3(0.55,0.015,0.035),vec3(0.015,0.3,0.07),alternate);
-        float ribbon = max(1.0-smoothstep(0.055,0.075,abs(tile.x-0.5)),1.0-smoothstep(0.055,0.075,abs(tile.y-0.5)));
-        color = mix(color,vec3(0.95,0.68,0.08),ribbon);
+    if (packaged) {
+        int part = int(round(unit_metadata.g));
+        if (gift_wrap) {
+            color = gift_colors[int(round(unit_metadata.b))].rgb;
+            if (part == 1) color = vec3(0.95, 0.68, 0.12);
+            // Subtle repeating stars on wrapping paper; the ribbon is separate geometry.
+            vec2 cell = abs(fract(UV * 7.0) - 0.5);
+            float star = (1.0 - smoothstep(0.025, 0.045, min(cell.x, cell.y)))
+                * (1.0 - smoothstep(0.10, 0.14, max(cell.x, cell.y)));
+            if (part == 0) color = mix(color, vec3(0.95, 0.85, 0.62), star * 0.45);
+        } else {
+            float grain = sin(UV.x * 48.0 + sin(UV.y * 9.0) * 0.65);
+            color *= 0.94 + 0.035 * grain;
+            if (part == 2) color *= 0.48;
+            if (part == 3) color = vec3(0.12, 0.13, 0.12);
+        }
     }
     ALBEDO = color;
-    ROUGHNESS = 0.95;
+    ROUGHNESS = packaged && gift_wrap ? 0.56 : 0.95;
     if (has_normal_map && lid > 0.5 && camera_distance < detail_distance) {
         NORMAL_MAP = texture(normal_map, UV).rgb;
         NORMAL_MAP_DEPTH = normal_strength * (1.0 - smoothstep(detail_distance * 0.7, detail_distance, camera_distance));

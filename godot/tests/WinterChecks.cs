@@ -72,10 +72,10 @@ public static class WinterChecks
         previouslyConsumed = IndustrySimulation.Stock(town.Consumed, CargoTypes.GiftsId);
         logistics.Advance(200);
         check(town.Population == blockedPopulation
-            && IndustrySimulation.Stock(town.Inputs, CargoTypes.ConstructionMaterialsId) == 10
+            && IndustrySimulation.Stock(town.Inputs, CargoTypes.ConstructionMaterialsId) == 0
             && IndustrySimulation.Stock(town.Inputs, CargoTypes.GiftsId) == 0
             && IndustrySimulation.Stock(town.Consumed, CargoTypes.GiftsId) == previouslyConsumed + 100,
-            "Blocked housing preserves construction materials while gifts continue to be consumed");
+            "Blocked housing allows construction materials and gifts to be consumed without adding residents");
         check(catalog.Definitions.Where(v=>v.Id.Contains("baggage")).All(v=>v.Cargo!.Accepts(CargoTypes.GiftsId)), "Baggage cars accept gifts");
         var game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Main>();
         game.MenuPresetOverride=0;

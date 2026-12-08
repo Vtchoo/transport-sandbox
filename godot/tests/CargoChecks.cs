@@ -18,13 +18,38 @@ public static class CargoChecks
         var parcelTemplate = parcels.Template;
         using (var arrays = parcelTemplate.SurfaceGetArrays(0))
         {
-            var thresholds = arrays[(int)Mesh.ArrayType.Color].AsColorArray().Select(c=>c.R).Distinct().ToArray();
-            check(thresholds.Length == 50 && thresholds.Count(t=>Math.Floor(t * 50) < 5) == 5,
-                "200 gifts display five rigid parcels out of fifty bottom-up package slots");
+            var thresholds = arrays[(int)Mesh.ArrayType.TexUV2].AsVector2Array().Select(c=>c.X).Distinct().ToArray();
+            check(thresholds.Length == 5 && parcels.UnitCapacity == 5 && parcels.VisibleUnits == 1,
+                "11.5 metres of usable deck fits five 2.2 metre gift units in one row");
+            var points = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            check(points.Max(p => p.Z) - points.Min(p => p.Z) < catalog.Get("flatcar").CargoVisual!.UsableLength
+                && points.Max(p => p.X) - points.Min(p => p.X) < 2.5f,
+                "Gift boxes and their bows stay inside the flatcar's usable deck");
+            check(arrays[(int)Mesh.ArrayType.TexUV2].AsVector2Array().Select(c => c.Y % 1).Distinct().Count() == 5,
+                "Gift units use five stable preset wrapping colors");
         }
         parcels.SetLoad(new(CargoTypes.GiftsId, 800));
         check(ReferenceEquals(parcelTemplate,parcels.Template) && Mathf.IsEqualApprox(parcels.InstanceData.G,.4f),
             "Packaged loads reuse geometry while updating their independent quantity fraction");
+        foreach (int units in Enumerable.Range(1, 5))
+        {
+            parcels.SetLoad(new(CargoTypes.GiftsId, units * 400));
+            check(parcels.VisibleUnits == units, $"Gift fill {units * 20}% shows {units} rigid units");
+            parcels.SetLoad(new(CargoTypes.ConstructionMaterialsId, units * 12));
+            check(parcels.VisibleUnits == units && parcels.UnitCapacity == 5, $"Construction fill {units * 20}% shows {units} wooden crates");
+        }
+        using (var arrays = parcels.Template.SurfaceGetArrays(0))
+        {
+            var points = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var metadataUnits = arrays[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
+            check(points.Max(p => p.Z) - points.Min(p => p.Z) < 11.5f
+                && metadataUnits.All(c => c.Y % 1 == 0)
+                && !((ShaderMaterial)parcels.Template.SurfaceGetMaterial(0)).GetShaderParameter("gift_wrap").AsBool(),
+                "Wooden crates fit the deck and never use gift colors");
+        }
+        var shortDeck = catalog.Get("flatcar").CargoVisual! with { UsableLength = 6.8f };
+        check(new CargoUnitLayout(2.2f, "gift", Array.Empty<string>()).Capacity(shortDeck) == 3,
+            "Cargo unit capacity is calculated from deck and unit lengths rather than fixed at five");
         parcels.SetLoad(null);
         check(parcels.Multimesh.InstanceCount == 0,"Empty packaged loads show no parcels");
         parcels.Free();

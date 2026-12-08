@@ -501,9 +501,11 @@ are not separate simulated systems yet.
 Towns start at 200 residents with no configured population cap. Consumption is
 0.0005 t of construction materials per resident per simulation second; each
 0.5 t consumed funds one additional resident, within real building capacity. There
-is no growth without materials. When no legal new housing plot is available,
-materials remain stored and growth retries later. Christmas gifts are consumed
-independently of construction materials, including when housing growth is blocked.
+is no growth without materials. Consumption continues at the town's population-based
+rate even when no legal housing plot is available. Construction materials used
+while housing is blocked count as upkeep; they do not create unhoused residents
+or bank growth credit. Gifts and other accepted inputs are consumed independently.
+The production tab shows the same per-cargo rates used by the simulation.
 Town catchment uses the individual building locations, so outskirts can connect
 to stations. Town details show population, housing capacity, consumption and storage.
 Roads currently support town layout only; road vehicles and a road-building tool
