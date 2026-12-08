@@ -24,6 +24,7 @@ public partial class WinterWorld : Node3D
 {
     public Main Game = null!;
     public WinterState State = new();
+    public float Daylight { get; private set; } = 1;
     private DirectionalLight3D _sun = null!;
     private WorldEnvironment _environment = null!;
     internal WorldSnowfall Snowfall { get; private set; } = null!;
@@ -118,6 +119,7 @@ public partial class WinterWorld : Node3D
         double angle = (State.Hour - 6) * Math.Tau / 24;
         float altitude = (float)Math.Sin(angle);
         float daylight = Mathf.SmoothStep(-.12f, .35f, altitude);
+        Daylight = daylight;
         var direction = new Vector3((float)Math.Cos(angle), Math.Max(.08f, altitude), -.35f).Normalized();
         _sun.Basis = Basis.LookingAt(-direction, Vector3.Up);
         _sun.ShadowEnabled = Game.GraphicsSettings.Shadows && daylight > .12f;

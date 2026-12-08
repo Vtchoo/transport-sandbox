@@ -614,3 +614,20 @@ preprocessing. Menu snowfall has no floating-origin changes and retains its
 existing emitter. `particle-origin` checks coordinate and lifetime preservation;
 with a real renderer it also compares the very first frame after four positive
 and negative origin changes. `winter` checks the gameplay rebase event wiring.
+
+
+Town night lighting: plot/floor/pane hashes select a stable 42% subset of windows
+with three shared warm/cool emissive materials. No light nodes are created for
+windows. Street furniture is generated on alternating sidewalks twice per 48 m
+street, excluding crossing approach/deck roads, and rendered in four MultiMesh
+batches per town. Lamp emission and lit windows follow the global daylight factor
+in every season. `TownLighting` shares at most eight shadowless spotlights among
+all visible towns and active town viewports. A 64 m spatial grid limits candidate
+queries; selection refreshes every 0.15 s with 15% retention bias. Energy uses a
+smoothstep distance envelope (full within 60 m, zero at 220 m) and temporal fading.
+A pooled light fades to zero before moving to a different lamp. Distant lamp
+lenses remain emissive. World-coordinate bindings update on the origin-change
+event so illumination cannot lag rebased geometry. `town-lights` covers stability,
+batching, the pool bound, fading, daylight and rebasing; `town-lights-render`
+checks actual surface illumination and daylight suppression and captures
+`.godot/town-lights-night.png`.

@@ -19,6 +19,7 @@ public static class TownGeometry
         var root = new Node3D { Name = "town" };
         var layout = town.Town ?? new();
         var boxes = new Dictionary<string, List<Transform3D>>();
+        var litWindows = new Dictionary<string, List<Transform3D>>();
         var roofs = new Dictionary<string, List<Transform3D>>();
         void Part(Dictionary<string, List<Transform3D>> batches, string color, Vector3 size, Vector3 p, float angle = 0)
         {
@@ -78,6 +79,12 @@ public static class TownGeometry
             var p = (home.Position - town.Position).Float(); float angle = home.Direction * Mathf.Pi / 2;
             float height = home.Floors * 3.1f;
             Vector3 Offset(float x, float y, float z) => p + new Basis(Vector3.Up, angle) * new Vector3(x, y, z);
+            void Window(int floor, int pane, Vector3 size, Vector3 position)
+            {
+                string? color = TownIllumination.WindowColor(town.Id, home.Position, floor, pane);
+                if (color == null) Box("65848d", size, position, angle);
+                else Part(litWindows, color, size, position, angle);
+            }
             Box("77796c", new(11.8f, 2, 11.8f), p + new Vector3(0, -.96f, 0));
             Box(home.Kind == TownBuildingKind.Commercial ? "929f9d" : walls[home.Style], new(10, height, 9), Offset(0, height / 2, 0), angle);
             if (home.Kind != TownBuildingKind.House || home.Style == 3)
@@ -89,10 +96,10 @@ public static class TownGeometry
             Box("6e6050", new(1.4f, 2.3f, .15f), Offset(0, 1.15f, 4.55f), angle);
             for (int floor = 0; floor < home.Floors; floor++)
                 foreach (float x in new[] { -3f, 3f }) foreach (float z in new[] { -4.56f, 4.56f })
-                    Box("65848d", new(home.Kind == TownBuildingKind.Commercial ? 2.7f : 1.8f, 1.6f, .1f), Offset(x, 1.9f + floor * 3.1f, z), angle);
+                    Window(floor, (x > 0 ? 1 : 0) + (z > 0 ? 2 : 0), new(home.Kind == TownBuildingKind.Commercial ? 2.7f : 1.8f, 1.6f, .1f), Offset(x, 1.9f + floor * 3.1f, z));
             if (home.Kind is TownBuildingKind.Shop or TownBuildingKind.MixedUse)
             {
-                Box("527f87", new(7.5f, 2.2f, .2f), Offset(0, 1.4f, 4.65f), angle);
+                Window(0, 4, new(7.5f, 2.2f, .2f), Offset(0, 1.4f, 4.65f));
                 Box(roof[home.Style], new(9, .25f, 1.8f), Offset(0, 2.85f, 5.1f), angle);
                 Box("ddd2a1", new(6, .6f, .22f), Offset(0, 2.9f, 4.7f), angle);
                 Box("c4c8b3", new(.15f, 2.4f, .3f), Offset(0, 1.2f, 4.75f), angle);
@@ -105,17 +112,19 @@ public static class TownGeometry
                 }
             if (home.Kind == TownBuildingKind.House && home.Style % 2 == 0) Box("786c61", new(.8f, 2, .8f), Offset(-2.8f, height + 1.4f, -1.5f), angle);
         }
-        void Batch(Dictionary<string, List<Transform3D>> batches, Mesh mesh, string prefix)
+        void Batch(Dictionary<string, List<Transform3D>> batches, Mesh mesh, string prefix, bool lit = false)
         {
             foreach (var (color, transforms) in batches)
             {
                 var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = transforms.Count };
                 for (int i = 0; i < transforms.Count; i++) mm.SetInstanceTransform(i, transforms[i]);
-                root.AddChild(new MultiMeshInstance3D { Name = prefix + color, Multimesh = mm, MaterialOverride = Material(color) });
+                root.AddChild(new MultiMeshInstance3D { Name = prefix + color, Multimesh = mm, MaterialOverride = lit ? TownIllumination.Material(color) : Material(color) });
             }
         }
         Batch(boxes, new BoxMesh { Size = Vector3.One }, "buildings_");
         Batch(roofs, new PrismMesh { Size = Vector3.One }, "roofs_");
+        Batch(litWindows, new BoxMesh { Size = Vector3.One }, "lit_windows_", true);
+        root.AddChild(new TownStreetLamps(town));
         foreach (var crossing in layout.Crossings) root.AddChild(new TownCrossingVisual(crossing, town.Position));
         return root;
     }

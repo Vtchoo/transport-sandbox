@@ -132,6 +132,13 @@ public partial class TestRunner : Node
                 case "towns":
                     TownChecks.Run(Check, this);
                     break;
+                case "town-lights":
+                    TownLightingChecks.Run(Check, this);
+                    break;
+                case "town-lights-render":
+                    TownLightingChecks.Run(Check, this);
+                    await TownLightingChecks.Capture(Check, this, Frame);
+                    break;
                 case "crossings":
                     LevelCrossingChecks.Run(Check, this);
                     break;
@@ -256,6 +263,7 @@ public partial class TestRunner : Node
                     await RoutingInvalidationChecks.Benchmark(Check);
                     break;
                 case "all":
+                    TownLightingChecks.Run(Check, this);
                     await ParticleOriginChecks.Run(Check, this, Frame);
                     await WaypointDetourChecks.Run(Check, Frame, this);
                     TownChecks.Run(Check, this);

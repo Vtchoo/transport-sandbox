@@ -72,6 +72,13 @@ public partial class IndustryWorld : Node3D
         TrackEditor.EnabledChanged += TrackMode;
         Windows.StackingChanged += ActiveTool;
         RefreshList();
+        AddChild(new TownLighting
+        {
+            Space = Network.Space,
+            Sources = () => _visuals.Values.SelectMany(v => v.GetChildren().OfType<TownStreetLamps>()),
+            Cameras = () => new[] { (Camera3D)Camera }.Concat(_viewCameras.Where(v => DetailViews[v.Key].Viewing).Select(v => v.Value)),
+            Night = () => TownLighting.Darkness((GetTree().GetFirstNodeInGroup("winter_world") as WinterWorld)?.Daylight ?? 1)
+        });
     }
     private TownCrossingPlanner? _crossingPlanner;
     private bool _crossingsDirty = true;
