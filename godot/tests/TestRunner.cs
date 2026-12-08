@@ -52,6 +52,9 @@ public partial class TestRunner : Node
                 case "winter":
                     await WinterChecks.Run(Check, this, Frame);
                     break;
+                case "particle-origin":
+                    await ParticleOriginChecks.Run(Check, this, Frame);
+                    break;
                 case "yard-routing-save":
                     await YardRoutingProbe.Run(this, Frame, _args.GetValueOrDefault("save", "res://.godot/yard-route-repro"));
                     break;
@@ -253,6 +256,7 @@ public partial class TestRunner : Node
                     await RoutingInvalidationChecks.Benchmark(Check);
                     break;
                 case "all":
+                    await ParticleOriginChecks.Run(Check, this, Frame);
                     await WaypointDetourChecks.Run(Check, Frame, this);
                     TownChecks.Run(Check, this);
                     await ProductionChainChecks.Run(Check, Frame, this);

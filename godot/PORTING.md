@@ -597,3 +597,20 @@ according to camera projection, resolution and the viewport's mesh LOD threshold
 No camera-driven mesh rebuilds or additional cargo draw surfaces are needed.
 `cargo-render` checks the native LOD index buffers, actual rendered primitive
 reduction, concurrent near/far viewports and restoration when returning close.
+
+
+Particle origin continuity: smoke billboards use an explicit nearby mesh anchor;
+rebasing translates the already-uploaded mesh immediately along with particle
+simulation and outlet history, including when the camera publishes its origin
+change after the smoke process tick. Snowplow spray stores particle coordinates
+relative to a 128 m anchor and publishes explicit bounds. Origin shifts move that
+anchor and emission source without clearing the pool or changing ages/velocities.
+Gameplay snowfall uses locally simulated CPU particles under stable world anchors.
+A bounded point cloud moves the emission region with the camera while existing
+flakes keep falling independently. On long travel a new nearby anchor starts
+emitting and the old one finishes its 12-second lifetime; at most two retiring
+emitters are retained. Rebasing translates all live anchors without Restart or
+preprocessing. Menu snowfall has no floating-origin changes and retains its
+existing emitter. `particle-origin` checks coordinate and lifetime preservation;
+with a real renderer it also compares the very first frame after four positive
+and negative origin changes. `winter` checks the gameplay rebase event wiring.

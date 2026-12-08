@@ -26,7 +26,7 @@ public partial class WinterWorld : Node3D
     public WinterState State = new();
     private DirectionalLight3D _sun = null!;
     private WorldEnvironment _environment = null!;
-    private CpuParticles3D _snow = null!;
+    internal WorldSnowfall Snowfall { get; private set; } = null!;
     private readonly Dictionary<int, WinterRail> _rails = new();
     private readonly Dictionary<int, SnowPlowParticles> _plows = new();
     private double _refresh;
@@ -71,14 +71,8 @@ public partial class WinterWorld : Node3D
         Game.Camera.Space.Rebased += Rebase;
         _sun = Game.GetChildren().OfType<DirectionalLight3D>().First();
         _environment = Game.GetChildren().OfType<WorldEnvironment>().First();
-        _snow = Particles(1800, 12, .055f);
-        _snow.EmissionShape = CpuParticles3D.EmissionShapeEnum.Box;
-        _snow.EmissionBoxExtents = new(45, 22, 45);
-        _snow.Direction = Vector3.Down;
-        _snow.InitialVelocityMin = 3; _snow.InitialVelocityMax = 5;
-        _snow.Gravity = new(.5f, -1, .25f);
-        _snow.Preprocess = 6;
-        AddChild(_snow);
+        Snowfall = new() { SourcePosition = Game.Camera.Position + Vector3.Up * 15 };
+        AddChild(Snowfall);
         UpdateEnvironment();
     }
     public static ShaderMaterial BulbMaterial() => new() { Shader = GD.Load<Shader>("res://shaders/christmas_lights.gdshader") };
@@ -108,7 +102,7 @@ public partial class WinterWorld : Node3D
             State.Snowfall += (target - State.Snowfall) * (1 - Math.Exp(-dt / 8));
             State.Snow = Math.Clamp(State.Snow + State.Snowfall * dt / 600, 0, 1);
         }
-        _snow.Position = Game.Camera.Position + Vector3.Up * 15;
+        Snowfall.SourcePosition = Game.Camera.Position + Vector3.Up * 15;
         UpdateEnvironment();
         UpdatePlowSources();
         _refresh += dt;
@@ -134,12 +128,12 @@ public partial class WinterWorld : Node3D
         RenderingServer.GlobalShaderParameterSet("winter_snow", State.Enabled ? (float)State.Snow : 0f);
         RenderingServer.GlobalShaderParameterSet("winter_daylight", daylight);
         RenderingServer.GlobalShaderParameterSet("winter_sun", direction);
-        if (IsInstanceValid(_snow))
+        if (IsInstanceValid(Snowfall))
         {
-            _snow.Emitting = State.Enabled && State.Snowfall > .03;
-            _snow.Visible = State.Enabled;
+            Snowfall.Emitting = State.Enabled && State.Snowfall > .03;
+            Snowfall.Visible = State.Enabled;
             int amount = State.Weather == 2 ? 1800 : 650;
-            if (_snow.Amount != amount) _snow.Amount = amount;
+            if (Snowfall.Amount != amount) Snowfall.Amount = amount;
         }
     }
     private void UpdateVehicleLights()
@@ -248,8 +242,8 @@ public partial class WinterWorld : Node3D
     private void Rebase(TrackVector shift)
     {
         for (int i = 0; i < _treeVisuals.Count; i++) _treeVisuals[i].Position = Game.Camera.Space.ToLocal(State.Trees[i]);
-        _snow.Restart();
-        foreach (var plow in _plows.Values) plow.Restart();
+        Snowfall.Rebase(shift.Float());
+        foreach (var plow in _plows.Values) plow.Rebase(shift.Float());
     }
     public override void _ExitTree()
     {

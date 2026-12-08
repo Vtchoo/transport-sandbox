@@ -17,6 +17,9 @@ public partial class SnowPlowParticles : MultiMeshInstance3D
     private readonly RandomNumberGenerator _random = new();
     private int _count;
     private float _pending;
+    internal int ActiveCount => _count;
+    internal Vector3 ParticlePosition(int index) => GlobalPosition + _positions[index];
+    internal float ParticleAge(int index) => _ages[index];
     public override void _Ready()
     {
         Name = "SnowPlow";
@@ -36,6 +39,11 @@ public partial class SnowPlowParticles : MultiMeshInstance3D
     }
     public override void _Process(double delta)
     {
+        // Keep live simulation coordinates near their emitter, independently of the floating origin.
+        var anchor = new Vector3(Mathf.Floor(SourcePosition.X / 128) * 128, 0, Mathf.Floor(SourcePosition.Z / 128) * 128);
+        var offset = GlobalPosition - anchor;
+        for (int i = 0; i < _count; i++) _positions[i] += offset;
+        GlobalPosition = anchor;
         float dt = (float)Math.Clamp(delta,0,.1);
         for (int i = _count - 1; i >= 0; i--)
         {
@@ -57,18 +65,28 @@ public partial class SnowPlowParticles : MultiMeshInstance3D
             {
                 int index = _count++;
                 float sideways = _random.RandfRange(2,6) * (_random.Randf()<.5 ? -1 : 1);
-                _positions[index] = SourcePosition + Forward.Cross(Vector3.Up).Normalized() * _random.RandfRange(-.6f,.6f);
+                _positions[index] = SourcePosition - anchor + Forward.Cross(Vector3.Up).Normalized() * _random.RandfRange(-.6f,.6f);
                 _velocities[index] = LaunchVelocity(Forward,TrainSpeed * _random.RandfRange(1,1.5f),sideways,_random.RandfRange(2,5));
                 _ages[index]=0; _sizes[index]=_random.RandfRange(.7f,1.4f);
             }
         }
         else _pending=0;
+        var low = new Vector3(float.PositiveInfinity, float.PositiveInfinity, float.PositiveInfinity);
+        var high = new Vector3(float.NegativeInfinity, float.NegativeInfinity, float.NegativeInfinity);
         for (int i=0; i<_count; i++)
         {
             float size = _sizes[i] * Math.Min(1,(Lifetime-_ages[i])/.15f);
             Multimesh.SetInstanceTransform(i,new(Basis.Identity.Scaled(Vector3.One*size),_positions[i]));
+            var radius = Vector3.One * (.1f * size);
+            low = low.Min(_positions[i] - radius); high = high.Max(_positions[i] + radius);
         }
+        if (_count > 0) CustomAabb = Multimesh.CustomAabb = new(low, high - low);
         Multimesh.VisibleInstanceCount=_count;
+    }
+    public void Rebase(Vector3 shift)
+    {
+        SourcePosition -= shift;
+        GlobalPosition -= shift;
     }
     public void Restart() { _count=0; _pending=0; if (Multimesh!=null) Multimesh.VisibleInstanceCount=0; }
     public override void _ExitTree() { Multimesh?.Dispose(); _random.Dispose(); }

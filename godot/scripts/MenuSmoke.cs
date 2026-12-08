@@ -29,6 +29,8 @@ public partial class MenuSmoke : Node3D
     private uint _sequence = 1;
     public void Rebase(Vector3 shift)
     {
+        // Keep the already-uploaded mesh correct even if the camera rebases after our process tick.
+        if (IsInstanceValid(_visual)) _visual.GlobalPosition -= shift;
         foreach (var particle in Particles) particle.Position -= shift;
         for (int i = 0; i < _positions.Count; i++) _positions[i] -= shift;
         for (int i = 0; i < Outlets.Count; i++) Outlets[i] = Outlets[i] with { Position = Outlets[i].Position - shift };
@@ -126,6 +128,8 @@ public partial class MenuSmoke : Node3D
             return;
         }
         _visual.Show();
+        var point = Particles[0].Position;
+        var anchor = new Vector3(Mathf.Floor(point.X / 128) * 128, 0, Mathf.Floor(point.Z / 128) * 128);
         var vertices = new Vector3[Particles.Count * 4];
         var uvs = new Vector2[vertices.Length];
         var appearances = new Vector2[vertices.Length];
@@ -144,7 +148,7 @@ public partial class MenuSmoke : Node3D
             for (int c = 0; c < 4; c++)
             {
                 var corner = corners[c];
-                vertices[start + c] = p.Position + Camera.GlobalBasis.X * corner.X * (float)size + Camera.GlobalBasis.Y * corner.Y * (float)size;
+                vertices[start + c] = p.Position - anchor + Camera.GlobalBasis.X * corner.X * (float)size + Camera.GlobalBasis.Y * corner.Y * (float)size;
                 uvs[start + c] = new(corner.X * 0.5f + 0.5f, -corner.Y * 0.5f + 0.5f);
                 appearances[start + c] = new((float)(p.Phase + p.Age * 0.3), (float)alpha);
                 colors[start + c] = new((float)shade, (float)shade, (float)shade);
@@ -162,5 +166,7 @@ public partial class MenuSmoke : Node3D
         var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         _visual.Mesh = mesh;
+        _visual.CustomAabb = mesh.GetAabb();
+        _visual.GlobalPosition = anchor;
     }
 }

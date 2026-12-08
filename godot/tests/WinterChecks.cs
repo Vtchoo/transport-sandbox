@@ -20,7 +20,13 @@ public static class WinterChecks
         var plume = new SnowPlowParticles { Emitting=true, Forward=Vector3.Forward, TrainSpeed=20 };
         parent.AddChild(plume); plume.SetProcess(false); plume._Process(.1);
         check(plume.Multimesh.VisibleInstanceCount==90,"Dense plowing emits 900 particles per second within a bounded pool");
-        plume.Restart(); check(plume.Multimesh.VisibleInstanceCount==0,"Origin rebasing clears the world-space plow trail");
+        var particlePosition = plume.ParticlePosition(0);
+        float particleAge = plume.ParticleAge(0);
+        plume.Rebase(new(512, 0, -512));
+        check(plume.ActiveCount == 90 && plume.Multimesh.VisibleInstanceCount == 90
+            && plume.ParticlePosition(0).IsEqualApprox(particlePosition - new Vector3(512, 0, -512))
+            && plume.ParticleAge(0) == particleAge,
+            "Origin rebasing preserves live plow particles and their ages");
         plume.QueueFree();
         var forest = Enumerable.Range(0,100).Select(i => new TreeData(i*5,0,0,14,3,(float)((i+.5)*Math.Tau/100),1)).ToArray();
         check(forest.Count(ChristmasDecorations.IsNaturalChristmasTree)==12,
@@ -108,6 +114,14 @@ public static class WinterChecks
         var workshop=IndustryGeometry.Create("santas-factory");workshop.Position=center+new Vector3(65,0,-30);game.AddChild(workshop);
         game.Winter.State.Hour=15;game.Winter.State.DayNight=false;game.Winter.State.Weather=2;
         game.Winter._Process(.2);
+        var snowfallEmitter = game.Winter.Snowfall.Current;
+        var snowAnchor = snowfallEmitter.GlobalPosition;
+        var originBefore = game.Camera.Space.Origin;
+        game.Camera.Space.Rebase(originBefore + new TrackVector(512, 0, 512));
+        check(ReferenceEquals(snowfallEmitter, game.Winter.Snowfall.Current)
+            && snowfallEmitter.GlobalPosition.IsEqualApprox(snowAnchor - new Vector3(512, 0, 512)),
+            "Gameplay origin changes translate the existing snowfall emitter instead of restarting it");
+        game.Camera.Space.Rebase(originBefore);
         var rail=game.TrackRenderer.Holders[edge.Id].GetChildren().OfType<WinterRail>().Single();
         check(!rail.Clear(.5),"A moving train clears the snow underneath its occupied track");
         double beyondNose = .5 + (moving.Length/2 + 2)/300;
