@@ -26,6 +26,7 @@ public sealed class TownLayout
     private int _assignedPopulation = -1, _assignedRevision = -1;
     public void AssignResidents(int population)
     {
+        using var probe = FrameProbe.Measure("town.residents");
         if (_assignedPopulation == population && _assignedRevision == Revision) return;
         int capacity = ResidentialCapacity, remaining = Math.Min(population, capacity);
         if (capacity == 0) return;
@@ -87,18 +88,23 @@ public static class TownGrowth
         }
         height ??= (_, _) => town.Position.Y;
         clear ??= (_, _) => true;
+        var index = new TownLayoutIndex(layout);
         bool Road(TrackVector a, TrackVector b)
         {
             var key = TownPlotKey.Street(a, b);
             if (cache.Contains(key)) return false;
             var blocked = new HashSet<string>();
-            for (int i = 0; i < layout.Roads.Count; i++)
+            foreach (int i in index.Roads(a, 1))
             {
                 var r = layout.Roads[i];
                 if (Distance(r.Points[0], a) < 1 && Distance(r.Points[^1], b) < 1 || Distance(r.Points[0], b) < 1 && Distance(r.Points[^1], a) < 1) blocked.Add(TownPlotCache.Road(i));
             }
-            for (int i = 0; i < layout.Buildings.Count; i++)
-                if (IndustrySimulation.DistanceTo(new[] { a, b }, layout.Buildings[i].Position) < 13) blocked.Add(TownPlotCache.Building(i));
+            var line = new[] { a, b };
+            foreach (int i in index.HomesAlong(a, b, 13))
+                if (IndustrySimulation.DistanceTo(line, layout.Buildings[i].Position) < 13) blocked.Add(TownPlotCache.Building(i));
+            // These obstructions alone prohibit the road (including a level crossing).
+            // Removing/moving them invalidates this rejection through SyncLayout.
+            if (blocked.Count > 0) { cache.Reject(key, TownPlotBounds.Street(a, b), blocked); return false; }
             bool opaqueBlock = false;
             var points = new TrackVector[5];
             for (int i = 0; i <= 4; i++)
@@ -114,10 +120,14 @@ public static class TownGrowth
                 if (!opaqueBlock && crossing != null && blocked.Any(id => id.StartsWith("track:", StringComparison.Ordinal))
                     && blocked.All(id => id == TownPlotCache.Terrain || id.StartsWith("track:", StringComparison.Ordinal))
                     && crossing(a, b) is { } plan)
-                { layout.Roads.AddRange(plan.Roads); layout.Crossings.Add(plan.Crossing); layout.Revision++; return true; }
+                {
+                    foreach (var road in plan.Roads) { index.AddRoad(layout.Roads.Count, road); layout.Roads.Add(road); }
+                    layout.Crossings.Add(plan.Crossing); layout.Revision++; return true;
+                }
                 cache.Reject(key, TownPlotBounds.Street(a, b), blocked); return false;
             }
-            layout.Roads.Add(new(points)); layout.Revision++; return true;
+            var added = new TownRoad(points); index.AddRoad(layout.Roads.Count, added);
+            layout.Roads.Add(added); layout.Revision++; return true;
         }
         if (layout.Roads.Count == 0)
         {
@@ -126,6 +136,7 @@ public static class TownGrowth
         }
         bool Home()
         {
+            using var probe = FrameProbe.Measure("town.search.homes");
             foreach (var road in layout.Roads)
             {
                 var along = (road.Points[^1] - road.Points[0]);
@@ -136,10 +147,11 @@ public static class TownGrowth
                     var key = TownPlotKey.Home(point);
                     if (cache.Contains(key)) continue;
                     var blocked = new HashSet<string>();
-                    for (int i = 0; i < layout.Buildings.Count; i++)
+                    foreach (int i in index.Homes(point, 15.5))
                         if (Distance(layout.Buildings[i].Position, point) < 15.5) blocked.Add(TownPlotCache.Building(i));
-                    for (int i = 0; i < layout.Roads.Count; i++)
+                    foreach (int i in index.Roads(point, 11.5))
                         if (IndustrySimulation.DistanceTo(layout.Roads[i].Points, point) < 11.5) blocked.Add(TownPlotCache.Road(i));
+                    if (blocked.Count > 0) { cache.Reject(key, TownPlotBounds.Around(point, 10), blocked); continue; }
                     bool opaqueBlock = !clear(point, 10);
                     if (blockers != null) blocked.UnionWith(blockers(point, 10));
                     double low = height(point.X, point.Z), high = low;
@@ -154,13 +166,15 @@ public static class TownGrowth
                         0 or 10 => TownBuildingKind.MixedUse, 1 or 9 => TownBuildingKind.Shop,
                         3 => TownBuildingKind.Commercial, 4 or 7 => TownBuildingKind.Apartments, _ => TownBuildingKind.House
                     };
-                    layout.Buildings.Add(Develop(new(new(point.X, high, point.Z), facing, style, Kind: kind), town.Position, population)); layout.Revision++; return true;
+                    var home = Develop(new(new(point.X, high, point.Z), facing, style, Kind: kind), town.Position, population);
+                    index.AddHome(layout.Buildings.Count, home); layout.Buildings.Add(home); layout.Revision++; return true;
                 }
             }
             return false;
         }
         bool Extend()
         {
+            using var probe = FrameProbe.Measure("town.search.streets");
             if (layout.Roads.Count >= Math.Max(32, population / 5)) return false;
             // Prefer the centre first: build compact connected streets, then expand the outskirts.
             var endpoints = layout.Roads.SelectMany(r => new[] { r.Points[0], r.Points[^1] })

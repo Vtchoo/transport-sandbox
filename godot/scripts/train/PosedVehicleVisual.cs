@@ -65,6 +65,14 @@ public partial class PosedVehicleVisual : Node3D
         }
     }
     private readonly Dictionary<string, Node3D> _parts = new();
+    private readonly Dictionary<Node3D, Transform3D> _renderTransforms = new();
+    private Vector3? _appliedCenter;
+    internal Transform3D RenderTransform(Node3D part) => _renderTransforms.TryGetValue(part, out var transform) ? transform : part.GlobalTransform;
+    private void SetPartTransform(Node3D part, Transform3D transform, bool parentMoved)
+    {
+        if (parentMoved || !_renderTransforms.TryGetValue(part, out var prior) || prior != transform) part.GlobalTransform = transform;
+        _renderTransforms[part] = transform;
+    }
     private Node3D Part(string name)
     {
         if (!_parts.TryGetValue(name, out var part))
@@ -74,32 +82,36 @@ public partial class PosedVehicleVisual : Node3D
     public void Apply(VehiclePose pose)
     {
         Pose = pose;
-        Position = pose.Center;
-        ApplyParts(Definition, pose, "");
-        if (Vehicle.CargoFill != null) Vehicle.CargoFill.GlobalTransform = VehicleTilt.BodyTransform(Definition, pose);
+        bool moved = _appliedCenter != pose.Center;
+        if (moved) Position = pose.Center;
+        _appliedCenter = pose.Center;
+        ApplyParts(Definition, pose, "", moved);
+        if (Vehicle.CargoFill != null) SetPartTransform(Vehicle.CargoFill, VehicleTilt.BodyTransform(Definition, pose), moved);
     }
-    private void ApplyParts(VehicleDefinition definition, VehiclePose pose, string prefix)
+    private void ApplyParts(VehicleDefinition definition, VehiclePose pose, string prefix, bool parentMoved)
     {
-        Part(prefix + "body").GlobalTransform = VehicleTilt.BodyTransform(definition, pose);
+        var bodyTransform = VehicleTilt.BodyTransform(definition, pose);
+        var body = Part(prefix + "body");
+        parentMoved |= !_renderTransforms.TryGetValue(body, out var priorBody) || priorBody != bodyTransform;
+        SetPartTransform(body, bodyTransform, parentMoved);
         if (definition.Tilt is { } tilt)
             foreach (var stable in tilt.StabilizedParts)
-                Part(prefix + stable.Node).GlobalTransform = new(pose.Basis, pose.BodyCenter + pose.Basis * stable.Position);
-        Part(prefix + "bogie_0").GlobalTransform = new(TrackRenderer.Frame(pose.FrontDirection), pose.Front);
-        Part(prefix + "bogie_1").GlobalTransform = new(TrackRenderer.Frame(pose.RearDirection), pose.Rear);
+                SetPartTransform(Part(prefix + stable.Node), new(pose.Basis, pose.BodyCenter + pose.Basis * stable.Position), parentMoved);
+        SetPartTransform(Part(prefix + "bogie_0"), new(TrackRenderer.Frame(pose.FrontDirection), pose.Front), parentMoved);
+        SetPartTransform(Part(prefix + "bogie_1"), new(TrackRenderer.Frame(pose.RearDirection), pose.Rear), parentMoved);
         if (definition.FrontConnection.SharedBogie || definition.RearConnection.SharedBogie)
         {
             Part(prefix + "bogie_0").Visible = pose.FrontBogieVisible;
             Part(prefix + "bogie_1").Visible = pose.RearBogieVisible;
         }
-        for (int i = 0; i < pose.Sections.Length; i++) ApplyParts(definition.Sections[i].Definition, pose.Sections[i], $"{prefix}section_{i}_");
+        for (int i = 0; i < pose.Sections.Length; i++) ApplyParts(definition.Sections[i].Definition, pose.Sections[i], $"{prefix}section_{i}_", parentMoved);
         if (pose.ArticulatedParts is { } parts)
         {
-            var body=Part(prefix+"body");
             for(int i=0;i<parts.Length;i++)
             {
                 var part=parts[i];var config=definition.ArticulatedParts[i];
-                var origin=config.Pivot is { } pivot?body.GlobalTransform*pivot:part.Position;
-                Part(part.Node).GlobalTransform=new(TrackRenderer.Frame(part.Direction),origin);
+                var origin=config.Pivot is { } pivot?bodyTransform*pivot:part.Position;
+                SetPartTransform(Part(part.Node), new(TrackRenderer.Frame(part.Direction),origin), parentMoved);
             }
         }
     }
@@ -118,12 +130,14 @@ public partial class PosedVehicleVisual : Node3D
     }
     private AnimationPlayer[]? _runningGear;
     private double _wheelPhase;
+    private double? _renderedWheelTurns;
     private readonly DistanceRunningGear? _distanceGear;
     public double WheelTurns { get; private set; }
     public void AdvanceRunningGear(double distance, bool animate = true)
     {
         WheelTurns += distance / (Math.Tau * Definition.RunningGearWheelRadius);
         if (!animate) return;
+        if (_renderedWheelTurns == WheelTurns) return;
         if (_runningGear == null)
         {
             _runningGear = Vehicle.Model.FindChildren("*", "AnimationPlayer", true, false).Cast<AnimationPlayer>().ToArray();
@@ -137,6 +151,7 @@ public partial class PosedVehicleVisual : Node3D
         _distanceGear?.ApplyDistance(WheelTurns*Math.Tau*Definition.RunningGearWheelRadius);
         foreach (var player in _runningGear)
             if (!string.IsNullOrEmpty(player.AssignedAnimation)) player.Seek(_wheelPhase, true);
+        _renderedWheelTurns = WheelTurns;
     }
     public static VehiclePose Straight(VehicleDefinition definition, Vector3 center, Vector3 direction, int facing = 1)
     {

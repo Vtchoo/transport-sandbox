@@ -131,6 +131,8 @@ public static class CargoChecks
             var instances = new TrainInstances(); parent.AddChild(instances); instances.Sync(new[] { visual, shared });
             check(instances.BatchCount == 4 && ReferenceEquals(shared.Vehicle.CargoFill.Template, fill.Template), "Different payload amounts share one cargo geometry/material batch");
             var cargoBatch = instances.GetChildren().OfType<MultiMeshInstance3D>().Single(n => n.Multimesh.UseCustomData);
+            check(fill.CastShadow == GeometryInstance3D.ShadowCastingSetting.On && cargoBatch.CastShadow == GeometryInstance3D.ShadowCastingSetting.On,
+                "Loaded cargo retains shadow casting in both direct and instanced rendering");
             check(cargoBatch.Multimesh.InstanceCount == 2 && (DisplayServer.GetName() == "headless" ? Mathf.IsEqualApprox(shared.Vehicle.CargoFill.InstanceData.R, halfHeight) : Math.Abs(cargoBatch.Multimesh.GetInstanceCustomData(1).R - halfHeight) < .001f), $"Each instanced hopper carries its independent fill level ({cargoBatch.Multimesh.GetInstanceCustomData(1).R} vs {halfHeight})");
             instances.QueueFree(); shared.QueueFree();
             var meshes = visual.Vehicle.Model.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().ToArray();

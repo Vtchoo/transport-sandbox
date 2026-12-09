@@ -1,0 +1,312 @@
+{
+  "date": "2026-12-08",
+  "saveUtc": "2026-12-09T00:16:16.7811361Z",
+  "method": "45-second replay following Train 35 through the construction-materials factory corridor, from the same read-only cities-test snapshot. 1920x1061, RX 6600, Godot 4.7.2 .NET GL Compatibility, uncapped/VSync off, train viewport open, live saved weather, audio muted and autosave off.",
+  "changes": [
+    "Exact opaque rail, ballast and platform geometry merged by material role, 256 m world cell and camera layer. Existing sleepers, snow masks, picking/editing and previews remain independent.",
+    "Track changes rebuild affected cells; origin shifts move batch roots without regenerating geometry. Main/remote visibility still controls per-edge membership.",
+    "Cell rebuilds are limited to two operations and a two-millisecond scheduling budget per frame. One in-progress cell may exceed the budget. Current individual geometry remains visible while its replacement batch waits; no edit is hidden or rendered twice.",
+    "Vehicle body/bogie transforms already computed during pose application are reused for instancing. Redundant native transform writes and unchanged instance-buffer uploads are skipped. Wheel animations are not re-sought when wheel distance has not changed."
+  ],
+  "metrics": {
+    "elapsed": {
+      "before": {
+        "mean": 13.697112686794735,
+        "p95": 18.6236,
+        "p99": 24.1376,
+        "max": 48.8028
+      },
+      "after": {
+        "mean": 11.840840205641943,
+        "p95": 17.5437,
+        "p99": 23.3193,
+        "max": 37.4696
+      },
+      "meanReductionPercent": 13.552290351983508
+    },
+    "render.cpu": {
+      "before": {
+        "mean": 4.528899966961511,
+        "p95": 6.7779998779296875,
+        "p99": 8.597999572753906,
+        "max": 15.684000015258789
+      },
+      "after": {
+        "mean": 3.539720801857069,
+        "p95": 5.638000011444092,
+        "p99": 7.533999919891357,
+        "max": 14.159000396728516
+      },
+      "meanReductionPercent": 21.84148849214025
+    },
+    "render.gpu": {
+      "before": {
+        "mean": 8.410562368237635,
+        "p95": 9.279999732971191,
+        "p99": 11.944000244140625,
+        "max": 23.6299991607666
+      },
+      "after": {
+        "mean": 7.373671762741496,
+        "p95": 8.993000030517578,
+        "p99": 9.85099983215332,
+        "max": 17.43899917602539
+      },
+      "meanReductionPercent": 12.32843370155533
+    },
+    "render.draw_calls": {
+      "before": {
+        "mean": 2894.569380908814,
+        "p95": 3165,
+        "p99": 3311,
+        "max": 3449
+      },
+      "after": {
+        "mean": 2159.5945162140783,
+        "p95": 2398,
+        "p99": 2508,
+        "max": 2614
+      },
+      "meanReductionPercent": 25.39150968507702
+    },
+    "render.primitives": {
+      "before": {
+        "mean": 9108680.981396766,
+        "p95": 11494433,
+        "p99": 13024775,
+        "max": 13535495
+      },
+      "after": {
+        "mean": 9354370.943316637,
+        "p95": 11858426,
+        "p99": 13502994,
+        "max": 14129413
+      },
+      "meanReductionPercent": -2.6973165754916373
+    },
+    "poses.apply": {
+      "before": {
+        "mean": 1.4353639829216214,
+        "p95": 1.9385,
+        "p99": 2.4521,
+        "max": 8.1906
+      },
+      "after": {
+        "mean": 1.310940390192462,
+        "p95": 1.8951,
+        "p99": 2.3269,
+        "max": 5.0678
+      },
+      "meanReductionPercent": 8.668434920312029
+    },
+    "instances.sync": {
+      "before": {
+        "mean": 1.2439627935346138,
+        "p95": 1.5056,
+        "p99": 1.9228,
+        "max": 4.353
+      },
+      "after": {
+        "mean": 0.7256522805167411,
+        "p95": 1.0401,
+        "p99": 1.3128,
+        "max": 4.4361
+      },
+      "meanReductionPercent": 41.666078415829276
+    },
+    "train.update": {
+      "before": {
+        "mean": 4.325419884111011,
+        "p95": 5.8057,
+        "p99": 7.6088,
+        "max": 31.9377
+      },
+      "after": {
+        "mean": 3.4633408120221447,
+        "p95": 5.2572,
+        "p99": 7.4816,
+        "max": 24.104
+      },
+      "meanReductionPercent": 19.930529178349275
+    },
+    "track.render.update": {
+      "before": {
+        "mean": 0.43398996645318594,
+        "p95": 0.5302,
+        "p99": 0.6318,
+        "max": 2.9988
+      },
+      "after": {
+        "mean": 0.5897825467967317,
+        "p95": 0.7959,
+        "p99": 1.1257,
+        "max": 3.6566
+      },
+      "meanReductionPercent": -35.89773782485612
+    }
+  },
+  "averageFps": {
+    "before": 73.00808738794207,
+    "after": 84.45346636157782
+  },
+  "previousOptimizedRepeat": {
+    "elapsed": {
+      "mean": 11.424277226463118,
+      "p95": 16.6414,
+      "p99": 22.3592,
+      "max": 41.073
+    },
+    "render.cpu": {
+      "mean": 3.282677862905061,
+      "p95": 5.455999851226807,
+      "p99": 6.7829999923706055,
+      "max": 11.876999855041504
+    },
+    "render.gpu": {
+      "mean": 7.2282437641202035,
+      "p95": 9.001999855041504,
+      "p99": 9.51200008392334,
+      "max": 17.860000610351562
+    },
+    "render.draw_calls": {
+      "mean": 2155.1386768447837,
+      "p95": 2397,
+      "p99": 2500,
+      "max": 2613
+    },
+    "render.primitives": {
+      "mean": 9356145.887277354,
+      "p95": 11836258,
+      "p99": 13478896,
+      "max": 14129357
+    },
+    "poses.apply": {
+      "mean": 1.2916258778625942,
+      "p95": 1.8619,
+      "p99": 2.2501,
+      "max": 5.0693
+    },
+    "instances.sync": {
+      "mean": 0.7158817557251917,
+      "p95": 0.9689,
+      "p99": 1.2114,
+      "max": 7.5043
+    },
+    "train.update": {
+      "mean": 3.3823631806615735,
+      "p95": 5.0009,
+      "p99": 6.9618,
+      "max": 25.048
+    },
+    "track.render.update": {
+      "mean": 0.594275089058525,
+      "p95": 0.7673,
+      "p99": 1.064,
+      "max": 7.8444
+    }
+  },
+  "frozenSameScene": {
+    "baseline": {
+      "elapsed": {
+        "mean": 4.567117111111113,
+        "p95": 6.1204,
+        "max": 14.4285
+      },
+      "render.cpu": {
+        "mean": 2.361696665551927,
+        "p95": 3.8570001125335693,
+        "max": 12.244000434875488
+      },
+      "render.gpu": {
+        "mean": 4.279193340407478,
+        "p95": 4.683000087738037,
+        "max": 9.444999694824219
+      },
+      "render.draw_calls": {
+        "mean": 2055.3,
+        "p95": 2043,
+        "max": 2453
+      },
+      "render.primitives": {
+        "mean": 9127891.924444444,
+        "p95": 9005035,
+        "max": 13120999
+      }
+    },
+    "unbatchedtracks": {
+      "elapsed": {
+        "mean": 5.621028666666669,
+        "p95": 7.9821,
+        "max": 12.5768
+      },
+      "render.cpu": {
+        "mean": 3.4815166640281676,
+        "p95": 5.616000175476074,
+        "max": 8.805999755859375
+      },
+      "render.gpu": {
+        "mean": 4.886754443380568,
+        "p95": 6.76200008392334,
+        "max": 8.831000328063965
+      },
+      "render.draw_calls": {
+        "mean": 2603.5533333333333,
+        "p95": 2585,
+        "max": 3091
+      },
+      "render.primitives": {
+        "mean": 8836541.395555556,
+        "p95": 8700233,
+        "max": 12433247
+      }
+    },
+    "baseline-repeat": {
+      "elapsed": {
+        "mean": 4.748745666666669,
+        "p95": 7.0945,
+        "max": 16.7573
+      },
+      "render.cpu": {
+        "mean": 2.4983655541472967,
+        "p95": 4.434999942779541,
+        "max": 11.029999732971191
+      },
+      "render.gpu": {
+        "mean": 4.407716665003035,
+        "p95": 5.566999912261963,
+        "max": 11.777000427246094
+      },
+      "render.draw_calls": {
+        "mean": 2055.7555555555555,
+        "p95": 2043,
+        "max": 2453
+      },
+      "render.primitives": {
+        "mean": 9132546.22,
+        "p95": 9004945,
+        "max": 13120731
+      }
+    }
+  },
+  "batchRebuildMs": {
+    "mean": 0.009183680464012618,
+    "p95": 0.0009,
+    "p99": 0.3936,
+    "max": 3.0696
+  },
+  "validation": [
+    "dotnet build passes (pre-existing MenuDiorama nullable warning)",
+    "Native render-batches: exact triangle/position parity, edits, removal, camera interest, origin shifts, deferred upload fallback, stationary/moving instance buffers, remote views and cargo checks",
+    "Native train placement/editing suite passes",
+    "Native TGV import and menu suites pass",
+    "Headless core passes",
+    "Baseline and optimized replay runs exit normally; no live save writes"
+  ],
+  "limits": [
+    "These are short corridor replays, not a second full 19-minute journey.",
+    "Latest repeat improves average frame time about 14%; another optimized repeat improved about 17%. Hardware clocks and live weather affect absolute timings.",
+    "Latest p99 remains 23.3 ms; this does not guarantee a locked 60 FPS. Existing town-growth and origin-shift hitches remain separate work.",
+    "Spatial merging can submit slightly more off-screen triangles because batch bounds are wider."
+  ],
+  "rawDirectory": "godot/.godot/gift-travel-profile"
+}

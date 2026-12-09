@@ -16,6 +16,8 @@ public partial class TrainInstances : Node3D
     {
         public readonly List<Transform3D> Transforms = new();
         public readonly List<Color> Data = new();
+        public readonly List<Transform3D> UploadedTransforms = new();
+        public readonly List<Color> UploadedData = new();
         public readonly MultiMesh Multi = new() { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, UseCustomData = custom };
         public readonly MultiMeshInstance3D Node = new();
         public readonly Aabb MeshBounds = mesh.GetAabb();
@@ -34,6 +36,7 @@ public partial class TrainInstances : Node3D
         _batches.Clear();
     }
     public int BatchCount { get; private set; }
+    internal int BatchUploads { get; private set; }
     private readonly Dictionary<BatchKey, Batch> _batches = new();
     private sealed class Surface
     {
@@ -129,20 +132,20 @@ public partial class TrainInstances : Node3D
                 // Leaf visibility is disabled by instancing itself; only explicit
                 // shared-support ownership should suppress an instance.
                 if (vehicle.Pose is { } pose && (part.Support == 1 && !pose.FrontBogieVisible || part.Support == -1 && !pose.RearBogieVisible)) continue;
-                var world = Space.ToWorld(part.Node.GlobalPosition);
+                var transform = vehicle.RenderTransform(part.Node);
+                var world = Space.ToWorld(transform.Origin);
                 var key = new BatchKey(part.Template, (int)Math.Floor(world.X / 512), (int)Math.Floor(world.Z / 512), vehicle.RenderLayers);
                 var batch = GetBatch(key, part.Mesh, false);
-                var transform = part.Node.GlobalTransform;
                 transform.Origin -= batch.Origin;
                 batch.Transforms.Add(transform);
             }
             if (vehicle.Vehicle.CargoFill is { Load: not null } cargo)
             {
                 cargo.Visible = false;
-                var world = Space.ToWorld(cargo.GlobalPosition);
+                var transform = vehicle.RenderTransform(cargo);
+                var world = Space.ToWorld(transform.Origin);
                 var key = new BatchKey(cargo.BatchKey, (int)Math.Floor(world.X / 512), (int)Math.Floor(world.Z / 512), vehicle.RenderLayers);
                 var batch = GetBatch(key, cargo.Template, true);
-                var transform = cargo.GlobalTransform;
                 transform.Origin -= batch.Origin;
                 batch.Transforms.Add(transform); batch.Data.Add(cargo.InstanceData);
             }
@@ -157,8 +160,11 @@ public partial class TrainInstances : Node3D
             var obsolete = _batches[key]; RemoveChild(obsolete.Node); obsolete.Node.QueueFree(); obsolete.Multi.Dispose(); _batches.Remove(key);
         }
         BatchCount = _batches.Count;
+        BatchUploads = 0;
         foreach (var batch in _batches.Values)
         {
+            if (batch.Transforms.SequenceEqual(batch.UploadedTransforms) && batch.Data.SequenceEqual(batch.UploadedData)) continue;
+            BatchUploads++;
             var multi = batch.Multi;
             if (multi.InstanceCount != batch.Transforms.Count) multi.InstanceCount = batch.Transforms.Count;
             var bounds = batch.Transforms[0] * batch.MeshBounds;
@@ -171,6 +177,8 @@ public partial class TrainInstances : Node3D
             // Automatic MultiMesh bounds can lag buffer updates by one rendered frame.
             // Publish the current bounds for camera and shadow culling, including new cells.
             multi.CustomAabb = bounds;
+            batch.UploadedTransforms.Clear(); batch.UploadedTransforms.AddRange(batch.Transforms);
+            batch.UploadedData.Clear(); batch.UploadedData.AddRange(batch.Data);
         }
     }
     private Batch GetBatch(BatchKey key, ArrayMesh mesh, bool custom)
@@ -178,6 +186,8 @@ public partial class TrainInstances : Node3D
         if (!_batches.TryGetValue(key, out var batch))
         {
             batch = new(mesh, custom); batch.Node.Multimesh = batch.Multi;
+            // Loaded cargo casts shadows too; its existing mesh LODs remain available to shadow passes.
+            batch.Node.CastShadow = GeometryInstance3D.ShadowCastingSetting.On;
             batch.Node.Layers = key.Layers;
             // The batch's axes match world axes even when the owner has a transform.
             batch.Node.TopLevel = true;

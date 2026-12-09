@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-08",
+  "saveUtc": "2026-12-08T20:51:39.1766792Z",
+  "hardware": "AMD Radeon RX 6600, Godot 4.7.2 .NET, GL Compatibility, 1920x1061",
+  "cause": "The largest town (town:-1:2 / Oakhaven) has 17,850 residents and exactly 17,850 housing capacity. The first construction delivery triggers an exhaustive cold-cache search for more homes and streets. This is inside industry production, not factory recipe math. Original home search took 842.8ms and street search 612.5ms. Repeated temporary two-point arrays in the road/building loop account for most of the roughly 66MB street-search allocation.",
+  "fixes": [
+    "Per-search 64m spatial index for existing town buildings/roads; updated on successful additions. Exact original narrow-phase distance rules and candidate traversal order retained.",
+    "A plot blocked by existing town geometry is cached with those sufficient blockers, skipping external and terrain checks until that geometry changes. Existing SyncLayout invalidation releases rejected plots on removal/movement.",
+    "Persistent world-coordinate rail-segment index rebuilt on track changes. Queries use the exact same eight-metre polyline samples and original town-local allowed-track set, with the same strict distance predicate.",
+    "Exact coordinate height memoization during a growth attempt. No terrain approximation, production changes, delayed growth or threaded simulation commits.",
+    "Opt-in timing scopes identify growth, homes, streets, external blockers, terrain sampling, resident assignment and station catchment refresh."
+  ],
+  "directReproduction": {
+    "method": "Load disposable saved world, wait for terrain/clearance warmup, inject one unit of construction materials into the largest town and run the same quarter-second production tick. No travel wait needed.",
+    "before": {
+      "elapsedMs": 1457.4581,
+      "allocatedBytes": 68761896,
+      "probes": {
+        "town.residents": 0.0035999999999999977,
+        "town.residents.allocated.bytes": 2512,
+        "town.residents.calls": 27,
+        "town.obstacles": 0.0197,
+        "town.obstacles.allocated.bytes": 496,
+        "town.obstacles.calls": 1,
+        "town.search.homes": 842.8335,
+        "town.search.homes.allocated.bytes": 2831008,
+        "town.search.homes.calls": 1,
+        "town.search.streets": 612.4686,
+        "town.search.streets.allocated.bytes": 65675944,
+        "town.search.streets.calls": 1,
+        "town.growth": 1457.1821,
+        "town.growth.allocated.bytes": 68746416,
+        "town.growth.calls": 1,
+        "industries.production": 1457.4506,
+        "industries.production.allocated.bytes": 68760688,
+        "industries.production.calls": 1
+      }
+    },
+    "after": {
+      "elapsedMs": 61.7243,
+      "allocatedBytes": 4946752,
+      "probes": {
+        "town.residents": 0.0023,
+        "town.residents.allocated.bytes": 2512,
+        "town.residents.calls": 27,
+        "town.obstacles": 0.0197,
+        "town.obstacles.allocated.bytes": 496,
+        "town.obstacles.calls": 1,
+        "town.external_blockers": 2.460900000000013,
+        "town.external_blockers.allocated.bytes": 188504,
+        "town.external_blockers.calls": 1187,
+        "town.terrain": 26.18929999999994,
+        "town.terrain.allocated.bytes": 281584,
+        "town.terrain.calls": 1880,
+        "town.search.homes": 28.5468,
+        "town.search.homes.allocated.bytes": 2667064,
+        "town.search.homes.calls": 1,
+        "town.search.streets": 31.0944,
+        "town.search.streets.allocated.bytes": 1883720,
+        "town.search.streets.calls": 1,
+        "town.growth": 61.5015,
+        "town.growth.allocated.bytes": 4932352,
+        "town.growth.calls": 1,
+        "industries.production": 61.7211,
+        "industries.production.allocated.bytes": 4946632,
+        "industries.production.calls": 1
+      }
+    },
+    "exactTownStateMatches": true
+  },
+  "fullJourney": {
+    "method": "Sequential uncapped native windows, VSync disabled, copied original save. Train 35 close follow camera and viewport open, live weather/day-night, autosaving disabled. Both completed at Station 10. Traffic and GPU timing can vary, so whole-trip frame statistics are not a controlled FPS guarantee.",
+    "before": {
+      "seconds": 452.3935664,
+      "frames": 66061,
+      "productionTicks": {
+        "ticks": 1804,
+        "meanMs": 0.9357770509977827,
+        "medianMs": 0.13115,
+        "p95Ms": 0.1984,
+        "p99Ms": 0.3702,
+        "maxMs": 1429.1391
+      },
+      "productionPeak": {
+        "industries.production": 1429.1391,
+        "industries.production.allocated.bytes": 68753936,
+        "industries.production.calls": 1,
+        "elapsed": 1436.6598,
+        "allocated.bytes": 69069264,
+        "gc.gen0": 4,
+        "render.gpu": 3.3610000610351562,
+        "journey.seconds": 278.7281645
+      },
+      "frameSummary": {
+        "mean": 6.837703510391946,
+        "p95": 14.8532,
+        "p99": 20.2559,
+        "max": 1436.6598
+      }
+    },
+    "after": {
+      "seconds": 450.3182348,
+      "frames": 64031,
+      "productionTicks": {
+        "ticks": 1801,
+        "meanMs": 0.1828872848417546,
+        "medianMs": 0.1267,
+        "p95Ms": 0.1971,
+        "p99Ms": 0.2675,
+        "maxMs": 70.4222
+      },
+      "productionPeak": {
+        "town.obstacles": 0.045899999999999996,
+        "town.obstacles.allocated.bytes": 496,
+        "town.obstacles.calls": 2,
+        "town.residents": 0.0013000000000000004,
+        "town.residents.allocated.bytes": 2376,
+        "town.residents.calls": 27,
+        "town.external_blockers": 11.575599999999762,
+        "town.external_blockers.allocated.bytes": 188504,
+        "town.external_blockers.calls": 1187,
+        "town.terrain": 25.931399999999968,
+        "town.terrain.allocated.bytes": 281584,
+        "town.terrain.calls": 1880,
+        "town.search.homes": 38.9471,
+        "town.search.homes.allocated.bytes": 2666536,
+        "town.search.homes.calls": 1,
+        "town.search.streets": 29.0865,
+        "town.search.streets.allocated.bytes": 1882600,
+        "town.search.streets.calls": 1,
+        "town.growth": 70.1246,
+        "town.growth.allocated.bytes": 4929368,
+        "town.growth.calls": 1,
+        "industries.production": 70.4222,
+        "industries.production.allocated.bytes": 4943512,
+        "industries.production.calls": 1,
+        "elapsed": 76.1441,
+        "allocated.bytes": 5060560,
+        "gc.gen0": 0,
+        "render.gpu": 3.305999994277954,
+        "journey.seconds": 276.6799625
+      },
+      "frameSummary": {
+        "mean": 7.0219297918195664,
+        "p95": 13.9952,
+        "p99": 18.159,
+        "max": 157.8074
+      }
+    }
+  },
+  "limits": [
+    "The first cold search still exceeded a 16.7ms frame budget (~70ms production in the native trace). This fixes the long stall, not all frame-time spikes.",
+    "Other 105-158ms stalls in the after trace occurred outside industry production and are not diagnosed by this change.",
+    "Transient blocked-plot cache contents differ: already obstructed plots retain sufficient own-geometry blockers without collecting unrelated causes. Saved layouts and gameplay results are unchanged."
+  ],
+  "validation": [
+    "Build passes with the existing MenuDiorama nullable warning.",
+    "town-growth-parity PASS: pre-optimization hashes preserve all streets, buildings, floors and resident assignments in 12 staged flat/sloped/obstructed cases.",
+    "2000 indexed rail queries match full-polyline scans, including negative cells and allowed-track filtering.",
+    "towns, production, crossings and core suites PASS.",
+    "Exact reproduced post-tick saved-town state matches baseline.",
+    "Native full journey PASS and process exited normally."
+  ],
+  "reproduceDirect": [
+    "--headless",
+    "--path godot",
+    "tests/runner.tscn",
+    "--",
+    "--suite=save-performance",
+    "--phase=world-production-repro-indexed",
+    "--save=res://.godot/christmas-render-profile/save",
+    "--output=res://.godot/christmas-render-profile"
+  ],
+  "rawTraces": "Ignored workspace artifacts under godot/.godot/christmas-render-profile: world-production-repro-before.json, world-production-repro-indexed.json, world-journey-production.json.",
+  "safety": "Original live save files were not written; only the disposable workspace save/regions and profile artifacts were used."
+}

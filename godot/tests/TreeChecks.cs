@@ -31,6 +31,12 @@ public static class TreeChecks
             var vertices = arrays[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
             var normals = arrays[(int)Godot.Mesh.ArrayType.Normal].AsVector3Array();
             var indices = arrays[(int)Godot.Mesh.ArrayType.Index].AsInt32Array();
+            using var shadowArrays = mesh.ShadowMesh.SurfaceGetArrays(0);
+            var shadowVertices = shadowArrays[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
+            var shadowIndices = shadowArrays[(int)Godot.Mesh.ArrayType.Index].AsInt32Array();
+            check(shadowVertices.Length < vertices.Length && shadowIndices.Length == indices.Length
+                && indices.Select((value, i) => vertices[value] == shadowVertices[shadowIndices[i]]).All(v => v),
+                "Optimized tree depth mesh preserves every triangle position and winding with fewer vertices");
             check(vertices.Length * 3 == expected.GetArrayLength(), "Tree triangle count matches Three.js");
             double error = 0;
             for (int i = 0; i < vertices.Length; i++)
@@ -81,6 +87,16 @@ public static class TreeChecks
         check(woodland.Batches.All(batch => !batch.Trunk.Visible), "Tree trunks hide at 1100 metres");
         woodland.UpdateLod(849);
         check(woodland.Batches.All(batch => batch.Trunk.Visible && batch.Crown.Multimesh.Mesh == TreeScenery.Crown(batch.Species, false)), "Tree LOD restores when approaching");
+        check(woodland.Batches.All(b => b.ShadowCrown.Visible && b.ShadowCrown.CastShadow == GeometryInstance3D.ShadowCastingSetting.ShadowsOnly
+            && b.Crown.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off), "Distant trees use separate coarse shadow casters without changing their visible crowns");
+        woodland.UpdateLod(900);
+        check(woodland.ShadowCoverage > 0 && woodland.ShadowCoverage < 1, "Tree shadows fade before their cutoff");
+        woodland.UpdateLod(1100);
+        check(woodland.Batches.All(b => !b.ShadowCrown.Visible && b.Crown.Visible), "Distant shadow cutoff preserves visible trees");
+        woodland.UpdateLod(300);
+        check(woodland.Batches.All(b => !b.ShadowCrown.Visible && b.Crown.CastShadow == GeometryInstance3D.ShadowCastingSetting.On
+            && b.Trunk.CastShadow == GeometryInstance3D.ShadowCastingSetting.On), "Approaching restores original detailed tree shadows");
+        woodland.UpdateLod(849);
         int changes = woodland.LodChanges;
         for (int i = 0; i < 100; i++) woodland.UpdateLod(500);
         check(woodland.LodChanges == changes, "Unchanged tree LOD does not repeatedly update rendering resources");
@@ -91,6 +107,7 @@ public static class TreeChecks
                 for (int i = 0; i < batch.TrunkTransforms.Count; i++)
                 {
                     check(batch.Trunk.Multimesh.GetInstanceTransform(i).IsEqualApprox(batch.TrunkTransforms[i]) && batch.Crown.Multimesh.GetInstanceTransform(i).IsEqualApprox(batch.CrownTransforms[i]), "GPU bulk tree buffer preserves original transforms");
+                    check(batch.ShadowCrown.Multimesh.GetInstanceTransform(i).IsEqualApprox(batch.CrownTransforms[i]), "Coarse shadow caster preserves the tree's exact transform");
                     original.SetInstanceColor(0, batch.Colors[i]);
                     check(batch.Crown.Multimesh.GetInstanceColor(i).IsEqualApprox(original.GetInstanceColor(0)), "Bulk tree colors match the original setter after renderer precision conversion");
                 }

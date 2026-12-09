@@ -7,7 +7,9 @@ public partial class GameHUD
 {
     private VBoxContainer _graphicsRoot = null!;
     public OptionButton TreeQuality = null!;
+    public OptionButton FrameRateLimit = null!;
     public CheckBox ShadowsEnabled = null!;
+    public CheckBox VSyncEnabled = null!;
     public HSlider RenderDistance = null!, ShadowDistance = null!, ResolutionScale = null!;
     private GraphicsSettings _graphicsDraft = new();
     private GraphicsSettings? _graphicsPrevious;
@@ -31,11 +33,22 @@ public partial class GameHUD
         _graphicsRoot.AddChild(back);
         back.Pressed += () => { _graphicsRoot.Hide(); _settingsRoot.Show(); SettingsWindow.RefreshFocus(); graphics.GrabFocus(); };
         UiSkin.Label(_graphicsRoot, "Graphics", 18, "e8eddf");
+        UiSkin.Label(_graphicsRoot, "FRAME RATE LIMIT", 9, "c0cbbd");
+        FrameRateLimit = new();
+        foreach (int limit in GraphicsSettings.FrameRateLimits)
+            FrameRateLimit.AddItem(limit == 0 ? "Uncapped" : $"{limit} FPS");
+        UiSkin.Selector(FrameRateLimit);
+        _graphicsRoot.AddChild(FrameRateLimit);
+        FrameRateLimit.ItemSelected += index => _graphicsDraft.FrameRateLimit = GraphicsSettings.FrameRateLimits[(int)index];
+        VSyncEnabled = new() { Text = "Enable VSync", ButtonPressed = _graphicsDraft.VSync,
+            TooltipText = "Synchronize frames with the monitor. When enabled, FPS cannot exceed its refresh rate." };
+        _graphicsRoot.AddChild(VSyncEnabled);
+        VSyncEnabled.Toggled += enabled => _graphicsDraft.VSync = enabled;
         var refreshSliders = new System.Collections.Generic.List<Action>();
         HSlider Slider(string title, double min, double max, double step, double initial, Func<double, string> format, Action<double> apply, Func<double> current)
         {
             var label = UiSkin.Label(_graphicsRoot, format(initial), 12, "e8eddf");
-            var slider = new HSlider { MinValue = min, MaxValue = max, Step = step, Value = initial, TooltipText = title, CustomMinimumSize = new(0, 24) };
+            var slider = new HSlider { Scrollable = false, MinValue = min, MaxValue = max, Step = step, Value = initial, TooltipText = title, CustomMinimumSize = new(0, 24) };
             _graphicsRoot.AddChild(slider);
             refreshSliders.Add(() => { slider.SetValueNoSignal(current()); label.Text = format(current()); });
             slider.ValueChanged += value => { label.Text = format(value); apply(value); };
@@ -72,6 +85,8 @@ public partial class GameHUD
         UiSkin.Label(_graphicsRoot, "Use Apply to preview changes, then confirm within 15 seconds to keep them. Lower tree detail, shadow distance or resolution to improve performance. Terrain streams after resuming.", 12, "b5c3b1").AutowrapMode = TextServer.AutowrapMode.Word;
         _refreshGraphics = () =>
         {
+            FrameRateLimit.Select(Array.IndexOf(GraphicsSettings.FrameRateLimits, _graphicsDraft.FrameRateLimit));
+            VSyncEnabled.SetPressedNoSignal(_graphicsDraft.VSync);
             foreach (var refresh in refreshSliders) refresh();
             TreeQuality.Select(_graphicsDraft.TreeDetail);
             ShadowsEnabled.SetPressedNoSignal(_graphicsDraft.Shadows);

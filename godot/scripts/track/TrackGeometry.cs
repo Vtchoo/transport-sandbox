@@ -140,6 +140,13 @@ public sealed record SleeperBatch(Transform3D[] Transforms, Vector3 Center, int[
         get; private set;
     }
     private static readonly double[] Distances = { 150, 400, 900, 1600 };
+    // Motion smaller than this cannot cross either hysteresis boundary at the current level.
+    public double StableDistance(double distance)
+    {
+        double lower = Level == 0 ? double.NegativeInfinity : Distances[Level - 1] * .9;
+        double upper = Level == 4 ? double.PositiveInfinity : Distances[Level] * 1.1;
+        return Math.Max(0, Math.Min(distance - lower, upper - distance) - .01);
+    }
     public int Update(double distance)
     {
         while (Level < 4 && distance > Distances[Level] * 1.1)

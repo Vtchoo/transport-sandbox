@@ -42,7 +42,7 @@ public partial class CargoVisual : MultiMeshInstance3D
         Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true };
         var p = definition.CargoVisual!;
         CustomAabb = new(new(-p.TopWidth / 2, p.BottomY - .1f, -p.Length / 2), new(p.TopWidth, p.TopY - p.BottomY + .2f, p.Length));
-        CastShadow = ShadowCastingSetting.Off;
+        CastShadow = preview ? ShadowCastingSetting.Off : ShadowCastingSetting.On;
     }
     public bool SetLoad(CargoLoad? load)
     {

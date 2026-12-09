@@ -13,6 +13,9 @@ public sealed class RenderViews
     private Vector3 _eye;
     private float _range;
     private int _revision;
+    // A conservative bound on how much any nearest-eye distance could have changed.
+    public double EyeTravel { get; private set; }
+    public int EyeEpoch { get; private set; }
     private sealed class Remote(Camera3D camera, Func<bool> active, Func<float> radius)
     {
         public readonly Camera3D Camera = camera;
@@ -29,15 +32,19 @@ public sealed class RenderViews
     {
         var eye = _camera.GlobalPosition; float range = _distance();
         bool changed = eye != _eye || range != _range;
+        double travel = eye.DistanceTo(_eye);
         _eye = eye; _range = range;
         foreach (var view in _remote)
         {
             bool enabled = GodotObject.IsInstanceValid(view.Camera) && view.Active();
             var point = enabled ? view.Camera.GlobalPosition : default;
             float radius = enabled ? view.Radius() : 0;
+            if (enabled != view.Enabled) EyeEpoch++;
+            if (enabled && view.Enabled) travel = Math.Max(travel, point.DistanceTo(view.Eye));
             changed |= enabled != view.Enabled || point != view.Eye || radius != view.Range;
             view.Enabled = enabled; view.Eye = point; view.Range = radius;
         }
+        EyeTravel += travel;
         if (changed) _revision++;
         return _revision;
     }
@@ -46,6 +53,12 @@ public sealed class RenderViews
         _remote.RemoveAll(v => !GodotObject.IsInstanceValid(v.Camera));
         view.CullMask = MainLayer | RemoteLayer;
         _remote.Add(new(view, active, radius ?? (() => 100)));
+        EyeEpoch++; _revision++;
+    }
+    public void Query(RenderSpatialIndex index, HashSet<int> candidates)
+    {
+        index.Query(_eye, _range, candidates);
+        foreach (var view in _remote) if (view.Enabled) index.Query(view.Eye, view.Range, candidates);
     }
     private static float DistanceSquared(Aabb bounds, Vector3 point)
         => point.DistanceSquaredTo(point.Clamp(bounds.Position, bounds.End));

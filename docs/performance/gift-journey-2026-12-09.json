@@ -1,0 +1,2611 @@
+{
+  "date": "2026-12-09",
+  "saveUtc": "2026-12-09T00:16:16.7811361Z",
+  "hardware": "AMD Radeon RX 6600; Godot 4.7.2 .NET GL Compatibility; 16 logical processors",
+  "conditions": {
+    "viewport": "1920x1061 (1920x1080 requested)",
+    "uncapped": true,
+    "vsync": false,
+    "graphics": "User preferences: terrain rings 10, standard trees, shadows 1000 m, resolution scale 1, FXAA on, project 4x MSAA",
+    "save": "Read-only copy of cities-test; no live save writes",
+    "train": 35,
+    "destinationStation": 10,
+    "trainWindowOpen": true,
+    "weather": "Live saved weather/day-night",
+    "audio": "Muted",
+    "autosave": false
+  },
+  "journey": {
+    "seconds": 1159.7526614,
+    "frames": 147050,
+    "coverage": "Return empty to station 1, load gifts, complete factory-to-city delivery; stop measurement when servicing station 10",
+    "summary": {
+      "elapsed": {
+        "mean": 7.864718210812742,
+        "p95": 15.7753,
+        "p99": 20.5728,
+        "max": 320.9021
+      },
+      "render.cpu": {
+        "mean": 1.5966701667272734,
+        "p95": 4.488999843597412,
+        "p99": 6.440000057220459,
+        "max": 161.822998046875
+      },
+      "render.gpu": {
+        "mean": 4.68246319627162,
+        "p95": 8.597999572753906,
+        "p99": 9.413999557495117,
+        "max": 26.56399917602539
+      },
+      "render.draw_calls": {
+        "mean": 967.0161577694662,
+        "p95": 2202,
+        "p99": 2920,
+        "max": 3448
+      },
+      "render.primitives": {
+        "mean": 4025607.650139408,
+        "p95": 8763332,
+        "p99": 9997664,
+        "max": 16250482
+      },
+      "terrain": {
+        "mean": 0.22898293981639198,
+        "p95": 0.3371,
+        "p99": 0.9204,
+        "max": 22.0153
+      },
+      "track.render.update": {
+        "mean": 0.2648869513770746,
+        "p95": 0.4779,
+        "p99": 0.5808,
+        "max": 9.9365
+      },
+      "train.update": {
+        "mean": 2.5872147228833926,
+        "p95": 5.6301,
+        "p99": 7.3798,
+        "max": 34.5616
+      },
+      "poses.apply": {
+        "mean": 0.8709514437266201,
+        "p95": 1.9432,
+        "p99": 2.34,
+        "max": 11.1471
+      },
+      "instances.sync": {
+        "mean": 0.7860652539952341,
+        "p95": 1.7052,
+        "p99": 2.1772,
+        "max": 11.812
+      },
+      "substeps": {
+        "mean": 0.8769675980958827,
+        "p95": 2.1395,
+        "p99": 3.2587,
+        "max": 30.285
+      }
+    },
+    "slowestTenSecondWindows": [
+      {
+        "start": 710,
+        "frames": 625,
+        "means": {
+          "terrain.poll-convert": 0.02093776,
+          "trees.pump": 0.0339856,
+          "terrain": 0.38520208,
+          "track.render.update": 0.46454687999999994,
+          "signals.render.update": 0.76131024,
+          "routing.prepare": 0.00220848,
+          "signals.footprints": 0.058957920000000004,
+          "signals.leases": 0.01136208,
+          "signals.update": 0.12713984,
+          "collision.index": 0.041173919999999996,
+          "grade.batch": 0.08377936,
+          "orders.execute": 0.12674687999999998,
+          "signals.limit": 0.06099504000000001,
+          "detours": 0.005854240000000001,
+          "curve.batch": 0.81677488,
+          "collision": 0.08719984,
+          "poses": 0.25644432,
+          "collision.validate": 0.049937600000000006,
+          "collision.update": 0.11458448,
+          "substeps": 1.95185408,
+          "poses.apply": 2.00345824,
+          "instances.sync": 1.84116656,
+          "movement": 5.8152430399999995,
+          "cargo.sync": 0.013517439999999999,
+          "smoke.outlets": 0.0715624,
+          "train.update": 5.90160064,
+          "train.ui": 0.01228992,
+          "industries.update": 0.01864976,
+          "winter.environment": 0.02175088,
+          "winter.update": 0.41304368,
+          "origin.rebase": 0.02414928,
+          "camera.update": 0.06250912,
+          "audio.update": 0.10717391999999999,
+          "elapsed": 15.97757792,
+          "gc.gen0": 0.0256,
+          "render.cpu": 4.477656008529663,
+          "render.gpu": 7.43486240234375,
+          "render.setup": 0.215752,
+          "process.ms": 26.4916272,
+          "physics.ms": 0.031816000000000004,
+          "render.draw_calls": 2000.4352,
+          "render.primitives": 4788642.4272,
+          "scene.nodes": 60763.3616,
+          "track.visibility.checks": 607.7072,
+          "track.sleepers.checks": 26.6336,
+          "journey.seconds": 715.21598011616,
+          "camera.x": 229.09092272949218,
+          "camera.z": 3164.8038649993896,
+          "hour": 22.535134449600328,
+          "train.order": 2.0,
+          "terrain.jobs": 0.2048,
+          "terrain.chunks": 439.9888,
+          "signals.aspects": 0.026903840000000002,
+          "winter.rails": 0.29818175999999996,
+          "winter.vehicle_lights": 0.07943808000000001,
+          "town.obstacles": 0.00228992,
+          "town.residents": 7.392000000000002e-05,
+          "industries.production": 0.00816032,
+          "origin.terrain": 0.0005944,
+          "origin.tracks": 0.00201024,
+          "origin.trains": 0.01645648,
+          "terrain.wanted": 0.00078736,
+          "terrain.wanted.compute_and_apply": 0.0009103999999999999,
+          "terrain.mesh.upload": 0.05913024,
+          "terrain.mount": 0.01315152,
+          "town.external_blockers": 0.0,
+          "town.terrain": 0.0,
+          "town.search.homes": 0.0,
+          "town.search.streets": 0.0,
+          "town.growth": 0.0
+        },
+        "x": 230.5592041015625,
+        "z": 3165.0577545166016,
+        "hour": 22.535857762392826
+      },
+      {
+        "start": 40,
+        "frames": 628,
+        "means": {
+          "terrain.poll-convert": 0.03273694267515924,
+          "trees.pump": 0.033955414012738855,
+          "terrain": 0.42977707006369426,
+          "track.render.update": 0.5021732484076433,
+          "signals.render.update": 0.7687675159235668,
+          "routing.prepare": 0.0024742038216560513,
+          "signals.footprints": 0.06982245222929936,
+          "signals.leases": 0.01116703821656051,
+          "signals.update": 0.13425668789808917,
+          "collision.index": 0.0415452229299363,
+          "grade.batch": 0.09729665605095542,
+          "orders.execute": 0.15206687898089172,
+          "signals.limit": 0.05780175159235669,
+          "detours": 0.003606687898089173,
+          "curve.batch": 0.7185937898089172,
+          "collision": 0.07339585987261148,
+          "poses": 0.25877340764331214,
+          "collision.validate": 0.05762547770700637,
+          "collision.update": 0.1348861464968153,
+          "substeps": 1.9538111464968153,
+          "poses.apply": 1.910107802547771,
+          "instances.sync": 1.3752159235668788,
+          "movement": 5.262826910828026,
+          "cargo.sync": 0.013835828025477708,
+          "smoke.outlets": 0.0615562101910828,
+          "train.update": 5.339667675159236,
+          "train.ui": 0.009079299363057325,
+          "industries.update": 0.019144108280254774,
+          "winter.environment": 0.02395111464968153,
+          "winter.update": 0.47736130573248403,
+          "origin.rebase": 0.02904872611464968,
+          "camera.update": 0.074875,
+          "audio.update": 0.10868200636942676,
+          "elapsed": 15.894558598726116,
+          "gc.gen0": 0.025477707006369428,
+          "render.cpu": 4.6194792974526715,
+          "render.gpu": 8.928920379110203,
+          "render.setup": 0.2660382165605096,
+          "process.ms": 34.26322770700637,
+          "physics.ms": 0.039055732484076434,
+          "render.draw_calls": 2602.046178343949,
+          "render.primitives": 8439870.329617834,
+          "scene.nodes": 59753.017515923566,
+          "track.visibility.checks": 610.2404458598726,
+          "track.sleepers.checks": 41.560509554140125,
+          "journey.seconds": 45.121209716401275,
+          "camera.x": 1131.8110947821551,
+          "camera.z": 5681.137267085397,
+          "hour": 9.134932169926358,
+          "train.order": 0.0,
+          "terrain.jobs": 0.2197452229299363,
+          "terrain.chunks": 439.7563694267516,
+          "signals.aspects": 0.02252292993630573,
+          "winter.rails": 0.3487436305732484,
+          "winter.vehicle_lights": 0.08972929936305733,
+          "town.obstacles": 0.002597452229299363,
+          "town.residents": 8.121019108280258e-05,
+          "industries.production": 0.00881783439490446,
+          "origin.terrain": 0.0005912420382165605,
+          "origin.tracks": 0.0023320063694267515,
+          "origin.trains": 0.020510031847133757,
+          "terrain.wanted": 0.0003711783439490446,
+          "terrain.wanted.compute_and_apply": 0.001515764331210191,
+          "terrain.mesh.upload": 0.08659984076433122,
+          "terrain.mount": 0.019145859872611463,
+          "town.external_blockers": 0.0,
+          "town.terrain": 0.0,
+          "town.search.homes": 0.0,
+          "town.search.streets": 0.0,
+          "town.growth": 0.0
+        },
+        "x": 1129.9824676513672,
+        "z": 5683.146553039551,
+        "hour": 9.133408509068982
+      },
+      {
+        "start": 90,
+        "frames": 639,
+        "means": {
+          "terrain.poll-convert": 0.026446322378716747,
+          "trees.pump": 0.036176369327073556,
+          "terrain": 0.41352644757433493,
+          "track.render.update": 0.45520547730829425,
+          "signals.render.update": 0.7449431924882629,
+          "routing.prepare": 0.001982785602503912,
+          "signals.footprints": 0.054570422535211265,
+          "signals.leases": 0.010230046948356808,
+          "signals.update": 0.10964569640062596,
+          "collision.index": 0.036399530516431924,
+          "grade.batch": 0.0859904538341158,
+          "orders.execute": 0.14363489827856027,
+          "signals.limit": 0.05971017214397496,
+          "detours": 0.020532863849765257,
+          "curve.batch": 0.6981214397496088,
+          "collision": 0.09291267605633804,
+          "poses": 0.28872629107981224,
+          "collision.validate": 0.06268200312989046,
+          "collision.update": 0.12136917057902974,
+          "substeps": 1.936514710485133,
+          "poses.apply": 2.0525458528951486,
+          "instances.sync": 1.6881539906103284,
+          "movement": 5.70614710485133,
+          "cargo.sync": 0.012727543035993738,
+          "smoke.outlets": 0.05877965571205008,
+          "train.update": 5.778825195618153,
+          "train.ui": 0.008449452269170578,
+          "industries.update": 0.01698075117370892,
+          "winter.environment": 0.02008341158059468,
+          "winter.update": 0.4185866979655712,
+          "origin.rebase": 0.049580907668231616,
+          "camera.update": 0.086718779342723,
+          "audio.update": 0.09937214397496089,
+          "elapsed": 15.62600234741784,
+          "gc.gen0": 0.0297339593114241,
+          "render.cpu": 3.690258220514408,
+          "render.gpu": 8.734593101137307,
+          "render.setup": 0.2232488262910798,
+          "process.ms": 28.18119248826291,
+          "physics.ms": 0.027555555555555555,
+          "render.draw_calls": 1940.4303599374023,
+          "render.primitives": 8707168.643192489,
+          "scene.nodes": 60134.042253521126,
+          "track.visibility.checks": 604.9530516431925,
+          "track.sleepers.checks": 38.827856025039125,
+          "journey.seconds": 95.06847447183098,
+          "camera.x": 470.3769120826781,
+          "camera.z": 4578.190291793134,
+          "hour": 10.133865324325896,
+          "train.order": 0.0,
+          "terrain.jobs": 0.36932707355242567,
+          "terrain.chunks": 439.0892018779343,
+          "signals.aspects": 0.020264788732394366,
+          "winter.rails": 0.3056181533646322,
+          "winter.vehicle_lights": 0.07991846635367762,
+          "town.obstacles": 0.0022694835680751174,
+          "town.residents": 7.292644757433491e-05,
+          "industries.production": 0.007971048513302034,
+          "origin.terrain": 0.0012187793427230046,
+          "origin.tracks": 0.004311737089201878,
+          "origin.trains": 0.03506760563380282,
+          "terrain.wanted": 0.0009780907668231612,
+          "terrain.wanted.compute_and_apply": 0.0053821596244131445,
+          "terrain.mesh.upload": 0.08168982785602505,
+          "terrain.mount": 0.02320845070422535,
+          "town.external_blockers": 0.0,
+          "town.terrain": 0.0,
+          "town.search.homes": 0.0,
+          "town.search.streets": 0.0,
+          "town.growth": 0.0
+        },
+        "x": 464.4453430175781,
+        "z": 4575.7093505859375,
+        "hour": 10.13790534335494
+      },
+      {
+        "start": 750,
+        "frames": 640,
+        "means": {
+          "terrain.poll-convert": 0.027479999999999997,
+          "trees.pump": 0.0483715625,
+          "terrain": 0.43503749999999997,
+          "track.render.update": 0.47112640624999996,
+          "signals.render.update": 0.7763876562500001,
+          "routing.prepare": 0.00234859375,
+          "signals.footprints": 0.06884234375,
+          "signals.leases": 0.0103603125,
+          "signals.update": 0.13613453125,
+          "collision.index": 0.04165203125,
+          "grade.batch": 0.09027171875,
+          "orders.execute": 0.17055796875,
+          "signals.limit": 0.06284609375000001,
+          "detours": 0.0037534375000000007,
+          "curve.batch": 0.75382328125,
+          "collision": 0.09988953125000001,
+          "poses": 0.24020562500000003,
+          "collision.validate": 0.047031406250000005,
+          "collision.update": 0.0975371875,
+          "substeps": 1.91522578125,
+          "poses.apply": 1.91537875,
+          "instances.sync": 1.9314870312499999,
+          "movement": 5.7830953125,
+          "cargo.sync": 0.01586296875,
+          "smoke.outlets": 0.09852484375000001,
+          "train.update": 5.8988028125,
+          "train.ui": 0.008356875,
+          "industries.update": 0.018235156250000002,
+          "winter.environment": 0.022493125,
+          "winter.update": 0.3770465625,
+          "origin.rebase": 0.02383921875,
+          "camera.update": 0.06309671875,
+          "audio.update": 0.107453125,
+          "elapsed": 15.592140312500002,
+          "gc.gen0": 0.025,
+          "render.cpu": 4.5170921921730045,
+          "render.gpu": 7.279765614867211,
+          "render.setup": 0.25595625,
+          "process.ms": 25.690892187500005,
+          "physics.ms": 0.027814062499999997,
+          "render.draw_calls": 1863.6765625,
+          "render.primitives": 4559057.3453125,
+          "scene.nodes": 60699.76875,
+          "track.visibility.checks": 603.746875,
+          "track.sleepers.checks": 28.3796875,
+          "journey.seconds": 755.1847207135937,
+          "camera.x": 249.20391976833344,
+          "camera.z": 4219.1349841699,
+          "hour": 23.334528775082347,
+          "train.order": 2.0,
+          "terrain.jobs": 0.21875,
+          "terrain.chunks": 439.8109375,
+          "signals.aspects": 0.021558906250000003,
+          "winter.rails": 0.26044015625,
+          "winter.vehicle_lights": 0.07988765625,
+          "town.obstacles": 0.0023271875000000003,
+          "town.residents": 7.375000000000002e-05,
+          "industries.production": 0.008156875,
+          "origin.terrain": 0.00057078125,
+          "origin.tracks": 0.00193703125,
+          "origin.trains": 0.016421250000000002,
+          "terrain.wanted": 0.00049828125,
+          "terrain.wanted.compute_and_apply": 0.00062140625,
+          "terrain.mesh.upload": 0.084005625,
+          "terrain.mount": 0.01484640625,
+          "town.external_blockers": 0.0,
+          "town.terrain": 0.0,
+          "town.search.homes": 0.0,
+          "town.search.streets": 0.0,
+          "town.growth": 0.0
+        },
+        "x": 243.35104370117188,
+        "z": 4224.3105392456055,
+        "hour": 23.336559767577995
+      },
+      {
+        "start": 730,
+        "frames": 645,
+        "means": {
+          "terrain.poll-convert": 0.02022170542635659,
+          "trees.pump": 0.03440511627906977,
+          "terrain": 0.37900883720930234,
+          "track.render.update": 0.4566128682170543,
+          "signals.render.update": 0.716006976744186,
+          "routing.prepare": 0.00206031007751938,
+          "signals.footprints": 0.052545891472868214,
+          "signals.leases": 0.009468217054263567,
+          "signals.update": 0.11695410852713178,
+          "collision.index": 0.04053286821705426,
+          "grade.batch": 0.0810986046511628,
+          "orders.execute": 0.1253462015503876,
+          "signals.limit": 0.05609209302325582,
+          "detours": 0.006950542635658915,
+          "curve.batch": 0.8101345736434108,
+          "collision": 0.14271488372093022,
+          "poses": 0.2355062015503876,
+          "collision.validate": 0.04856961240310077,
+          "collision.update": 0.11079333333333333,
+          "substeps": 1.9541320930232557,
+          "poses.apply": 1.9189441860465117,
+          "instances.sync": 1.7955827906976745,
+          "movement": 5.6863130232558134,
+          "cargo.sync": 0.013052558139534884,
+          "smoke.outlets": 0.0679613953488372,
+          "train.update": 5.768528837209303,
+          "train.ui": 0.008173488372093023,
+          "industries.update": 0.01798248062015504,
+          "winter.environment": 0.020730387596899224,
+          "winter.update": 0.3996572093023256,
+          "origin.rebase": 0.023677054263565894,
+          "camera.update": 0.06269875968992249,
+          "audio.update": 0.1021753488372093,
+          "elapsed": 15.468463720930234,
+          "gc.gen0": 0.024806201550387597,
+          "render.cpu": 4.22838915706605,
+          "render.gpu": 7.4999302280041595,
+          "render.setup": 0.22177364341085273,
+          "process.ms": 26.267200000000003,
+          "physics.ms": 0.025376744186046508,
+          "render.draw_calls": 1923.7271317829457,
+          "render.primitives": 4799746.823255814,
+          "scene.nodes": 60750.8480620155,
+          "track.visibility.checks": 611.784496124031,
+          "track.sleepers.checks": 25.813953488372093,
+          "journey.seconds": 735.0407932156589,
+          "camera.x": 295.06700496230013,
+          "camera.z": 3680.369582698881,
+          "hour": 22.931657186241008,
+          "train.order": 2.0,
+          "terrain.jobs": 0.19844961240310077,
+          "terrain.chunks": 439.93488372093026,
+          "signals.aspects": 0.01980077519379845,
+          "winter.rails": 0.28797906976744186,
+          "winter.vehicle_lights": 0.07782356589147287,
+          "town.obstacles": 0.0022727131782945735,
+          "town.residents": 7.472868217054266e-05,
+          "industries.production": 0.007950232558139536,
+          "origin.terrain": 0.0005655813953488372,
+          "origin.tracks": 0.0019750387596899227,
+          "origin.trains": 0.01632356589147287,
+          "terrain.wanted": 0.0012589147286821707,
+          "terrain.wanted.compute_and_apply": 0.0013886821705426358,
+          "terrain.mesh.upload": 0.05823209302325581,
+          "terrain.mount": 0.013295348837209302,
+          "town.external_blockers": 0.0,
+          "town.terrain": 0.0,
+          "town.search.homes": 0.0,
+          "town.search.streets": 0.0,
+          "town.growth": 0.0
+        },
+        "x": 296.46978759765625,
+        "z": 3680.300262451172,
+        "hour": 22.931271782392734
+      },
+      {
+        "start": 110,
+        "frames": 647,
+        "means": {
+          "terrain.poll-convert": 0.022007109737248842,
+          "trees.pump": 0.035264451313755794,
+          "terrain": 0.386438485316847,
+          "track.render.update": 0.4446514683153014,
+          "signals.render.update": 0.7104004636785162,
+          "routing.prepare": 0.0019336939721792891,
+          "signals.footprints": 0.05181391035548687,
+          "signals.leases": 0.009901545595054096,
+          "signals.update": 0.10713693972179289,
+          "collision.index": 0.03442163833075734,
+          "grade.batch": 0.08424034003091191,
+          "orders.execute": 0.13263338485316847,
+          "signals.limit": 0.054464296754250394,
+          "detours": 0.00532998454404946,
+          "curve.batch": 0.6653744976816074,
+          "collision": 0.1207081916537867,
+          "poses": 0.29645734157650694,
+          "collision.validate": 0.0520596599690881,
+          "collision.update": 0.11611901081916538,
+          "substeps": 1.8437820710973722,
+          "poses.apply": 2.0008729520865534,
+          "instances.sync": 1.6260023183925811,
+          "movement": 5.4874942812983,
+          "cargo.sync": 0.012221638330757342,
+          "smoke.outlets": 0.06345919629057188,
+          "train.update": 5.564282843894899,
+          "train.ui": 0.007764142194744976,
+          "industries.update": 0.017548995363214838,
+          "winter.environment": 0.019008964451313757,
+          "winter.update": 0.39457851622874807,
+          "origin.rebase": 0.02542117465224111,
+          "camera.update": 0.06114652241112828,
+          "audio.update": 0.10391128284389489,
+          "elapsed": 15.44123508500773,
+          "gc.gen0": 0.027820710973724884,
+          "render.cpu": 3.701918084986243,
+          "render.gpu": 8.701588867252356,
+          "render.setup": 0.24642194744976817,
+          "process.ms": 26.89523029366306,
+          "physics.ms": 0.02795981452859351,
+          "render.draw_calls": 2103.530139103555,
+          "render.primitives": 8180253.007727975,
+          "scene.nodes": 60256.08809891808,
+          "track.visibility.checks": 607.2132921174652,
+          "track.sleepers.checks": 31.930448222565687,
+          "journey.seconds": 114.99981553060277,
+          "camera.x": 223.66663456110535,
+          "camera.z": 4092.195677671403,
+          "hour": 10.532525763078784,
+          "train.order": 0.0,
+          "terrain.jobs": 0.2071097372488408,
+          "terrain.chunks": 439.8578052550232,
+          "signals.aspects": 0.022154559505409583,
+          "winter.rails": 0.28468392581143737,
+          "winter.vehicle_lights": 0.07823106646058732,
+          "town.obstacles": 0.002123338485316847,
+          "town.residents": 7.51159196290572e-05,
+          "industries.production": 0.007893044822256568,
+          "origin.terrain": 0.0005806800618238021,
+          "origin.tracks": 0.002083771251931994,
+          "origin.trains": 0.017995517774343123,
+          "terrain.wanted": 0.0008581143740340031,
+          "terrain.wanted.compute_and_apply": 0.0023879443585780526,
+          "terrain.mesh.upload": 0.07989953632148378,
+          "terrain.mount": 0.013361360123647605,
+          "town.external_blockers": 0.0,
+          "town.terrain": 0.0,
+          "town.search.homes": 0.0,
+          "town.search.streets": 0.0,
+          "town.growth": 0.0
+        },
+        "x": 220.4527587890625,
+        "z": 4096.405097961426,
+        "hour": 10.529834242402725
+      },
+      {
+        "start": 0,
+        "frames": 648,
+        "means": {
+          "terrain.poll-convert": 0.030074228395061728,
+          "trees.pump": 0.021475154320987656,
+          "terrain": 0.4042081790123457,
+          "track.render.update": 0.4880203703703703,
+          "signals.render.update": 0.7118353395061728,
+          "routing.prepare": 0.00262037037037037,
+          "signals.footprints": 0.07722978395061728,
+          "signals.leases": 0.008712808641975309,
+          "signals.update": 0.1383452160493827,
+          "collision.index": 0.04270447530864197,
+          "grade.batch": 0.10093456790123456,
+          "orders.execute": 0.1336331790123457,
+          "signals.limit": 0.06488472222222223,
+          "detours": 0.007222685185185185,
+          "curve.batch": 0.6786765432098766,
+          "collision": 0.02794398148148148,
+          "poses": 0.303604475308642,
+          "collision.validate": 0.0513625,
+          "collision.update": 0.11787530864197532,
+          "substeps": 1.8727382716049383,
+          "poses.apply": 1.447679012345679,
+          "instances.sync": 1.3185199074074074,
+          "movement": 4.662791512345679,
+          "cargo.sync": 0.020334104938271605,
+          "smoke.outlets": 0.0524016975308642,
+          "train.update": 4.736933950617284,
+          "train.ui": 0.008989969135802469,
+          "industries.update": 0.019046141975308642,
+          "winter.environment": 0.025402006172839504,
+          "winter.update": 0.43711481481481484,
+          "origin.rebase": 0.05082391975308641,
+          "camera.update": 0.09182438271604938,
+          "audio.update": 0.09433672839506173,
+          "elapsed": 15.369756327160493,
+          "gc.gen0": 0.024691358024691357,
+          "render.cpu": 5.493978397345837,
+          "render.gpu": 9.420711406219153,
+          "render.setup": 0.21618209876543212,
+          "process.ms": 32.632995370370374,
+          "physics.ms": 0.0352962962962963,
+          "render.draw_calls": 2823.3595679012346,
+          "render.primitives": 9106354.242283951,
+          "scene.nodes": 59412.99074074074,
+          "track.visibility.checks": 583.645061728395,
+          "track.sleepers.checks": 32.5570987654321,
+          "journey.seconds": 4.68825832345679,
+          "camera.x": 1367.4401217331122,
+          "camera.z": 6766.642197835225,
+          "hour": 8.326270855018173,
+          "train.order": 0.0,
+          "terrain.jobs": 0.20987654320987653,
+          "terrain.chunks": 439.79475308641975,
+          "signals.aspects": 0.022316975308641976,
+          "winter.rails": 0.3083037037037037,
+          "winter.vehicle_lights": 0.08858719135802469,
+          "town.obstacles": 0.002713888888888889,
+          "town.residents": 8.256172839506175e-05,
+          "industries.production": 0.009505092592592593,
+          "origin.terrain": 0.001058179012345679,
+          "origin.tracks": 0.004910648148148148,
+          "origin.trains": 0.03472391975308642,
+          "terrain.wanted": 0.003941358024691358,
+          "terrain.wanted.compute_and_apply": 0.0052030864197530865,
+          "terrain.mesh.upload": 0.07819058641975309,
+          "terrain.mount": 0.02796234567901235,
+          "town.external_blockers": 0.0,
+          "town.terrain": 0.0,
+          "town.search.homes": 0.0,
+          "town.search.streets": 0.0,
+          "town.growth": 0.0
+        },
+        "x": 1363.4326782226562,
+        "z": 6766.907684326172,
+        "hour": 8.327453873513212
+      },
+      {
+        "start": 100,
+        "frames": 652,
+        "means": {
+          "terrain.poll-convert": 0.00811042944785276,
+          "trees.pump": 0.021648159509202455,
+          "terrain": 0.259411963190184,
+          "track.render.update": 0.4420863496932515,
+          "signals.render.update": 0.7192858895705522,
+          "routing.prepare": 0.0018449386503067485,
+          "signals.footprints": 0.04894386503067485,
+          "signals.leases": 0.010042484662576687,
+          "signals.update": 0.10366687116564417,
+          "collision.index": 0.03640046012269939,
+          "grade.batch": 0.07991855828220859,
+          "orders.execute": 0.13958021472392637,
+          "signals.limit": 0.05388420245398774,
+          "detours": 0.003173159509202454,
+          "curve.batch": 0.6881779141104295,
+          "collision": 0.10466303680981597,
+          "poses": 0.28859969325153373,
+          "collision.validate": 0.053022392638036805,
+          "collision.update": 0.11712852760736196,
+          "substeps": 1.8157780674846626,
+          "poses.apply": 1.9803211656441717,
+          "instances.sync": 1.6478108895705519,
+          "movement": 5.4607970858895705,
+          "cargo.sync": 0.012446472392638037,
+          "smoke.outlets": 0.06313895705521473,
+          "train.update": 5.537448006134969,
+          "train.ui": 0.00777377300613497,
+          "industries.update": 0.03604769938650307,
+          "winter.environment": 0.019242944785276075,
+          "winter.update": 0.39002699386503065,
+          "origin.rebase": 0.000947239263803681,
+          "camera.update": 0.03833926380368098,
+          "audio.update": 0.09855429447852761,
+          "elapsed": 15.302815490797546,
+          "gc.gen0": 0.019938650306748466,
+          "render.cpu": 3.799978525726342,
+          "render.gpu": 8.738052137058936,
+          "render.setup": 0.23695705521472393,
+          "process.ms": 25.61908282208589,
+          "physics.ms": 0.032530674846625765,
+          "render.draw_calls": 2173.170245398773,
+          "render.primitives": 8073550.791411043,
+          "scene.nodes": 60184.19938650307,
+          "track.visibility.checks": 603.0061349693251,
+          "track.sleepers.checks": 27.670245398773005,
+          "journey.seconds": 105.01554174570553,
+          "camera.x": 318.0134578775043,
+          "camera.z": 4348.179016815373,
+          "hour": 10.332819470218041,
+          "train.order": 0.0,
+          "terrain.jobs": 0.0,
+          "terrain.chunks": 441.0,
+          "signals.aspects": 0.019091871165644172,
+          "winter.rails": 0.2784768404907976,
+          "winter.vehicle_lights": 0.07962469325153375,
+          "town.obstacles": 0.0020900306748466257,
+          "town.residents": 7.285276073619634e-05,
+          "industries.production": 0.007484969325153375,
+          "origin.terrain": 0.0,
+          "origin.tracks": 0.0,
+          "origin.trains": 0.0,
+          "terrain.wanted": 0.0,
+          "terrain.wanted.compute_and_apply": 0.0,
+          "terrain.mesh.upload": 0.0,
+          "terrain.mount": 0.0,
+          "town.external_blockers": 0.0,
+          "town.terrain": 0.0,
+          "town.search.homes": 0.0,
+          "town.search.streets": 0.0,
+          "town.growth": 0.0
+        },
+        "x": 317.92529296875,
+        "z": 4348.024566650391,
+        "hour": 10.33292279028148
+      }
+    ]
+  },
+  "diagnosis": [
+    "Sustained slow corridor reaches 15.98 ms per frame (~63 FPS over the worst 10-second window); open sections run around 4-6 ms. Both renderer work and train visual updates contribute.",
+    "Worst sustained section: train update 5.90 ms, of which pose application 2.00 ms and instance synchronization 1.84 ms; fixed simulation substeps 1.95 ms. Rendering CPU 4.48 ms and GPU 7.43 ms. Nested timings and CPU/GPU overlap must not be summed.",
+    "Terrain averages 0.385 ms in that section. This does not support terrain generation as the primary sustained bottleneck.",
+    "Frozen corridor: roughly 2610 draw calls, falling to 737 with tracks hidden. Existing sleeper LOD is active and sleepers already do not cast shadows. Hiding sleepers yields only a small saving; rail rendering/track shadow submission are larger targets.",
+    "Cold town growth causes a separate ~67 ms CPU spike (~82 ms total frame). An origin shift takes ~32 ms in one frame. GC-related frames reach ~49-63 ms.",
+    "Largest wall-clock outliers (up to 321 ms near the city) are not explained by measured C# scopes. Shader cache write errors occur nearby in the log, but their causal contribution is not established. Native renderer/driver/shader compilation and scheduling need separate tracing.",
+    "Production tick calculations, pathfinding and terrain streaming are not the main sustained cause in the sampled slow corridor."
+  ],
+  "frozenRailComparisons": {
+    "nosleepers": {
+      "baseline": {
+        "elapsed": 6.056611000000001,
+        "render.cpu": 4.020392507314682,
+        "render.gpu": 5.190325000286102,
+        "render.draw_calls": 2610.48,
+        "render.primitives": 8660273.493333332
+      },
+      "isolated": {
+        "elapsed": 5.647197333333341,
+        "render.cpu": 3.690890000661214,
+        "render.gpu": 4.979308335781098,
+        "render.draw_calls": 2536.48,
+        "render.primitives": 8628809.78
+      },
+      "frameSavingMs": 0.40941366666666035,
+      "gpuSavingMs": 0.21101666450500467
+    },
+    "notrackshadows": {
+      "baseline": {
+        "elapsed": 5.956180666666669,
+        "render.cpu": 3.989688339432081,
+        "render.gpu": 5.1548124972979235,
+        "render.draw_calls": 2610.0533333333333,
+        "render.primitives": 8657146.643333334
+      },
+      "isolated": {
+        "elapsed": 5.208263500000003,
+        "render.cpu": 3.285139993429184,
+        "render.gpu": 4.895458335876465,
+        "render.draw_calls": 1984.39,
+        "render.primitives": 8115973.903333333
+      },
+      "frameSavingMs": 0.7479171666666664,
+      "gpuSavingMs": 0.2593541614214585
+    },
+    "notracks": {
+      "baseline": {
+        "elapsed": 5.8806797500000005,
+        "render.cpu": 3.939484998981158,
+        "render.gpu": 5.100290829737981,
+        "render.draw_calls": 2609.6266666666666,
+        "render.primitives": 8654008.376666667
+      },
+      "isolated": {
+        "elapsed": 3.7583564999999983,
+        "render.cpu": 0.8906016661723455,
+        "render.gpu": 3.6789166712760926,
+        "render.draw_calls": 736.85,
+        "render.primitives": 7270615.343333334
+      },
+      "frameSavingMs": 2.122323250000002,
+      "gpuSavingMs": 1.4213741584618882
+    }
+  },
+  "corridorIsolation": {
+    "baseline-repeat": {
+      "elapsed": {
+        "mean": 6.216625277777779,
+        "p95": 10.4675,
+        "max": 17.5684
+      },
+      "render.cpu": {
+        "mean": 4.4440388898054755,
+        "p95": 8.467000007629395,
+        "max": 15.123000144958496
+      },
+      "render.gpu": {
+        "mean": 5.406011112531027,
+        "p95": 8.930000305175781,
+        "max": 15.093999862670898
+      },
+      "render.draw_calls": {
+        "mean": 2617.2916666666665,
+        "p95": 2596,
+        "max": 3107
+      },
+      "render.primitives": {
+        "mean": 8657952.616666667,
+        "p95": 8503263,
+        "max": 12222369
+      }
+    },
+    "baseline": {
+      "elapsed": {
+        "mean": 7.638520833333339,
+        "p95": 15.3934,
+        "max": 28.8224
+      },
+      "render.cpu": {
+        "mean": 5.4990138928095496,
+        "p95": 11.505000114440918,
+        "max": 24.219999313354492
+      },
+      "render.gpu": {
+        "mean": 6.421713876724243,
+        "p95": 11.335000038146973,
+        "max": 23.163000106811523
+      },
+      "render.draw_calls": {
+        "mean": 2621.55,
+        "p95": 3107,
+        "max": 3107
+      },
+      "render.primitives": {
+        "mean": 8688322.016666668,
+        "p95": 12218425,
+        "max": 12222249
+      }
+    },
+    "nobulbs": {
+      "elapsed": {
+        "mean": 5.867339166666663,
+        "p95": 8.9889,
+        "max": 14.9102
+      },
+      "render.cpu": {
+        "mean": 4.092530559168922,
+        "p95": 7.142000198364258,
+        "max": 9.904000282287598
+      },
+      "render.gpu": {
+        "mean": 5.092908334732056,
+        "p95": 7.392000198364258,
+        "max": 9.802000045776367
+      },
+      "render.draw_calls": {
+        "mean": 2601.7555555555555,
+        "p95": 2582,
+        "max": 3090
+      },
+      "render.primitives": {
+        "mean": 8636062.144444445,
+        "p95": 8491945,
+        "max": 12209525
+      }
+    },
+    "noplows": {
+      "elapsed": {
+        "mean": 5.6116972222222214,
+        "p95": 8.192,
+        "max": 10.893
+      },
+      "render.cpu": {
+        "mean": 3.8427472286754183,
+        "p95": 6.130000114440918,
+        "max": 9.128000259399414
+      },
+      "render.gpu": {
+        "mean": 4.895050002468957,
+        "p95": 6.789999961853027,
+        "max": 8.994000434875488
+      },
+      "render.draw_calls": {
+        "mean": 2612.4166666666665,
+        "p95": 2594,
+        "max": 3104
+      },
+      "render.primitives": {
+        "mean": 8616726.955555556,
+        "p95": 8482795,
+        "max": 12191817
+      }
+    },
+    "norailsnow": {
+      "elapsed": {
+        "mean": 5.334193055555559,
+        "p95": 7.7852,
+        "max": 12.0638
+      },
+      "render.cpu": {
+        "mean": 3.624986104832755,
+        "p95": 6.235000133514404,
+        "max": 9.949999809265137
+      },
+      "render.gpu": {
+        "mean": 4.859605560037825,
+        "p95": 6.861999988555908,
+        "max": 11.17199993133545
+      },
+      "render.draw_calls": {
+        "mean": 2536.766666666667,
+        "p95": 2519,
+        "max": 3011
+      },
+      "render.primitives": {
+        "mean": 8629286.394444445,
+        "p95": 8495559,
+        "max": 12211969
+      }
+    },
+    "noshadows": {
+      "elapsed": {
+        "mean": 4.668696388888887,
+        "p95": 6.5924,
+        "max": 14.1508
+      },
+      "render.cpu": {
+        "mean": 2.7362888872623445,
+        "p95": 4.703999996185303,
+        "max": 11.781999588012695
+      },
+      "render.gpu": {
+        "mean": 4.3587694433000355,
+        "p95": 5.651000022888184,
+        "max": 9.095999717712402
+      },
+      "render.draw_calls": {
+        "mean": 1755.9277777777777,
+        "p95": 1750,
+        "max": 1944
+      },
+      "render.primitives": {
+        "mean": 4155262.55,
+        "p95": 4126743,
+        "max": 5065027
+      }
+    },
+    "nosmoke": {
+      "elapsed": {
+        "mean": 5.8178505555555535,
+        "p95": 9.5545,
+        "max": 13.0193
+      },
+      "render.cpu": {
+        "mean": 4.0724805580245125,
+        "p95": 7.765999794006348,
+        "max": 11.053999900817871
+      },
+      "render.gpu": {
+        "mean": 4.995149985949198,
+        "p95": 7.591000080108643,
+        "max": 10.074000358581543
+      },
+      "render.draw_calls": {
+        "mean": 2613.4166666666665,
+        "p95": 2595,
+        "max": 3105
+      },
+      "render.primitives": {
+        "mean": 8637090.494444445,
+        "p95": 8502927,
+        "max": 12221889
+      }
+    },
+    "nosnowfall": {
+      "elapsed": {
+        "mean": 5.625528888888893,
+        "p95": 7.6811,
+        "max": 24.1409
+      },
+      "render.cpu": {
+        "mean": 3.8292916655540465,
+        "p95": 5.85699987411499,
+        "max": 10.383999824523926
+      },
+      "render.gpu": {
+        "mean": 4.873625004291535,
+        "p95": 6.321000099182129,
+        "max": 9.241000175476074
+      },
+      "render.draw_calls": {
+        "mean": 2613.4166666666665,
+        "p95": 2595,
+        "max": 3105
+      },
+      "render.primitives": {
+        "mean": 8626543.6,
+        "p95": 8492741,
+        "max": 12201469
+      }
+    },
+    "noterrain": {
+      "elapsed": {
+        "mean": 5.055470833333333,
+        "p95": 7.1742,
+        "max": 9.7193
+      },
+      "render.cpu": {
+        "mean": 3.40189166797532,
+        "p95": 5.317999839782715,
+        "max": 8.170999526977539
+      },
+      "render.gpu": {
+        "mean": 4.247986102104187,
+        "p95": 5.929999828338623,
+        "max": 8.345999717712402
+      },
+      "render.draw_calls": {
+        "mean": 2449.6,
+        "p95": 2433,
+        "max": 2931
+      },
+      "render.primitives": {
+        "mean": 3116855.3333333335,
+        "p95": 3079198,
+        "max": 4242406
+      }
+    },
+    "notown": {
+      "elapsed": {
+        "mean": 6.453441666666669,
+        "p95": 10.433,
+        "max": 14.5237
+      },
+      "render.cpu": {
+        "mean": 4.536813901530372,
+        "p95": 7.910999774932861,
+        "max": 11.744999885559082
+      },
+      "render.gpu": {
+        "mean": 5.5631500032213,
+        "p95": 8.652000427246094,
+        "max": 11.682999610900879
+      },
+      "render.draw_calls": {
+        "mean": 2593.2916666666665,
+        "p95": 2572,
+        "max": 3083
+      },
+      "render.primitives": {
+        "mean": 8656698.194444444,
+        "p95": 8502003,
+        "max": 12221017
+      }
+    },
+    "notracks": {
+      "elapsed": {
+        "mean": 3.769511666666664,
+        "p95": 4.7078,
+        "max": 7.5004
+      },
+      "render.cpu": {
+        "mean": 0.9836388894253307,
+        "p95": 1.7269999980926514,
+        "max": 2.927999973297119
+      },
+      "render.gpu": {
+        "mean": 3.663877780569924,
+        "p95": 3.7869999408721924,
+        "max": 5.119999885559082
+      },
+      "render.draw_calls": {
+        "mean": 736.775,
+        "p95": 731,
+        "max": 962
+      },
+      "render.primitives": {
+        "mean": 7248165.116666666,
+        "p95": 7165887,
+        "max": 10460645
+      }
+    },
+    "notrains": {
+      "elapsed": {
+        "mean": 4.4257825,
+        "p95": 6.642,
+        "max": 8.87
+      },
+      "render.cpu": {
+        "mean": 2.41870555612776,
+        "p95": 4.073999881744385,
+        "max": 5.50600004196167
+      },
+      "render.gpu": {
+        "mean": 4.16784722937478,
+        "p95": 5.52400016784668,
+        "max": 7.250999927520752
+      },
+      "render.draw_calls": {
+        "mean": 2229.961111111111,
+        "p95": 2220,
+        "max": 2546
+      },
+      "render.primitives": {
+        "mean": 8060464.766666667,
+        "p95": 7955833,
+        "max": 11385899
+      }
+    },
+    "notrainviewport": {
+      "elapsed": {
+        "mean": 6.252381944444445,
+        "p95": 10.0939,
+        "max": 17.4669
+      },
+      "render.cpu": {
+        "mean": 4.444625005457136,
+        "p95": 7.8379998207092285,
+        "max": 15.236000061035156
+      },
+      "render.gpu": {
+        "mean": 5.358027791976928,
+        "p95": 8.145999908447266,
+        "max": 13.569000244140625
+      },
+      "render.draw_calls": {
+        "mean": 2596,
+        "p95": 2596,
+        "max": 2596
+      },
+      "render.primitives": {
+        "mean": 8503024.58888889,
+        "p95": 8503113,
+        "max": 8503199
+      }
+    },
+    "notrees": {
+      "elapsed": {
+        "mean": 5.552758055555559,
+        "p95": 8.6138,
+        "max": 13.1634
+      },
+      "render.cpu": {
+        "mean": 3.812772223022249,
+        "p95": 6.754000186920166,
+        "max": 8.645999908447266
+      },
+      "render.gpu": {
+        "mean": 4.682269444730546,
+        "p95": 7.159999847412109,
+        "max": 9.720999717712402
+      },
+      "render.draw_calls": {
+        "mean": 2524.5138888888887,
+        "p95": 2507,
+        "max": 2992
+      },
+      "render.primitives": {
+        "mean": 7477685.911111111,
+        "p95": 7359817,
+        "max": 10651697
+      }
+    }
+  },
+  "cityIsolation": {
+    "baseline-repeat": {
+      "elapsed": {
+        "mean": 3.529987916666667,
+        "p95": 4.4228,
+        "max": 9.4819
+      },
+      "render.cpu": {
+        "mean": 0.964316668609778,
+        "p95": 1.5089999437332153,
+        "max": 1.9570000171661377
+      },
+      "render.gpu": {
+        "mean": 3.4240833391745884,
+        "p95": 3.5490000247955322,
+        "max": 3.8399999141693115
+      },
+      "render.draw_calls": {
+        "mean": 973.8,
+        "p95": 959,
+        "max": 1551
+      },
+      "render.primitives": {
+        "mean": 8124837.75,
+        "p95": 8004490,
+        "max": 12818562
+      }
+    },
+    "baseline": {
+      "elapsed": {
+        "mean": 3.5590424999999994,
+        "p95": 4.4501,
+        "max": 16.6619
+      },
+      "render.cpu": {
+        "mean": 0.9101291641592979,
+        "p95": 1.4129999876022339,
+        "max": 1.7920000553131104
+      },
+      "render.gpu": {
+        "mean": 3.4130833367506663,
+        "p95": 3.5399999618530273,
+        "max": 7.724999904632568
+      },
+      "render.draw_calls": {
+        "mean": 971.3333333333334,
+        "p95": 959,
+        "max": 1551
+      },
+      "render.primitives": {
+        "mean": 8104782.358333333,
+        "p95": 8004494,
+        "max": 12818562
+      }
+    },
+    "legacytrees": {
+      "elapsed": {
+        "mean": 4.817590833333336,
+        "p95": 5.0788,
+        "max": 188.8882
+      },
+      "render.cpu": {
+        "mean": 1.0076458332439264,
+        "p95": 1.5499999523162842,
+        "max": 2.3410000801086426
+      },
+      "render.gpu": {
+        "mean": 3.9527250011761983,
+        "p95": 4.083000183105469,
+        "max": 8.70300006866455
+      },
+      "render.draw_calls": {
+        "mean": 1011.8,
+        "p95": 997,
+        "max": 1589
+      },
+      "render.primitives": {
+        "mean": 9567600.841666667,
+        "p95": 9447254,
+        "max": 14261330
+      }
+    },
+    "nobulbs": {
+      "elapsed": {
+        "mean": 3.5198400000000025,
+        "p95": 4.3139,
+        "max": 6.3503
+      },
+      "render.cpu": {
+        "mean": 0.982545833537976,
+        "p95": 1.5160000324249268,
+        "max": 2.8429999351501465
+      },
+      "render.gpu": {
+        "mean": 3.4234291632970173,
+        "p95": 3.5399999618530273,
+        "max": 3.744999885559082
+      },
+      "render.draw_calls": {
+        "mean": 970.7,
+        "p95": 956,
+        "max": 1544
+      },
+      "render.primitives": {
+        "mean": 8123299.691666666,
+        "p95": 8003002,
+        "max": 12815054
+      }
+    },
+    "noplows": {
+      "elapsed": {
+        "mean": 3.5096391666666658,
+        "p95": 4.2985,
+        "max": 4.8646
+      },
+      "render.cpu": {
+        "mean": 0.9311499978105228,
+        "p95": 1.3799999952316284,
+        "max": 1.9429999589920044
+      },
+      "render.gpu": {
+        "mean": 3.4259083360433578,
+        "p95": 3.5480000972747803,
+        "max": 3.6410000324249268
+      },
+      "render.draw_calls": {
+        "mean": 973.8,
+        "p95": 959,
+        "max": 1551
+      },
+      "render.primitives": {
+        "mean": 8124800.65,
+        "p95": 8004454,
+        "max": 12818502
+      }
+    },
+    "norailsnow": {
+      "elapsed": {
+        "mean": 3.5012237499999994,
+        "p95": 4.2766,
+        "max": 4.7741
+      },
+      "render.cpu": {
+        "mean": 0.8822666654984156,
+        "p95": 1.3730000257492065,
+        "max": 1.8220000267028809
+      },
+      "render.gpu": {
+        "mean": 3.4175583322842917,
+        "p95": 3.5380001068115234,
+        "max": 3.6579999923706055
+      },
+      "render.draw_calls": {
+        "mean": 962.1041666666666,
+        "p95": 950,
+        "max": 1531
+      },
+      "render.primitives": {
+        "mean": 8103878.741666666,
+        "p95": 8003624,
+        "max": 12815996
+      }
+    },
+    "noshadows": {
+      "elapsed": {
+        "mean": 2.194984583333333,
+        "p95": 2.6914,
+        "max": 4.1209
+      },
+      "render.cpu": {
+        "mean": 0.5948666671911875,
+        "p95": 0.9340000152587891,
+        "max": 2.049999952316284
+      },
+      "render.gpu": {
+        "mean": 2.114270830154419,
+        "p95": 2.186000108718872,
+        "max": 2.3989999294281006
+      },
+      "render.draw_calls": {
+        "mean": 425.78333333333336,
+        "p95": 423,
+        "max": 590
+      },
+      "render.primitives": {
+        "mean": 2503948.725,
+        "p95": 2484448,
+        "max": 3654598
+      }
+    },
+    "nosmoke": {
+      "elapsed": {
+        "mean": 3.627317916666667,
+        "p95": 4.715,
+        "max": 16.1559
+      },
+      "render.cpu": {
+        "mean": 1.3815208293497563,
+        "p95": 2.5199999809265137,
+        "max": 13.163999557495117
+      },
+      "render.gpu": {
+        "mean": 3.406654166181882,
+        "p95": 3.5380001068115234,
+        "max": 6.9720001220703125
+      },
+      "render.draw_calls": {
+        "mean": 972.775,
+        "p95": 958,
+        "max": 1549
+      },
+      "render.primitives": {
+        "mean": 8124677.8,
+        "p95": 8004330,
+        "max": 12818242
+      }
+    },
+    "nosnowfall": {
+      "elapsed": {
+        "mean": 3.5639458333333325,
+        "p95": 4.3586,
+        "max": 17.8696
+      },
+      "render.cpu": {
+        "mean": 0.9318583339452744,
+        "p95": 1.437000036239624,
+        "max": 1.7369999885559082
+      },
+      "render.gpu": {
+        "mean": 3.426108327507973,
+        "p95": 3.5160000324249268,
+        "max": 8.03499984741211
+      },
+      "render.draw_calls": {
+        "mean": 972.775,
+        "p95": 958,
+        "max": 1549
+      },
+      "render.primitives": {
+        "mean": 8095312.25,
+        "p95": 7975686,
+        "max": 12760950
+      }
+    },
+    "nostreetlights": {
+      "elapsed": {
+        "mean": 3.523624583333336,
+        "p95": 4.4349,
+        "max": 10.198
+      },
+      "render.cpu": {
+        "mean": 1.036183335383733,
+        "p95": 1.6690000295639038,
+        "max": 4.203000068664551
+      },
+      "render.gpu": {
+        "mean": 3.427525003751119,
+        "p95": 3.561000108718872,
+        "max": 4.574999809265137
+      },
+      "render.draw_calls": {
+        "mean": 971.3333333333334,
+        "p95": 959,
+        "max": 1551
+      },
+      "render.primitives": {
+        "mean": 8104779.908333333,
+        "p95": 8004492,
+        "max": 12818566
+      }
+    },
+    "notown": {
+      "elapsed": {
+        "mean": 3.113477083333332,
+        "p95": 3.796,
+        "max": 4.6699
+      },
+      "render.cpu": {
+        "mean": 0.9277124978601933,
+        "p95": 1.4539999961853027,
+        "max": 1.9759999513626099
+      },
+      "render.gpu": {
+        "mean": 3.0373791694641112,
+        "p95": 3.1600000858306885,
+        "max": 3.3329999446868896
+      },
+      "render.draw_calls": {
+        "mean": 804.2291666666666,
+        "p95": 795,
+        "max": 1238
+      },
+      "render.primitives": {
+        "mean": 6754918.725,
+        "p95": 6682160,
+        "max": 10174730
+      }
+    },
+    "notrains": {
+      "elapsed": {
+        "mean": 3.4855958333333334,
+        "p95": 4.2612,
+        "max": 12.2233
+      },
+      "render.cpu": {
+        "mean": 0.9006208340326946,
+        "p95": 1.3760000467300415,
+        "max": 10.055000305175781
+      },
+      "render.gpu": {
+        "mean": 3.38007916311423,
+        "p95": 3.507999897003174,
+        "max": 5.170000076293945
+      },
+      "render.draw_calls": {
+        "mean": 877.975,
+        "p95": 868,
+        "max": 1267
+      },
+      "render.primitives": {
+        "mean": 8016863.691666666,
+        "p95": 7902182,
+        "max": 12489746
+      }
+    },
+    "notrees": {
+      "elapsed": {
+        "mean": 2.501218333333333,
+        "p95": 3.1391,
+        "max": 3.6862
+      },
+      "render.cpu": {
+        "mean": 0.7689458342889944,
+        "p95": 1.180999994277954,
+        "max": 1.5870000123977661
+      },
+      "render.gpu": {
+        "mean": 2.43169584274292,
+        "p95": 2.562000036239624,
+        "max": 2.75600004196167
+      },
+      "render.draw_calls": {
+        "mean": 877.5166666666667,
+        "p95": 868,
+        "max": 1439
+      },
+      "render.primitives": {
+        "mean": 5924813.566666666,
+        "p95": 5863050,
+        "max": 9569162
+      }
+    }
+  },
+  "probeOverheadControl": {
+    "corridor": {
+      "terrain.poll-convert": {
+        "mean": 0.014000518450747167,
+        "p95": 0.0146,
+        "p99": 0.0867,
+        "max": 2.223
+      },
+      "terrain.poll-convert.allocated.bytes": {
+        "mean": 315.28636779505945,
+        "p95": 248,
+        "p99": 3376,
+        "max": 5080
+      },
+      "terrain.poll-convert.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "trees.pump": {
+        "mean": 0.022706373894480106,
+        "p95": 0.0227,
+        "p99": 0.0366,
+        "max": 7.1127
+      },
+      "trees.pump.allocated.bytes": {
+        "mean": 19292.09637084477,
+        "p95": 20472,
+        "p99": 20472,
+        "max": 25008
+      },
+      "trees.pump.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "terrain": {
+        "mean": 0.2845522720341566,
+        "p95": 0.3152,
+        "p99": 2.186,
+        "max": 8.2311
+      },
+      "terrain.allocated.bytes": {
+        "mean": 20246.670326319,
+        "p95": 21336,
+        "p99": 30800,
+        "max": 86376
+      },
+      "terrain.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "track.render.update": {
+        "mean": 0.43398996645318594,
+        "p95": 0.5302,
+        "p99": 0.6318,
+        "max": 2.9988
+      },
+      "track.render.update.allocated.bytes": {
+        "mean": 185.59316864897835,
+        "p95": 136,
+        "p99": 1816,
+        "max": 32136
+      },
+      "track.render.update.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "signals.render.update": {
+        "mean": 0.6581136627020445,
+        "p95": 0.8505,
+        "p99": 4.3914,
+        "max": 8.2692
+      },
+      "signals.render.update.allocated.bytes": {
+        "mean": 117.08203720646539,
+        "p95": 96,
+        "p99": 608,
+        "max": 3416
+      },
+      "signals.render.update.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "routing.prepare": {
+        "mean": 0.002149008844159809,
+        "p95": 0.0029,
+        "p99": 0.0038,
+        "max": 0.023
+      },
+      "routing.prepare.allocated.bytes": {
+        "mean": 88.26349496797805,
+        "p95": 88,
+        "p99": 88,
+        "max": 432
+      },
+      "routing.prepare.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "signals.footprints": {
+        "mean": 0.05450799024092711,
+        "p95": 0.084,
+        "p99": 0.11320000000000001,
+        "max": 6.4722
+      },
+      "signals.footprints.allocated.bytes": {
+        "mean": 14504.58066483684,
+        "p95": 18504,
+        "p99": 33648,
+        "max": 55008
+      },
+      "signals.footprints.calls": {
+        "mean": 0.8240317169868863,
+        "p95": 1,
+        "p99": 2,
+        "max": 3
+      },
+      "signals.leases": {
+        "mean": 0.008089966453186919,
+        "p95": 0.0135,
+        "p99": 0.019,
+        "max": 0.066
+      },
+      "signals.leases.allocated.bytes": {
+        "mean": 125.25282098200671,
+        "p95": 152,
+        "p99": 304,
+        "max": 456
+      },
+      "signals.leases.calls": {
+        "mean": 0.8240317169868863,
+        "p95": 1,
+        "p99": 2,
+        "max": 3
+      },
+      "signals.update": {
+        "mean": 0.10824083562061591,
+        "p95": 0.334,
+        "p99": 0.4255,
+        "max": 6.5098
+      },
+      "signals.update.allocated.bytes": {
+        "mean": 27967.756023177797,
+        "p95": 135312,
+        "p99": 136832,
+        "max": 162344
+      },
+      "signals.update.calls": {
+        "mean": 0.8240317169868863,
+        "p95": 1,
+        "p99": 2,
+        "max": 3
+      },
+      "collision.index": {
+        "mean": 0.03332961268679481,
+        "p95": 0.0492,
+        "p99": 0.0744,
+        "max": 0.4915
+      },
+      "collision.index.allocated.bytes": {
+        "mean": 1819.6620921012504,
+        "p95": 2200,
+        "p99": 4400,
+        "max": 6600
+      },
+      "collision.index.calls": {
+        "mean": 0.8240317169868863,
+        "p95": 1,
+        "p99": 2,
+        "max": 3
+      },
+      "grade.batch": {
+        "mean": 0.07291146691064344,
+        "p95": 0.1113,
+        "p99": 0.17,
+        "max": 2.398
+      },
+      "grade.batch.allocated.bytes": {
+        "mean": 1566.982616651418,
+        "p95": 1952,
+        "p99": 3712,
+        "max": 5624
+      },
+      "grade.batch.calls": {
+        "mean": 0.8240317169868863,
+        "p95": 1,
+        "p99": 2,
+        "max": 3
+      },
+      "orders.execute": {
+        "mean": 0.10599734675205866,
+        "p95": 0.1659,
+        "p99": 0.2378,
+        "max": 2.8532
+      },
+      "orders.execute.allocated.bytes": {
+        "mean": 50919.71698688625,
+        "p95": 62824,
+        "p99": 122000,
+        "max": 183048
+      },
+      "orders.execute.calls": {
+        "mean": 19.77676120768527,
+        "p95": 24,
+        "p99": 48,
+        "max": 72
+      },
+      "signals.limit": {
+        "mean": 0.04889935956084175,
+        "p95": 0.07610000000000003,
+        "p99": 0.10969999999999996,
+        "max": 2.4202
+      },
+      "signals.limit.allocated.bytes": {
+        "mean": 14971.657212564807,
+        "p95": 20096,
+        "p99": 34128,
+        "max": 91520
+      },
+      "signals.limit.calls": {
+        "mean": 19.81427264409881,
+        "p95": 24,
+        "p99": 48,
+        "max": 72
+      },
+      "detours": {
+        "mean": 0.004579261970112855,
+        "p95": 0.0019000000000000006,
+        "p99": 0.07400000000000001,
+        "max": 3.687800000000001
+      },
+      "detours.allocated.bytes": {
+        "mean": 1576.8124428179324,
+        "p95": 2448,
+        "p99": 14320,
+        "max": 47216
+      },
+      "detours.calls": {
+        "mean": 14.535224153705398,
+        "p95": 18,
+        "p99": 34,
+        "max": 54
+      },
+      "curve.batch": {
+        "mean": 0.5705918267764555,
+        "p95": 0.8778,
+        "p99": 1.2204000000000002,
+        "max": 2.292
+      },
+      "curve.batch.allocated.bytes": {
+        "mean": 1539.5303446172613,
+        "p95": 1952,
+        "p99": 3648,
+        "max": 5664
+      },
+      "curve.batch.calls": {
+        "mean": 0.8240317169868863,
+        "p95": 1,
+        "p99": 2,
+        "max": 3
+      },
+      "collision": {
+        "mean": 0.03869664531869468,
+        "p95": 0.07610000000000001,
+        "p99": 0.09879999999999999,
+        "max": 0.23139999999999994
+      },
+      "collision.allocated.bytes": {
+        "mean": 1423.9268069533393,
+        "p95": 1728,
+        "p99": 3456,
+        "max": 5184
+      },
+      "collision.calls": {
+        "mean": 19.77676120768527,
+        "p95": 24,
+        "p99": 48,
+        "max": 72
+      },
+      "poses": {
+        "mean": 0.26369307715766943,
+        "p95": 0.36829999999999996,
+        "p99": 0.5725,
+        "max": 1.1899999999999997
+      },
+      "poses.allocated.bytes": {
+        "mean": 15603.591338822811,
+        "p95": 20040,
+        "p99": 32368,
+        "max": 60120
+      },
+      "poses.calls": {
+        "mean": 8.59225373589509,
+        "p95": 11,
+        "p99": 18,
+        "max": 33
+      },
+      "collision.validate": {
+        "mean": 0.04965797499237566,
+        "p95": 0.0722,
+        "p99": 0.1012,
+        "max": 0.6529
+      },
+      "collision.validate.allocated.bytes": {
+        "mean": 824.8563586459286,
+        "p95": 1056,
+        "p99": 1728,
+        "max": 3168
+      },
+      "collision.validate.calls": {
+        "mean": 8.59225373589509,
+        "p95": 11,
+        "p99": 18,
+        "max": 33
+      },
+      "collision.update": {
+        "mean": 0.11122933821286955,
+        "p95": 0.16,
+        "p99": 0.22929999999999998,
+        "max": 0.4756999999999999
+      },
+      "collision.update.allocated.bytes": {
+        "mean": 758.2994815492528,
+        "p95": 968,
+        "p99": 1584,
+        "max": 6448
+      },
+      "collision.update.calls": {
+        "mean": 8.59225373589509,
+        "p95": 11,
+        "p99": 18,
+        "max": 33
+      },
+      "substeps": {
+        "mean": 1.561873254040864,
+        "p95": 2.3027,
+        "p99": 4.0893,
+        "max": 28.6524
+      },
+      "substeps.allocated.bytes": {
+        "mean": 151831.73894480025,
+        "p95": 284856,
+        "p99": 342688,
+        "max": 922832
+      },
+      "substeps.calls": {
+        "mean": 0.8240317169868863,
+        "p95": 1,
+        "p99": 2,
+        "max": 3
+      },
+      "poses.apply": {
+        "mean": 1.4353639829216214,
+        "p95": 1.9385,
+        "p99": 2.4521,
+        "max": 8.1906
+      },
+      "poses.apply.allocated.bytes": {
+        "mean": 11942.806953339432,
+        "p95": 13872,
+        "p99": 13872,
+        "max": 15168
+      },
+      "poses.apply.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "instances.sync": {
+        "mean": 1.2439627935346138,
+        "p95": 1.5056,
+        "p99": 1.9228,
+        "max": 4.353
+      },
+      "instances.sync.allocated.bytes": {
+        "mean": 12926.194571515705,
+        "p95": 13560,
+        "p99": 14008,
+        "max": 34168
+      },
+      "instances.sync.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "movement": {
+        "mean": 4.258395699908515,
+        "p95": 5.7031,
+        "p99": 7.544,
+        "max": 31.8859
+      },
+      "movement.allocated.bytes": {
+        "mean": 177903.6462336078,
+        "p95": 310624,
+        "p99": 368104,
+        "max": 947256
+      },
+      "movement.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "cargo.sync": {
+        "mean": 0.014206068923452265,
+        "p95": 0.0229,
+        "p99": 0.0352,
+        "max": 0.0863
+      },
+      "cargo.sync.allocated.bytes": {
+        "mean": 2192,
+        "p95": 2192,
+        "p99": 2192,
+        "max": 2192
+      },
+      "cargo.sync.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "smoke.outlets": {
+        "mean": 0.05084916132967362,
+        "p95": 0.0616,
+        "p99": 0.091,
+        "max": 2.5982
+      },
+      "smoke.outlets.allocated.bytes": {
+        "mean": 28250.676425739555,
+        "p95": 29592,
+        "p99": 29592,
+        "max": 29592
+      },
+      "smoke.outlets.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "train.update": {
+        "mean": 4.325419884111011,
+        "p95": 5.8057,
+        "p99": 7.6088,
+        "max": 31.9377
+      },
+      "train.update.allocated.bytes": {
+        "mean": 208602.32265934735,
+        "p95": 341496,
+        "p99": 398120,
+        "max": 977272
+      },
+      "train.update.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "train.ui": {
+        "mean": 0.007155901189387014,
+        "p95": 0.052,
+        "p99": 0.0613,
+        "max": 0.1262
+      },
+      "train.ui.allocated.bytes": {
+        "mean": 175.1241232082952,
+        "p95": 1000,
+        "p99": 1000,
+        "max": 1000
+      },
+      "train.ui.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "industries.update": {
+        "mean": 0.015403934126257974,
+        "p95": 0.1543,
+        "p99": 0.1746,
+        "max": 0.557
+      },
+      "industries.update.allocated.bytes": {
+        "mean": 1125.0771576700213,
+        "p95": 14576,
+        "p99": 14576,
+        "max": 16784
+      },
+      "industries.update.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "winter.environment": {
+        "mean": 0.020393961573650546,
+        "p95": 0.0264,
+        "p99": 0.0346,
+        "max": 0.1957
+      },
+      "winter.environment.allocated.bytes": {
+        "mean": 480,
+        "p95": 480,
+        "p99": 480,
+        "max": 480
+      },
+      "winter.environment.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "winter.update": {
+        "mean": 0.37225824946630076,
+        "p95": 3.8234,
+        "p99": 4.2443,
+        "max": 7.0917
+      },
+      "winter.update.allocated.bytes": {
+        "mean": 6511.248551387618,
+        "p95": 38168,
+        "p99": 64464,
+        "max": 167392
+      },
+      "winter.update.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "origin.rebase": {
+        "mean": 0.012244007319304645,
+        "p95": 0.0014,
+        "p99": 0.0016,
+        "max": 20.7666
+      },
+      "origin.rebase.allocated.bytes": {
+        "mean": 300.2988716071973,
+        "p95": 80,
+        "p99": 80,
+        "max": 371352
+      },
+      "origin.rebase.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "camera.update": {
+        "mean": 0.04876721561451648,
+        "p95": 0.0479,
+        "p99": 0.0592,
+        "max": 20.8093
+      },
+      "camera.update.allocated.bytes": {
+        "mean": 852.2988716071973,
+        "p95": 632,
+        "p99": 632,
+        "max": 371904
+      },
+      "camera.update.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "audio.update": {
+        "mean": 0.08972055504727065,
+        "p95": 0.1122,
+        "p99": 0.1638,
+        "max": 2.1254
+      },
+      "audio.update.allocated.bytes": {
+        "mean": 2974.7923147301008,
+        "p95": 5760,
+        "p99": 7168,
+        "max": 9128
+      },
+      "audio.update.calls": {
+        "mean": 1,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "elapsed": {
+        "mean": 13.697112686794735,
+        "p95": 18.6236,
+        "p99": 24.1376,
+        "max": 48.8028
+      },
+      "allocated.bytes": {
+        "mean": 285272.6514181153,
+        "p95": 417640,
+        "p99": 476848,
+        "max": 1136744
+      },
+      "gc.gen0": {
+        "mean": 0.01982311680390363,
+        "p95": 0,
+        "p99": 1,
+        "max": 2
+      },
+      "render.cpu": {
+        "mean": 4.528899966961511,
+        "p95": 6.7779998779296875,
+        "p99": 8.597999572753906,
+        "max": 15.684000015258789
+      },
+      "render.gpu": {
+        "mean": 8.410562368237635,
+        "p95": 9.279999732971191,
+        "p99": 11.944000244140625,
+        "max": 23.6299991607666
+      },
+      "render.setup": {
+        "mean": 0.21927447392497798,
+        "p95": 0.353,
+        "p99": 0.517,
+        "max": 2.959
+      },
+      "process.ms": {
+        "mean": 23.845482464165958,
+        "p95": 45.217,
+        "p99": 53.486,
+        "max": 53.486
+      },
+      "physics.ms": {
+        "mean": 0.027271424214700062,
+        "p95": 0.039,
+        "p99": 0.067,
+        "max": 0.067
+      },
+      "render.draw_calls": {
+        "mean": 2894.569380908814,
+        "p95": 3165,
+        "p99": 3311,
+        "max": 3449
+      },
+      "render.primitives": {
+        "mean": 9108680.981396766,
+        "p95": 11494433,
+        "p99": 13024775,
+        "max": 13535495
+      },
+      "scene.nodes": {
+        "mean": 59566.720341567554,
+        "p95": 59737,
+        "p99": 59739,
+        "max": 59740
+      },
+      "track.visibility.checks": {
+        "mean": 588.1076547727965,
+        "p95": 610,
+        "p99": 610,
+        "max": 761
+      },
+      "track.sleepers.checks": {
+        "mean": 31.984751448612382,
+        "p95": 144,
+        "p99": 215,
+        "max": 2488
+      },
+      "journey.seconds": {
+        "mean": 21.831624909972525,
+        "p95": 42.5072269,
+        "p99": 44.5470795,
+        "max": 45.0059258
+      },
+      "camera.x": {
+        "mean": 1249.194311988321,
+        "p95": 1396.990478515625,
+        "p99": 1415.3922119140625,
+        "max": 1420.4547729492188
+      },
+      "camera.z": {
+        "mean": 6313.778116145488,
+        "p95": 6835.460968017578,
+        "p99": 6872.089935302734,
+        "max": 6882.483535766602
+      },
+      "hour": {
+        "mean": 8.65909603037022,
+        "p95": 9.072288279862608,
+        "p99": 9.11348205425419,
+        "max": 9.12262425869863
+      },
+      "train.order": {
+        "mean": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "terrain.jobs": {
+        "mean": 0.08386703263189997,
+        "p95": 0,
+        "p99": 3,
+        "max": 5
+      },
+      "terrain.chunks": {
+        "mean": 440.53491918267764,
+        "p95": 441,
+        "p99": 441,
+        "max": 441
+      },
+      "winter.rails": {
+        "mean": 0.26925513876181767,
+        "p95": 3.0236,
+        "p99": 3.4074,
+        "max": 5.769
+      },
+      "winter.rails.allocated.bytes": {
+        "mean": 1060.2232387923148,
+        "p95": 4496,
+        "p99": 30792,
+        "max": 133720
+      },
+      "winter.rails.calls": {
+        "mean": 0.08752668496492833,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "winter.vehicle_lights": {
+        "mean": 0.07008896004879536,
+        "p95": 0.7643,
+        "p99": 0.8385,
+        "max": 2.6122
+      },
+      "winter.vehicle_lights.allocated.bytes": {
+        "mean": 2506.7642573955472,
+        "p95": 28640,
+        "p99": 28640,
+        "max": 28640
+      },
+      "winter.vehicle_lights.calls": {
+        "mean": 0.08752668496492833,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "signals.aspects": {
+        "mean": 0.021196431838975304,
+        "p95": 0.244,
+        "p99": 0.2741,
+        "max": 4.9729
+      },
+      "signals.aspects.allocated.bytes": {
+        "mean": 7624.639219274169,
+        "p95": 110784,
+        "p99": 111480,
+        "max": 117888
+      },
+      "signals.aspects.calls": {
+        "mean": 0.0686184812442818,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "town.obstacles": {
+        "mean": 0.0020600792924672165,
+        "p95": 0.0337,
+        "p99": 0.0378,
+        "max": 0.2031
+      },
+      "town.obstacles.allocated.bytes": {
+        "mean": 13.613906678865508,
+        "p95": 248,
+        "p99": 248,
+        "max": 248
+      },
+      "town.obstacles.calls": {
+        "mean": 0.05489478499542543,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "town.residents": {
+        "mean": 6.85574870387315e-05,
+        "p95": 0.0009000000000000002,
+        "p99": 0.0015000000000000005,
+        "max": 0.0019000000000000006
+      },
+      "town.residents.allocated.bytes": {
+        "mean": 125.5992680695334,
+        "p95": 2288,
+        "p99": 2288,
+        "max": 2288
+      },
+      "town.residents.calls": {
+        "mean": 1.4272644098810614,
+        "p95": 26,
+        "p99": 26,
+        "max": 26
+      },
+      "industries.production": {
+        "mean": 0.006841049100335467,
+        "p95": 0.1167,
+        "p99": 0.1262,
+        "max": 0.3747
+      },
+      "industries.production.allocated.bytes": {
+        "mean": 766.7703568161024,
+        "p95": 13968,
+        "p99": 13968,
+        "max": 13968
+      },
+      "industries.production.calls": {
+        "mean": 0.05489478499542543,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "origin.terrain": {
+        "mean": 0.00022759987801158888,
+        "p95": 0,
+        "p99": 0,
+        "max": 0.4394
+      },
+      "origin.terrain.allocated.bytes": {
+        "mean": 0.11222933821286978,
+        "p95": 0,
+        "p99": 0,
+        "max": 184
+      },
+      "origin.terrain.calls": {
+        "mean": 0.000609942055504727,
+        "p95": 0,
+        "p99": 0,
+        "max": 1
+      },
+      "origin.tracks": {
+        "mean": 0.0008611161939615736,
+        "p95": 0,
+        "p99": 0,
+        "max": 1.5744
+      },
+      "origin.tracks.allocated.bytes": {
+        "mean": 0.25373589508996647,
+        "p95": 0,
+        "p99": 0,
+        "max": 416
+      },
+      "origin.tracks.calls": {
+        "mean": 0.000609942055504727,
+        "p95": 0,
+        "p99": 0,
+        "max": 1
+      },
+      "origin.trains": {
+        "mean": 0.008246203110704483,
+        "p95": 0,
+        "p99": 0,
+        "max": 15.3073
+      },
+      "origin.trains.allocated.bytes": {
+        "mean": 217.4589813967673,
+        "p95": 0,
+        "p99": 0,
+        "max": 365592
+      },
+      "origin.trains.calls": {
+        "mean": 0.000609942055504727,
+        "p95": 0,
+        "p99": 0,
+        "max": 1
+      },
+      "terrain.wanted": {
+        "mean": 0.0007166209210125038,
+        "p95": 0,
+        "p99": 0,
+        "max": 2.1398
+      },
+      "terrain.wanted.allocated.bytes": {
+        "mean": 8.42695943885331,
+        "p95": 0,
+        "p99": 0,
+        "max": 15328
+      },
+      "terrain.wanted.calls": {
+        "mean": 0.000609942055504727,
+        "p95": 0,
+        "p99": 0,
+        "max": 1
+      },
+      "terrain.wanted.compute_and_apply": {
+        "mean": 0.0011760597743214396,
+        "p95": 0,
+        "p99": 0,
+        "max": 2.8346
+      },
+      "terrain.wanted.compute_and_apply.allocated.bytes": {
+        "mean": 39.982921622445865,
+        "p95": 0,
+        "p99": 0,
+        "max": 67064
+      },
+      "terrain.wanted.compute_and_apply.calls": {
+        "mean": 0.000609942055504727,
+        "p95": 0,
+        "p99": 0,
+        "max": 1
+      },
+      "terrain.mesh.upload": {
+        "mean": 0.02761765782250687,
+        "p95": 0,
+        "p99": 0.5999,
+        "max": 7.1525
+      },
+      "terrain.mesh.upload.allocated.bytes": {
+        "mean": 13.057639524245197,
+        "p95": 0,
+        "p99": 624,
+        "max": 792
+      },
+      "terrain.mesh.upload.calls": {
+        "mean": 0.040866117718816715,
+        "p95": 0,
+        "p99": 2,
+        "max": 2
+      },
+      "terrain.mount": {
+        "mean": 0.006622384873437023,
+        "p95": 0,
+        "p99": 0.197,
+        "max": 4.0104
+      },
+      "terrain.mount.allocated.bytes": {
+        "mean": 74.48856358645929,
+        "p95": 0,
+        "p99": 3248,
+        "max": 11232
+      },
+      "terrain.mount.calls": {
+        "mean": 0.040866117718816715,
+        "p95": 0,
+        "p99": 2,
+        "max": 2
+      }
+    },
+    "control": {
+      "elapsed": {
+        "mean": 13.50014785091673,
+        "p95": 18.5049,
+        "p99": 22.5035,
+        "max": 41.3327
+      },
+      "allocated.bytes": {
+        "mean": 262607.6441238353,
+        "p95": 392880,
+        "p99": 433416,
+        "max": 1077320
+      },
+      "gc.gen0": {
+        "mean": 0.01833483618875864,
+        "p95": 0,
+        "p99": 1,
+        "max": 2
+      },
+      "render.cpu": {
+        "mean": 4.523071836271478,
+        "p95": 6.703000068664551,
+        "p99": 7.863999843597412,
+        "max": 11.506999969482422
+      },
+      "render.gpu": {
+        "mean": 8.35128675325518,
+        "p95": 9.517999649047852,
+        "p99": 11.406000137329102,
+        "max": 17.232999801635742
+      },
+      "render.setup": {
+        "mean": 0.216171926660656,
+        "p95": 0.349,
+        "p99": 0.474,
+        "max": 2.677
+      },
+      "process.ms": {
+        "mean": 22.4108770664264,
+        "p95": 37.402,
+        "p99": 48.733,
+        "max": 48.733
+      },
+      "physics.ms": {
+        "mean": 0.026112113014728426,
+        "p95": 0.038,
+        "p99": 0.05,
+        "max": 0.05
+      },
+      "render.draw_calls": {
+        "mean": 2893.2305380222424,
+        "p95": 3171,
+        "p99": 3321,
+        "max": 3446
+      },
+      "render.primitives": {
+        "mean": 9113786.250075143,
+        "p95": 11494319,
+        "p99": 13008321,
+        "max": 13528001
+      },
+      "scene.nodes": {
+        "mean": 59566.86203787196,
+        "p95": 59737,
+        "p99": 59739,
+        "max": 59740
+      },
+      "track.visibility.checks": {
+        "mean": 588.2107003306282,
+        "p95": 610,
+        "p99": 610,
+        "max": 761
+      },
+      "track.sleepers.checks": {
+        "mean": 31.81965734896303,
+        "p95": 144,
+        "p99": 214,
+        "max": 2488
+      },
+      "journey.seconds": {
+        "mean": 21.92850038262699,
+        "p95": 42.7533878,
+        "p99": 44.5682373,
+        "max": 45.0040753
+      },
+      "camera.x": {
+        "mean": 1249.194894532094,
+        "p95": 1398.3160705566406,
+        "p99": 1416.9354858398438,
+        "max": 1421.3543701171875
+      },
+      "camera.z": {
+        "mean": 6313.14784954839,
+        "p95": 6838.0721435546875,
+        "p99": 6875.236145019531,
+        "max": 6884.35432434082
+      },
+      "hour": {
+        "mean": 8.629539480841052,
+        "p95": 9.046241729068715,
+        "p99": 9.082296216370308,
+        "max": 9.091173689068706
+      },
+      "train.order": {
+        "mean": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "terrain.jobs": {
+        "mean": 0.0811541929666366,
+        "p95": 0,
+        "p99": 3,
+        "max": 5
+      },
+      "terrain.chunks": {
+        "mean": 440.5497445145777,
+        "p95": 441,
+        "p99": 441,
+        "max": 441
+      }
+    }
+  },
+  "limitations": [
+    "Frozen isolation disables movement, streaming, industry and seasonal updates; it measures rendering changes and is not a prediction of moving-train FPS.",
+    "Initial broad isolation had baseline drift; rail-focused comparison brackets every change with repeated baselines.",
+    "Godot Performance.TimeProcess is a cached monitor and was not used for per-frame attribution.",
+    "Full-run probe overhead control is a 45-second corridor replay, not a second complete 19-minute run.",
+    "GPU clock/driver variation and profiler recording affect absolute timings; compare repeated same-scene cases."
+  ],
+  "recommendedOrder": [
+    "Reduce track draw submissions using shared materials and spatially batched rail/ballast meshes; retain per-track editing and rebuild only affected cells. Add distance-dependent rail geometry/shadow detail.",
+    "Reduce pose/instance synchronization overhead: avoid redundant native transform writes, keep animation updates limited to visible vehicles, and update dirty spatial batches instead of rebuilding all active instance batches.",
+    "Remove isolated CPU hitches in town growth and origin rebasing, then investigate unaccounted native/shader stalls with external engine/driver tracing."
+  ],
+  "rawDirectory": "godot/.godot/gift-travel-profile",
+  "codeChanges": "Diagnostic harness only: replay time limit, arrival/frozen isolation, additional counters and rail/terrain/viewport isolation cases. No gameplay or rendering defaults changed."
+}

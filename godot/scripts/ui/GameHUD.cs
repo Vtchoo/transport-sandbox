@@ -291,7 +291,7 @@ public partial class GameHUD : Control
             var percentage = UiSkin.Label(row, $"{initial * 100:0}%", 12, "b5c3b1");
             percentage.CustomMinimumSize = new(34, 24);
             percentage.HorizontalAlignment = HorizontalAlignment.Right;
-            var slider = new HSlider { MinValue = 0, MaxValue = 100, Step = 1, Value = initial * 100, CustomMinimumSize = new(60, 24), SizeFlagsHorizontal = SizeFlags.ExpandFill, TooltipText = name };
+            var slider = new HSlider { Scrollable = false, MinValue = 0, MaxValue = 100, Step = 1, Value = initial * 100, CustomMinimumSize = new(60, 24), SizeFlagsHorizontal = SizeFlags.ExpandFill, TooltipText = name };
             row.AddChild(slider);
             row.MoveChild(slider, 1);
             _volumeLabels.Add(slider, percentage);

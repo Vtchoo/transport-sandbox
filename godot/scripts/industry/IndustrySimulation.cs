@@ -98,6 +98,7 @@ public sealed class IndustrySimulation
     }
     public void SetPlatforms(StationPolyline[] platforms)
     {
+        using var probe = FrameProbe.Measure("industries.connections");
         var currentStations = platforms.Select(p => p.Station).ToHashSet();
         var currentEdges = platforms.Where(p => p.Edge != 0).GroupBy(p => p.Edge).ToDictionary(g => g.Key, g => g.First().Station);
         foreach (var old in Platforms.GroupBy(p => p.Station).Where(g => !currentStations.Contains(g.Key)))
@@ -141,12 +142,15 @@ public sealed class IndustrySimulation
         double best = double.PositiveInfinity;
         for (int i = 1; i < line.Length; i++)
         {
-            var a = line[i - 1]; var b = line[i];
-            double x = b.X - a.X, z = b.Z - a.Z, length = x * x + z * z;
-            double t = length > 0 ? Math.Clamp(((point.X - a.X) * x + (point.Z - a.Z) * z) / length, 0, 1) : 0;
-            best = Math.Min(best, Math.Sqrt(Math.Pow(point.X - a.X - x * t, 2) + Math.Pow(point.Z - a.Z - z * t, 2)));
+            best = Math.Min(best, DistanceToSegment(line[i - 1], line[i], point));
         }
         return best;
+    }
+    public static double DistanceToSegment(TrackVector a, TrackVector b, TrackVector point)
+    {
+        double x = b.X - a.X, z = b.Z - a.Z, length = x * x + z * z;
+        double t = length > 0 ? Math.Clamp(((point.X - a.X) * x + (point.Z - a.Z) * z) / length, 0, 1) : 0;
+        return Math.Sqrt(Math.Pow(point.X - a.X - x * t, 2) + Math.Pow(point.Z - a.Z - z * t, 2));
     }
     public IEnumerable<IndustryState> Connected(int station) => Connections.TryGetValue(station, out var ids) ? ids.Select(id => Industries[id]) : Enumerable.Empty<IndustryState>();
     public double ConsumptionRate(IndustryState industry, string cargo)

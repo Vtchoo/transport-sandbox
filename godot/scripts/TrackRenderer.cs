@@ -31,6 +31,15 @@ public partial class TrackRenderer : Node3D
     private Vector3? _sleeperEye;
     private int _viewRevision = -1;
     private readonly Dictionary<int, uint> _bridgeLayers = new();
+    private readonly RenderSpatialIndex _renderIndex = new();
+    private HashSet<int> _viewCandidates = new(), _nextCandidates = new();
+    private Transform3D _indexTransform;
+    private bool _indexDirty = true;
+    internal int VisibilityChecks { get; private set; }
+    internal int SleeperLodChecks { get; private set; }
+    internal bool OptimizeVisibility = true; // Profiling can compare the original full scan.
+    internal bool BatchSurfaces = true;
+    internal TrackSurfaceBatches SurfaceBatches = null!;
     public System.Collections.Generic.IEnumerable<int> SpacingNodes => _spacingHandles.Keys;
     public static StandardMaterial3D Material(Color color, float metal = 0) => new() { AlbedoColor = color, Metallic = metal, Roughness = 0.65f };
     internal static StandardMaterial3D HandleMaterial(Color color) => new()
@@ -47,6 +56,7 @@ public partial class TrackRenderer : Node3D
     }
     public override void _Ready()
     {
+        SurfaceBatches = new() { Name = "TrackSurfaceBatches", Space = Network.Space }; AddChild(SurfaceBatches);
         Network.Changed += MarkDirty;
         Bridges = new() { Tracks = this }; AddChild(Bridges);
         Network.Space.Rebased += Rebased;
@@ -70,6 +80,8 @@ public partial class TrackRenderer : Node3D
         foreach (var (id, holder) in Holders) if (Network.Edges.TryGetValue(id, out var edge)) holder.Position = Network.Nodes[edge.A].Position;
         foreach (var child in Preview.GetChildren()) if (child is Node3D node) node.Position -= shift;
         Bridges.Rebase();
+        SurfaceBatches.Rebase();
+        _indexDirty = true;
         UpdateMarkers();
     }
     public override void _Process(double delta)
@@ -84,6 +96,7 @@ public partial class TrackRenderer : Node3D
                 {
                     Holders[id].QueueFree();
                     Holders.Remove(id);
+                    SurfaceBatches.Remove(id);
                     _keys.Remove(id);
                     _bridgeLayers.Remove(id);
                 }
@@ -97,26 +110,52 @@ public partial class TrackRenderer : Node3D
             if (Markers.Visible && !_markersWereVisible) UpdateMarkers();
             _markersWereVisible = Markers.Visible;
             var eye = Camera.GlobalPosition;
-            if (rebuilt || _sleeperEye != eye)
+            if (Views == null && (rebuilt || _sleeperEye != eye))
             {
                 _sleeperEye = eye;
-                foreach (var holder in Holders.Values) if (Views == null) holder.UpdateSleeperLod(eye);
+                foreach (var holder in Holders.Values) holder.UpdateSleeperLod(eye);
             }
-            if (Views != null && (Views.Refresh() != _viewRevision || rebuilt))
+            bool reindex = rebuilt || OptimizeVisibility && (_indexDirty || _indexTransform != GlobalTransform);
+            if (Views != null && reindex && OptimizeVisibility)
             {
-                _viewRevision = Views.Refresh();
-                foreach (var holder in Holders.Values) holder.UpdateVisibility(Views);
-                foreach (var (id, bridge) in Bridges.Holders)
+                _renderIndex.Clear();
+                foreach (var (id, holder) in Holders) _renderIndex.Add(id, holder.GlobalBounds);
+                _indexTransform = GlobalTransform; _indexDirty = false;
+                _viewCandidates.Clear(); _viewCandidates.UnionWith(Holders.Keys);
+            }
+            int revision = Views?.Refresh() ?? -1;
+            VisibilityChecks = 0;
+            SleeperLodChecks = 0;
+            if (Views != null && (revision != _viewRevision || reindex))
+            {
+                _viewRevision = revision;
+                _nextCandidates.Clear();
+                if (OptimizeVisibility) Views.Query(_renderIndex, _nextCandidates);
+                else _nextCandidates.UnionWith(Holders.Keys);
+                // Also visit tracks which just left the interest area, to hide them immediately.
+                _viewCandidates.UnionWith(_nextCandidates);
+                foreach (int id in _viewCandidates)
                     if (Holders.TryGetValue(id, out var track))
                     {
-                        uint layers = Views.Layers(track.GlobalBounds);
-                        if (bridge.Visible != (layers != 0)) bridge.Visible = layers != 0;
-                        if (!_bridgeLayers.TryGetValue(id, out uint prior) || prior != layers || rebuilt)
-                        { RenderViews.SetLayers(bridge, layers); _bridgeLayers[id] = layers; }
+                        VisibilityChecks++;
+                        var bounds = OptimizeVisibility ? _renderIndex.Bounds(id) : track.GlobalBounds;
+                        int beforeChecks = track.SleeperChecks;
+                        track.UpdateVisibility(Views, bounds, OptimizeVisibility);
+                        if (BatchSurfaces) SurfaceBatches.Sync(id, track, Network.Nodes[Network.Edges[id].A].WorldPosition);
+                        SleeperLodChecks += track.SleeperChecks - beforeChecks;
+                        if (Bridges.Holders.TryGetValue(id, out var bridge))
+                        {
+                            uint layers = Views.Layers(bounds);
+                            if (bridge.Visible != (layers != 0)) bridge.Visible = layers != 0;
+                            if (!_bridgeLayers.TryGetValue(id, out uint prior) || prior != layers || rebuilt)
+                            { RenderViews.SetLayers(bridge, layers); _bridgeLayers[id] = layers; }
+                        }
                     }
+                (_viewCandidates, _nextCandidates) = (_nextCandidates, _viewCandidates);
             }
             UpdateSpacingHandles();
         }
+        if (BatchSurfaces) SurfaceBatches.Flush();
     }
     public static Basis Frame(Vector3 direction) => TrackFrame.From(TrackVector.From(direction)).Basis;
     private void BuildEdge(TrackEdge edge)
@@ -136,6 +175,7 @@ public partial class TrackRenderer : Node3D
         Holders[edge.Id] = holder;
         _keys[edge.Id] = key;
         AddChild(holder);
+        if (BatchSurfaces) SurfaceBatches.Sync(edge.Id, holder, world[0]);
     }
     public void UpdateMarkers()
     {

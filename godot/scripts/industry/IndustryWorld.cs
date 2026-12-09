@@ -41,6 +41,7 @@ public partial class IndustryWorld : Node3D
     private readonly Dictionary<string, double> _townRetry = new();
     private double _townClock;
     private bool _townRailsDirty = true;
+    private TownRailIndex? _townRailIndex;
     private bool _sceneryDirty;
     private int _scenerySites = -1;
     private readonly Dictionary<int, (int Station, TrackVector[] Controls, StationPolyline Line)> _platformCache = new();
@@ -85,17 +86,25 @@ public partial class IndustryWorld : Node3D
     private void Changed() { _connectionsDirty = true; _townRailsDirty = true; _crossingPlanner = null; _crossingsDirty = true; }
     private bool GrowTown(IndustryState town, int population)
     {
+        using var probe = FrameProbe.Measure("town.growth");
         SyncTownObstacles();
         if (_townRetry.GetValueOrDefault(town.Id) > _townClock) return false;
         double reach = TownGrowth.ExpansionRadius(population);
         bool Nearby(TrackVector p, double margin) => Math.Abs(p.X - town.Position.X) < reach + margin && Math.Abs(p.Z - town.Position.Z) < reach + margin;
-        var rails = _townRails.Where(r => r.Value.Points.Any(p => Nearby(p, 80))).ToArray();
+        var rails = _townRails.Where(r => r.Value.Points.Any(p => Nearby(p, 80))).Select(r => r.Key).ToHashSet();
         var sites = Simulation.Industries.Values.Where(i => i.Id != town.Id &&
             (i.Type == "town" ? i.Town?.Buildings.Any(b => Nearby(b.Position, 160)) == true : Nearby(i.Position, 160))).ToArray();
+        var heights = new Dictionary<(double X, double Z), double>();
+        double Height(double x, double z)
+        {
+            if (heights.TryGetValue((x, z), out double value)) return value;
+            using var probe = FrameProbe.Measure("town.terrain");
+            value = Generator.HeightWorld(x, z); heights.Add((x, z), value); return value;
+        }
         IEnumerable<string> Blockers(TrackVector p, double radius)
         {
-            foreach (var (id, rail) in rails)
-                if (IndustrySimulation.DistanceTo(rail.Points, p) < radius + 8) yield return $"track:{id}";
+            using var probe = FrameProbe.Measure("town.external_blockers");
+            foreach (int id in _townRailIndex!.Blockers(p, radius + 8, rails)) yield return $"track:{id}";
             foreach (var site in sites)
                 if (site.Type == "town" ? site.Town?.Buildings.Any(b => Math.Abs(p.X - b.Position.X) < radius + 9 && Math.Abs(p.Z - b.Position.Z) < radius + 9) == true
                     : Math.Abs(p.X - site.Position.X) < radius + 42 && Math.Abs(p.Z - site.Position.Z) < radius + 40) yield return $"site:{site.Id}";
@@ -107,16 +116,17 @@ public partial class IndustryWorld : Node3D
         TownCrossingPlan? Crossing(TrackVector a, TrackVector b)
         {
             _crossingPlanner ??= new(Network);
-            var plan = _crossingPlanner.Plan(town, a, b, Generator.HeightWorld, Generator.SeaLevel, SiteClear);
+            var plan = _crossingPlanner.Plan(town, a, b, Height, Generator.SeaLevel, SiteClear);
             return plan != null && (plan.Crossing.End - town.Position).Length <= reach ? plan : null;
         }
-        bool result = TownGrowth.Ensure(town, population, Generator.HeightWorld, seaLevel: Generator.SeaLevel, blockers: Blockers, crossing: Crossing);
+        bool result = TownGrowth.Ensure(town, population, Height, seaLevel: Generator.SeaLevel, blockers: Blockers, crossing: Crossing);
         if ((town.Town?.Revision ?? 0) != revision) { _connectionsDirty = true; _sceneryDirty = true; }
         if (!result) _townRetry[town.Id] = _townClock + 30;
         return result;
     }
     private void SyncTownObstacles()
     {
+        using var probe = FrameProbe.Measure("town.obstacles");
         if (_townRailsDirty)
         {
             foreach (var edge in Network.Edges.Values)
@@ -131,6 +141,7 @@ public partial class IndustryWorld : Node3D
             }
             foreach (int id in _townRails.Keys.Where(id => !Network.Edges.ContainsKey(id)).ToArray())
             { InvalidateTownBlocker($"track:{id}"); _townRails.Remove(id); }
+            _townRailIndex = new(_townRails.Select(r => (r.Key, r.Value.Points)));
             _townRailsDirty = false;
         }
         if (_crossingsDirty && (Terrain == null || Network.Edges.Count == 0 || Generator.Earthworks != null))

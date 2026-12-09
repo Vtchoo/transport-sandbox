@@ -37,12 +37,15 @@ public partial class TestRunner : Node
             if (parts.Length == 2)
                 _args[parts[0]] = parts[1];
         }
-        GetTree().CreateTimer(_args.GetValueOrDefault("suite") is "earthwork-save-performance" or "save-performance" or "follow-performance" or "fleet-performance" ? 240 : 45).Timeout += () => { if (!_finished) { GD.PushError("C# test/capture timed out"); GetTree().Quit(1); } };
+        GetTree().CreateTimer(double.Parse(_args.GetValueOrDefault("timeout", _args.GetValueOrDefault("suite") is "earthwork-save-performance" or "save-performance" or "follow-performance" or "fleet-performance" ? "240" : "45"))).Timeout += () => { if (!_finished) { GD.PushError("C# test/capture timed out"); GetTree().Quit(1); } };
         try
         {
             string suite = _args.GetValueOrDefault("suite", "all");
             switch (suite)
             {
+                case "town-growth-parity":
+                    TownGrowthParityChecks.Run(Check, _args.GetValueOrDefault("capture", "false") == "true");
+                    break;
                 case "christmas-lights":
                     await ChristmasLightChecks.Run(Check,this,Frame);
                     break;
@@ -54,6 +57,14 @@ public partial class TestRunner : Node
                     break;
                 case "winter":
                     await WinterChecks.Run(Check, this, Frame);
+                    break;
+                case "tree-shadows":
+                    TreeChecks.Run(Check);
+                    await TreeShadowChecks.Run(this, Frame, Check);
+                    break;
+                case "tree-lod-grid":
+                    TreeLodGridChecks.Run(Check, this);
+                    await TreeStreamingChecks.Run(Check, Frame, this);
                     break;
                 case "particle-origin":
                     await ParticleOriginChecks.Run(Check, this, Frame);
@@ -266,6 +277,8 @@ public partial class TestRunner : Node
                     await RoutingInvalidationChecks.Benchmark(Check);
                     break;
                 case "all":
+                    TreeLodGridChecks.Run(Check, this);
+                    await RenderBatchChecks.Run(Check, this, Frame);
                     TownLightingChecks.Run(Check, this);
                     await ParticleOriginChecks.Run(Check, this, Frame);
                     await WaypointDetourChecks.Run(Check, Frame, this);
@@ -305,6 +318,15 @@ public partial class TestRunner : Node
                 case "core":
                     WalkingChecks.Run(Check, this);
                     Core();
+                    break;
+                case "render-interest":
+                    RenderInterestChecks.Run(Check, this);
+                    await RenderDistanceChecks.Run(Check, Frame, this);
+                    break;
+                case "render-batches":
+                    await RenderBatchChecks.Run(Check, this, Frame);
+                    await RenderDistanceChecks.Run(Check, Frame, this);
+                    await CargoChecks.Run(Check, Frame, this);
                     break;
                 case "menu":
                     await Menu();
@@ -900,6 +922,9 @@ public partial class TestRunner : Node
         main.GraphicsSettings.FilePath = "res://.godot/graphics-test.cfg";
         hud.OpenGraphicsSettings();
         int previousRings = main.World.RenderRings;
+        hud.FrameRateLimit.Select(0);
+        hud.FrameRateLimit.EmitSignal(OptionButton.SignalName.ItemSelected, 0L);
+        hud.VSyncEnabled.ButtonPressed = false;
         hud.RenderDistance.Value = 4;
         hud.TreeQuality.Select(1);
         hud.TreeQuality.EmitSignal(OptionButton.SignalName.ItemSelected, 1L);
@@ -916,15 +941,27 @@ public partial class TestRunner : Node
             "Graphics controls apply live terrain, tree and resolution preferences");
         Check(graphicsReloaded.TerrainRings == 4 && graphicsReloaded.TreeDetail == 1 && !graphicsReloaded.Shadows && graphicsReloaded.ShadowDistance == 500,
             "Graphics preferences persist independently of world saves");
+        Check(graphicsReloaded.FrameRateLimit == 0 && !graphicsReloaded.VSync && Engine.MaxFps == 0 &&
+            (DisplayServer.GetName() == "headless" || DisplayServer.WindowGetVsyncMode() == DisplayServer.VSyncMode.Disabled),
+            "Uncapped graphics preference persists and disables both FPS limiting and VSync");
         hud.RenderDistance.Value = 6;
+        hud.FrameRateLimit.Select(2);
+        hud.FrameRateLimit.EmitSignal(OptionButton.SignalName.ItemSelected, 2L);
+        hud.VSyncEnabled.ButtonPressed = true;
         hud.ApplyGraphicsButton.EmitSignal(Button.SignalName.Pressed);
+        Check(Engine.MaxFps == 60 && main.GraphicsSettings.VSync &&
+            (DisplayServer.GetName() == "headless" || DisplayServer.WindowGetVsyncMode() == DisplayServer.VSyncMode.Enabled),
+            "VSync can be enabled independently of a fixed FPS cap");
         hud.UndoGraphicsButton.EmitSignal(Button.SignalName.Pressed);
-        Check(main.World.RenderRings == 4 && hud.RenderDistance.Value == 4, "Undo restores rendering and controls");
+        Check(main.World.RenderRings == 4 && hud.RenderDistance.Value == 4 && Engine.MaxFps == 0 && hud.FrameRateLimit.Selected == 0 && !hud.VSyncEnabled.ButtonPressed, "Undo restores rendering, frame timing and controls");
         hud.RenderDistance.Value = 7;
+        hud.FrameRateLimit.Select(1);
+        hud.FrameRateLimit.EmitSignal(OptionButton.SignalName.ItemSelected, 1L);
+        hud.VSyncEnabled.ButtonPressed = true;
         hud.ApplyGraphicsButton.EmitSignal(Button.SignalName.Pressed);
         await ToSignal(GetTree().CreateTimer(15.5, processAlways: true, ignoreTimeScale: true), SceneTreeTimer.SignalName.Timeout);
         graphicsReloaded.Load();
-        Check(!hud.GraphicsConfirmation.Visible && main.World.RenderRings == 4 && graphicsReloaded.TerrainRings == 4,
+        Check(!hud.GraphicsConfirmation.Visible && main.World.RenderRings == 4 && graphicsReloaded.TerrainRings == 4 && Engine.MaxFps == 0 && !main.GraphicsSettings.VSync,
             "Confirmation timeout rolls back while paused without saving the preview");
         DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(main.GraphicsSettings.FilePath));
         main.GraphicsSettings = new() { FilePath = graphicsFile };

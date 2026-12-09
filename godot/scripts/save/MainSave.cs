@@ -42,6 +42,7 @@ public partial class Main
     }
     public GameSave CaptureGame()
     {
+        using var probe = FrameProbe.Measure("save.capture");
         var save = new GameSave { Name = WorldName, UseAiModelledVehicles = UseAiModelledVehicles, Settings = Generator.Settings with { Christmas = Winter.State.Enabled }, Environment = Winter.Capture(), Camera = Camera.Capture() };
         TrackNetwork.Capture(save); Trains.Capture(save); Industries?.Capture(save); return save;
     }

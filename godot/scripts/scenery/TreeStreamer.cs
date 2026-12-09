@@ -40,6 +40,7 @@ public sealed class TreeStreamer : IDisposable
     public long BudgetBytes = 32L * 1024 * 1024;
     public int MaxOperationsPerFrame = 2;
     public double FrameBudgetMs = 2;
+    public bool ShadowLodEnabled = true;
     public long Uploads
     {
         get; private set;
@@ -214,7 +215,7 @@ public sealed class TreeStreamer : IDisposable
             }
             else
             {
-                var replacement = TreeScenery.Create(ready);
+                var replacement = TreeScenery.Create(ready, shadowLod: ShadowLodEnabled);
                 replacement.Visible = !hidden;
                 if (entry.Visual != null)
                 {

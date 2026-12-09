@@ -18,6 +18,24 @@ public static class TreeScenery
         : Near[species] ??= Materialize(TreeGeometry.Crown(species, false), true);
     private static ArrayMesh Materialize(ArrayMesh mesh, bool crown)
     {
+        // Flat shading duplicates triangle vertices. Depth-only passes can share exact positions
+        // without carrying normals/colors, preserving the shadow silhouette pixel for pixel.
+        using var source = mesh.SurfaceGetArrays(0);
+        var vertices = source[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var indices = source[(int)Mesh.ArrayType.Index].AsInt32Array();
+        var unique = new List<Vector3>(); var lookup = new Dictionary<Vector3, int>();
+        var remap = new int[vertices.Length];
+        for (int i = 0; i < vertices.Length; i++)
+        {
+            if (!lookup.TryGetValue(vertices[i], out int index))
+            { index = unique.Count; lookup.Add(vertices[i], index); unique.Add(vertices[i]); }
+            remap[i] = index;
+        }
+        using var depthArrays = new Godot.Collections.Array(); depthArrays.Resize((int)Mesh.ArrayType.Max);
+        depthArrays[(int)Mesh.ArrayType.Vertex] = unique.ToArray();
+        depthArrays[(int)Mesh.ArrayType.Index] = indices.Select(i => remap[i]).ToArray();
+        var shadowMesh = new ArrayMesh(); shadowMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, depthArrays);
+        mesh.ShadowMesh = shadowMesh;
         mesh.SurfaceSetMaterial(0, new StandardMaterial3D
         {
             AlbedoColor = crown ? Colors.White : new Color("655343"),
@@ -90,9 +108,9 @@ public static class TreeScenery
         buffer[offset + 11] = t.Origin.Z;
     }
     public static TreeChunk Create(IEnumerable<TreeData> data, string name = "Trees") => Create(Prepare(data.ToArray()), name);
-    public static TreeChunk Create(PreparedTrees prepared, string name = "Trees")
+    public static TreeChunk Create(PreparedTrees prepared, string name = "Trees", bool shadowLod = true)
     {
-        var chunk = new TreeChunk { Name = name, Source = prepared.Trees };
+        var chunk = new TreeChunk { Name = name, Source = prepared.Trees, ShadowLodEnabled = shadowLod };
         foreach (var batch in prepared.Batches)
         {
             using var trunk = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = Trunk, InstanceCount = batch.Trunks.Length };
@@ -101,9 +119,16 @@ public static class TreeScenery
             crown.Buffer = batch.CrownBuffer;
             var trunkNode = new MultiMeshInstance3D { Name = $"Trunks_{batch.Species}", Multimesh = trunk };
             var crownNode = new MultiMeshInstance3D { Name = $"Crowns_{batch.Species}", Multimesh = crown };
+            using var shadow = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true,
+                Mesh = Crown(batch.Species, true), InstanceCount = batch.Crowns.Length };
+            shadow.Buffer = batch.CrownBuffer;
+            var shadowNode = new MultiMeshInstance3D { Name = $"TreeShadow_{batch.Species}", Multimesh = shadow,
+                Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly,
+                MaterialOverride = chunk.ShadowMaterial };
             chunk.AddChild(trunkNode);
             chunk.AddChild(crownNode);
-            chunk.Batches.Add(new(batch.Species, trunkNode, crownNode, batch.Trunks, batch.Crowns, batch.Colors));
+            chunk.AddChild(shadowNode);
+            chunk.Batches.Add(new(batch.Species, trunkNode, crownNode, batch.Trunks, batch.Crowns, batch.Colors, shadowNode));
         }
         ChristmasDecorations.DecorateTrees(chunk, prepared.Trees);
         return chunk;
@@ -135,23 +160,64 @@ public sealed record PreparedTreeSpecies(int Species, Transform3D[] Trunks, Tran
 public sealed record PreparedTrees(TreeData[] Trees, PreparedTreeSpecies[] Batches)
 {
     // Managed source/transforms/buffers plus both GPU copies; excludes shared tree meshes.
-    public long EstimatedBytes => Trees.LongLength * 364;
+    public long EstimatedBytes => Trees.LongLength * 428;
 }
 public sealed record TreeBatch(int Species, MultiMeshInstance3D Trunk, MultiMeshInstance3D Crown,
-    IReadOnlyList<Transform3D> TrunkTransforms, IReadOnlyList<Transform3D> CrownTransforms, IReadOnlyList<Color> Colors);
+    IReadOnlyList<Transform3D> TrunkTransforms, IReadOnlyList<Transform3D> CrownTransforms, IReadOnlyList<Color> Colors,
+    MultiMeshInstance3D ShadowCrown);
 public partial class TreeChunk : Node3D
 {
     public TreeData[] Source = Array.Empty<TreeData>();
     public readonly List<TreeBatch> Batches = new();
     private bool? _trunksVisible, _distant;
+    private bool _shadowLodEnabled = true;
+    private (double Distance, int Detail)? _lastLod;
+    public bool ShadowLodEnabled
+    {
+        get => _shadowLodEnabled;
+        set { _shadowLodEnabled = value; if (_lastLod is { } lod) UpdateShadowLod(lod.Distance, lod.Detail); }
+    }
+    internal readonly ShaderMaterial ShadowMaterial = new() { Shader = GD.Load<Shader>("res://shaders/tree_shadow.gdshader") };
+    private bool? _coarseShadows;
+    private float _coverage = -1;
+    public const double ShadowCoarseBegin = 550, ShadowCoarseReturn = 500, ShadowFadeBegin = 700, ShadowFadeEnd = 1100;
+    public const double CrownLodDistance = 850, TrunkHideDistance = 1100;
+    internal static double LodUpdateRadius(int detail) => Math.Max(TrunkHideDistance, Math.Max(CrownLodDistance, ShadowFadeEnd)) * (detail == 3 ? 2 : 1);
+    internal float ShadowCoverage => _coverage;
+    private void UpdateShadowLod(double distance, int detail)
+    {
+        double scale = detail == 3 ? 2 : 1;
+        // Chunk-centre distance: retain full detail for all trees in chunks touching the near-camera area.
+        bool coarse = ShadowLodEnabled && (detail == 1 || distance >= (_coarseShadows == true ? ShadowCoarseReturn : ShadowCoarseBegin) * scale);
+        float coverage = coarse ? 1 - Mathf.SmoothStep((float)(ShadowFadeBegin * scale), (float)(ShadowFadeEnd * scale), (float)distance) : 1;
+        coverage = MathF.Round(coverage * 255) / 255;
+        if (_coarseShadows == coarse && _coverage == coverage) return;
+        foreach (var batch in Batches)
+        {
+            if (_coarseShadows != coarse)
+            {
+                batch.Trunk.CastShadow = batch.Crown.CastShadow = coarse
+                    ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On;
+            }
+            batch.ShadowCrown.Visible = coarse && coverage > 0;
+            // Fully opaque shadow proxies use Godot's fast depth shader. Only the fade band needs dithering.
+            bool fading = coverage > 0 && coverage < 1;
+            if ((_coverage > 0 && _coverage < 1) != fading || _coverage < 0)
+                batch.ShadowCrown.MaterialOverride = fading ? ShadowMaterial : null;
+        }
+        if (_coverage != coverage) ShadowMaterial.SetShaderParameter("coverage", coverage);
+        _coarseShadows = coarse; _coverage = coverage;
+    }
     public int LodChanges
     {
         get; private set;
     }
     public void UpdateLod(double distance, int detail = 2)
     {
+        _lastLod = (distance, detail);
+        UpdateShadowLod(distance, detail);
         double scale = detail == 3 ? 2 : detail == 1 ? 0 : 1;
-        bool trunksVisible = distance < 1100 * scale, distant = distance >= 850 * scale;
+        bool trunksVisible = distance < TrunkHideDistance * scale, distant = distance >= CrownLodDistance * scale;
         if (_trunksVisible == trunksVisible && _distant == distant)
             return;
         LodChanges++;

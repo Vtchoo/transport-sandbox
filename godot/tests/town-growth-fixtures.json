@@ -1,0 +1,98 @@
+[
+  {
+    "Scenario": "flat",
+    "Target": 200,
+    "Population": 200,
+    "Buildings": 21,
+    "Roads": 8,
+    "Hash": "8E28904DD688CBF586180D486437AF94D787B0A5E972C588D8AEC3920D6DE94D"
+  },
+  {
+    "Scenario": "flat",
+    "Target": 500,
+    "Population": 500,
+    "Buildings": 49,
+    "Roads": 20,
+    "Hash": "EF8D5D974B2DA248ACC878F64ED4FC90E0C1B6CE85C287083C955F8ED59C6BE0"
+  },
+  {
+    "Scenario": "flat",
+    "Target": 1200,
+    "Population": 1200,
+    "Buildings": 49,
+    "Roads": 20,
+    "Hash": "C5BA38966537CAD41898A3D98E101A66DAD54B3F4077F9EE30B565B40A56FFF7"
+  },
+  {
+    "Scenario": "flat",
+    "Target": 5000,
+    "Population": 5000,
+    "Buildings": 77,
+    "Roads": 32,
+    "Hash": "05544DDDCCD2F64E57A0EA7B0E617A092F30F3A0AC9C6E651DA6A86903B8DCC6"
+  },
+  {
+    "Scenario": "rolling",
+    "Target": 200,
+    "Population": 200,
+    "Buildings": 19,
+    "Roads": 7,
+    "Hash": "3687FC68833CB6EFB9B8FD2B9220B254053978E6A506526EA2D2819FD75C1AC1"
+  },
+  {
+    "Scenario": "rolling",
+    "Target": 500,
+    "Population": 500,
+    "Buildings": 49,
+    "Roads": 20,
+    "Hash": "C1A80068DA20F22B47F3454272C306A4746B17004F6BD418C9D3CEA1B133BEBF"
+  },
+  {
+    "Scenario": "rolling",
+    "Target": 1200,
+    "Population": 1200,
+    "Buildings": 53,
+    "Roads": 21,
+    "Hash": "7DBE49771121ABCAFB74CF74AF345B9E5E881D3E5163C064B5517EE472486690"
+  },
+  {
+    "Scenario": "rolling",
+    "Target": 5000,
+    "Population": 5000,
+    "Buildings": 77,
+    "Roads": 32,
+    "Hash": "238608EC782A2D39D663F54F5DAD2DAD11C0AF9629138864C3A6A40BEAC39688"
+  },
+  {
+    "Scenario": "obstructed",
+    "Target": 200,
+    "Population": 200,
+    "Buildings": 18,
+    "Roads": 6,
+    "Hash": "D9CF021F20FDC8A374BF364DEDEC46CF159026F6CE7412BF59E580CF3F8821A6"
+  },
+  {
+    "Scenario": "obstructed",
+    "Target": 500,
+    "Population": 500,
+    "Buildings": 44,
+    "Roads": 17,
+    "Hash": "A3275659CDFCF922239EDCA6D2544075DE41259F5B79697E5B8DDD8D319CAF45"
+  },
+  {
+    "Scenario": "obstructed",
+    "Target": 1200,
+    "Population": 1200,
+    "Buildings": 47,
+    "Roads": 18,
+    "Hash": "274F01A75A8EAB4D03B05522958592E895DC256C7ECD77486898B7F1A4A79D01"
+  },
+  {
+    "Scenario": "obstructed",
+    "Target": 5000,
+    "Population": 5000,
+    "Buildings": 75,
+    "Roads": 31,
+    "Hash": "6F857C7E474607B18DF9DCAF050688B17B8A6806EE0001376E812C9493D19B2E"
+  }
+]

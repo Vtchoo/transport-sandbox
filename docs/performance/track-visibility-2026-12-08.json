@@ -1,0 +1,351 @@
+{
+  "date": "2026-12-08",
+  "saveUtc": "2026-12-08T20:51:39.1766792Z",
+  "hardware": "AMD Radeon RX 6600, Godot 4.7.2 .NET, GL Compatibility, 1920x1061",
+  "method": "Sequential hidden native windows, VSync disabled, no competing Godot game. Original snapshot restored into a disposable workspace copy. Both short cases ran 3600 frames with the close follow camera and Train 35 window open; baseline disables the new visibility/LOD optimization. The full trip follows Train 35 to Station 10 with live weather/day-night and autosaving disabled. Original live saves were not written. Previous interrupted full-trip trace excluded.",
+  "implementation": [
+    "256m X/Z rendering grid indexes cached track bounds. Main-camera and active remote viewport queries conservatively gather candidates. Tracks which just left the candidate set are also visited to hide them immediately.",
+    "Index rebuilt on track edits, origin rebases or renderer transforms. Bounds, rather than segment midpoints, retain long tracks. Oversized objects and ranges have a bounded-memory full-scan fallback.",
+    "Sleeper LOD checks use a conservative motion budget: accumulated maximum eye travel cannot exceed the closest hysteresis boundary before rechecking. View topology changes and transforms invalidate the budget. Original distance thresholds and hysteresis are unchanged.",
+    "No simulation, routing, reservation or industry-production changes."
+  ],
+  "shortBefore": {
+    "track.render.update": {
+      "mean": 1.2597999444444472,
+      "p95": 2.1039,
+      "p99": 2.7217,
+      "max": 4.5343
+    },
+    "track.visibility.checks": {
+      "mean": 510.0813888888889,
+      "p95": 761,
+      "p99": 761,
+      "max": 761
+    },
+    "track.sleepers.checks": {
+      "mean": 1911.8352777777777,
+      "p95": 2964,
+      "p99": 2964,
+      "max": 2964
+    },
+    "elapsed": {
+      "mean": 10.818160388888892,
+      "p95": 17.2849,
+      "p99": 22.5994,
+      "max": 41.2014
+    },
+    "render.gpu": {
+      "mean": 6.806207500828637,
+      "p95": 9.038999557495117,
+      "p99": 9.470000267028809,
+      "max": 16.437999725341797
+    },
+    "render.draw_calls": {
+      "mean": 2001.2677777777778,
+      "p95": 2241,
+      "p99": 2425,
+      "max": 2437
+    },
+    "render.primitives": {
+      "mean": 8020248.131944444,
+      "p95": 10139356,
+      "p99": 12595139,
+      "max": 13906161
+    }
+  },
+  "shortAfter": {
+    "track.render.update": {
+      "mean": 0.34167955555555535,
+      "p95": 0.6397,
+      "p99": 0.9121,
+      "max": 10.0646
+    },
+    "track.visibility.checks": {
+      "mean": 425.90055555555557,
+      "p95": 607,
+      "p99": 607,
+      "max": 761
+    },
+    "track.sleepers.checks": {
+      "mean": 14.578888888888889,
+      "p95": 50,
+      "p99": 150,
+      "max": 2964
+    },
+    "elapsed": {
+      "mean": 10.303421083333344,
+      "p95": 17.4353,
+      "p99": 23.8458,
+      "max": 60.5311
+    },
+    "render.gpu": {
+      "mean": 6.527097222407659,
+      "p95": 9.156000137329102,
+      "p99": 10.211000442504883,
+      "max": 18.108999252319336
+    },
+    "render.draw_calls": {
+      "mean": 1997.1027777777779,
+      "p95": 2233,
+      "p99": 2425,
+      "max": 2437
+    },
+    "render.primitives": {
+      "mean": 8048980.07,
+      "p95": 10132148,
+      "p99": 12580225,
+      "max": 13918867
+    }
+  },
+  "shortReductionPercent": {
+    "track.render.update": 72.87826872335425,
+    "track.sleepers.checks": 99.23744011535163
+  },
+  "journeyBefore": {
+    "durationSeconds": 452.3666429,
+    "frames": 58290,
+    "summaries": {
+      "track.render.update": {
+        "mean": 1.1366168588094059,
+        "p95": 1.6963,
+        "p99": 2.1303,
+        "max": 8.4802
+      },
+      "elapsed": {
+        "mean": 7.751274829301798,
+        "p95": 14.1158,
+        "p99": 17.59,
+        "max": 1435.5619
+      },
+      "render.gpu": {
+        "mean": 4.645215766115773,
+        "p95": 8.571999549865723,
+        "p99": 9.26200008392334,
+        "max": 25.118000030517578
+      },
+      "render.draw_calls": {
+        "mean": 1021.7657745753988,
+        "p95": 2981,
+        "p99": 3587,
+        "max": 3984
+      },
+      "render.primitives": {
+        "mean": 3824291.3863441413,
+        "p95": 9668942,
+        "p99": 11709695,
+        "max": 14524508
+      }
+    },
+    "timeWeightedTrackCpuMs": 1.276547176511,
+    "intervals": [
+      {
+        "seconds": [
+          90,
+          120
+        ],
+        "frames": 2373,
+        "mean": {
+          "elapsed": 12.631908933839023,
+          "render.gpu": 7.94935229454571,
+          "track.render.update": 1.620375642646439
+        }
+      },
+      {
+        "seconds": [
+          120,
+          150
+        ],
+        "frames": 2151,
+        "mean": {
+          "elapsed": 13.935603533240354,
+          "render.gpu": 8.84392562016727,
+          "track.render.update": 1.5984998140399813
+        }
+      },
+      {
+        "seconds": [
+          150,
+          180
+        ],
+        "frames": 2210,
+        "mean": {
+          "elapsed": 13.554285475113122,
+          "render.gpu": 8.0941090491023,
+          "track.render.update": 1.5813197737556561
+        }
+      },
+      {
+        "seconds": [
+          300,
+          330
+        ],
+        "frames": 4114,
+        "mean": {
+          "elapsed": 7.284048881866796,
+          "render.gpu": 3.6359205169183975,
+          "track.render.update": 1.2321952357802626
+        }
+      },
+      {
+        "seconds": [
+          360,
+          390
+        ],
+        "frames": 6251,
+        "mean": {
+          "elapsed": 4.792681458966565,
+          "render.gpu": 3.0536187802328336,
+          "track.render.update": 1.0136208126699728
+        }
+      }
+    ]
+  },
+  "journeyAfter": {
+    "durationSeconds": 452.3935664,
+    "frames": 66061,
+    "summaries": {
+      "track.render.update": {
+        "mean": 0.23970074930746021,
+        "p95": 0.4799,
+        "p99": 0.6184,
+        "max": 9.5438
+      },
+      "track.visibility.checks": {
+        "mean": 360.608301418386,
+        "p95": 607,
+        "p99": 610,
+        "max": 761
+      },
+      "track.sleepers.checks": {
+        "mean": 10.79473516901046,
+        "p95": 40,
+        "p99": 143,
+        "max": 2964
+      },
+      "elapsed": {
+        "mean": 6.837703510391946,
+        "p95": 14.8532,
+        "p99": 20.2559,
+        "max": 1436.6598
+      },
+      "render.gpu": {
+        "mean": 4.145776070334877,
+        "p95": 8.63599967956543,
+        "p99": 10.920000076293945,
+        "max": 55.060001373291016
+      },
+      "render.draw_calls": {
+        "mean": 935.2109565401674,
+        "p95": 2935,
+        "p99": 3576,
+        "max": 3999
+      },
+      "render.primitives": {
+        "mean": 3530110.1639696644,
+        "p95": 9452618,
+        "p99": 11576400,
+        "max": 14536352
+      }
+    },
+    "timeWeightedTrackCpuMs": 0.3076676216738631,
+    "intervals": [
+      {
+        "seconds": [
+          90,
+          120
+        ],
+        "frames": 2369,
+        "mean": {
+          "elapsed": 12.648705023216547,
+          "render.gpu": 7.9762710001258315,
+          "track.render.update": 0.4540489235964542
+        }
+      },
+      {
+        "seconds": [
+          120,
+          150
+        ],
+        "frames": 1947,
+        "mean": {
+          "elapsed": 15.389602978941962,
+          "render.gpu": 10.054283516065365,
+          "track.render.update": 0.48223436055469954
+        }
+      },
+      {
+        "seconds": [
+          150,
+          180
+        ],
+        "frames": 2224,
+        "mean": {
+          "elapsed": 13.470227697841727,
+          "render.gpu": 8.123235165215224,
+          "track.render.update": 0.4267748651079137
+        }
+      },
+      {
+        "seconds": [
+          300,
+          330
+        ],
+        "frames": 5347,
+        "mean": {
+          "elapsed": 5.602185599401533,
+          "render.gpu": 3.2552068431243195,
+          "track.render.update": 0.22632436880493734
+        }
+      },
+      {
+        "seconds": [
+          360,
+          390
+        ],
+        "frames": 7733,
+        "mean": {
+          "elapsed": 3.8720257985257986,
+          "render.gpu": 2.4615631720604445,
+          "track.render.update": 0.16133152722100091
+        }
+      }
+    ]
+  },
+  "remainingIndustryHitch": {
+    "industries.production": 1429.1391,
+    "elapsed": 1436.6598,
+    "allocated.bytes": 69069264,
+    "render.gpu": 3.3610000610351562,
+    "journey.seconds": 278.7281645
+  },
+  "findings": [
+    "Short rerun: track CPU update mean 1.260 -> 0.342ms (~73% lower), sleeper checks 1911.8 -> 14.6/frame (~99.2% fewer). Visibility checks 510.1 -> 425.9/frame; most saved work comes from avoiding repeated sleeper checks and native transform/bounds reads.",
+    "Full journey arrived at Station 10 in 452.39s and exited normally. Track CPU mean 1.137 -> 0.240ms (~79% lower). Whole-trip mean frame time 7.75 -> 6.84ms, but p99 17.59 -> 20.26ms; this does not establish locked 60FPS or a uniform frame-rate improvement.",
+    "GPU variability still affects the forested section: at t=120-150s GPU mean 8.84 -> 10.05ms, frame mean 13.94 -> 15.39ms, despite track CPU 1.60 -> 0.48ms. Rendering quality and geometry thresholds are preserved.",
+    "The industry-production hitch remains at t=278.7s: 1429.1ms production, 1436.7ms total frame, roughly 69MB allocation. That system is the next investigation, separate from this rendering optimization."
+  ],
+  "validation": [
+    "dotnet build godot/Transport Sandbox.csproj --no-restore (PASS; existing MenuDiorama nullable warning)",
+    "headless --suite=core (PASS)",
+    "headless and native --suite=render-interest (PASS): 200 spatial queries, 6000 LOD motion steps against full-scan reference, main/remote viewports, origin rebases and render-distance changes",
+    "native full journey --until-station=10 (PASS), no Godot process remaining after checks"
+  ],
+  "reproduce": [
+    "--path godot",
+    "--resolution 1920x1080",
+    "tests/runner.tscn",
+    "--",
+    "--suite=save-performance",
+    "--phase=world-journey-visibility-rerun",
+    "--follow-train=35",
+    "--near-train=35",
+    "--train-window=true",
+    "--until-station=10",
+    "--live-weather=true",
+    "--frames=100000",
+    "--timeout=1000",
+    "--save=res://.godot/christmas-render-profile/save",
+    "--output=res://.godot/christmas-render-profile"
+  ],
+  "rawTraces": "godot/.godot/christmas-render-profile/world-follow-visibility-rerun-{before,after}.json and world-journey-visibility-rerun.json (ignored local artifacts)"
+}

@@ -36,6 +36,7 @@ public partial class Main : Node3D
 		GetViewport().GuiEmbedSubwindows = true;
 		SoundSettings.Load();
 		GraphicsSettings.Load();
+		GraphicsSettings.ApplyFrameRate();
 		Catalog = JsonData.Read("res://assets/vehicles/catalog.json");
 		Vehicles = new(Catalog);
 		Camera = new();

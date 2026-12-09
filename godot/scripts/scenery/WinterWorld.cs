@@ -88,6 +88,7 @@ public partial class WinterWorld : Node3D
     }
     public override void _Process(double delta)
     {
+        using var probe = FrameProbe.Measure("winter.update");
         double dt = Math.Clamp(delta, 0, .25);
         if (State.DayNight) State.Hour = (State.Hour + dt * 24 / 1200) % 24;
         if (State.Enabled)
@@ -115,6 +116,7 @@ public partial class WinterWorld : Node3D
     }
     private void UpdateEnvironment()
     {
+        using var probe = FrameProbe.Measure("winter.environment");
         if (!IsInstanceValid(_sun)) return;
         double angle = (State.Hour - 6) * Math.Tau / 24;
         float altitude = (float)Math.Sin(angle);
@@ -140,6 +142,7 @@ public partial class WinterWorld : Node3D
     }
     private void UpdateVehicleLights()
     {
+        using var probe = FrameProbe.Measure("winter.vehicle_lights");
         if (!State.Enabled) return;
         foreach (var parked in Game.Trains.Parked)
             foreach (var visual in parked.Visuals)
@@ -147,6 +150,7 @@ public partial class WinterWorld : Node3D
     }
     private void UpdateRails(double dt)
     {
+        using var probe = FrameProbe.Measure("winter.rails");
         foreach (int id in _rails.Keys.ToArray())
             if (!Game.TrackRenderer.Holders.TryGetValue(id, out var holder) || _rails[id].GetParent() != holder)
             { if (IsInstanceValid(_rails[id])) _rails[id].QueueFree(); _rails.Remove(id); }

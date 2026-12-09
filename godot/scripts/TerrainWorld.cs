@@ -50,7 +50,11 @@ public partial class TerrainWorld : Node3D
     private readonly Dictionary<Vector2I, double> _lodHeights = new();
     private readonly Queue<Vector2I> _lodHeightOrder = new();
     private readonly Dictionary<Vector2I, (int Segments, float CenterY)> _chunkInfo = new();
-    private Vector3? _treeLodEye;
+    private TrackVector? _treeLodEye;
+    private readonly TreeLodGrid _treeLodGrid = new();
+    internal bool OptimizeTreeLod = true;
+    internal int TreeLodChecks { get; private set; }
+    internal int TreeLodLookups { get; private set; }
     private Dictionary<Vector2I, TreeExclusion[]> _sceneryClearance = new();
     public void SetSceneryClearance(IEnumerable<TreeExclusion> exclusions)
     {
@@ -113,6 +117,7 @@ public partial class TerrainWorld : Node3D
         if (!Chunks.TryGetValue(key, out var holder))
             return;
         _visibleTrees[key] = visible;
+        _treeLodGrid.Committed(key);
         if (Trees.ActiveVisual(key) is { } trees)
             UpdateTreeLod(key, holder, trees);
     }
@@ -187,11 +192,26 @@ public partial class TerrainWorld : Node3D
             LastUploads++;
         }
         var eye = Camera is WorldCamera worldCamera ? worldCamera.WorldPosition : Generator.Space.ToWorld(Camera.Position);
-        if (_treeLodEye != Camera.Position)
+        TreeLodChecks = TreeLodLookups = 0;
+        if (_treeLodEye != eye)
         {
-            _treeLodEye = Camera.Position;
-            foreach (var (key, holder) in Chunks)
-                if (Trees.ActiveVisual(key) is { } trees) UpdateTreeLod(key, holder, trees);
+            using var lodProbe = FrameProbe.Measure("trees.lod");
+            _treeLodEye = eye;
+            if (OptimizeTreeLod)
+            {
+                foreach (var key in _treeLodGrid.Collect(eye, TreeDetail))
+                {
+                    TreeLodLookups++;
+                    if (Chunks.TryGetValue(key, out var holder) && Trees.ActiveVisual(key) is { } trees)
+                    { UpdateTreeLod(key, holder, trees); TreeLodChecks++; }
+                }
+            }
+            else
+                foreach (var (key, holder) in Chunks)
+                {
+                    TreeLodLookups++;
+                    if (Trees.ActiveVisual(key) is { } trees) { UpdateTreeLod(key, holder, trees); TreeLodChecks++; }
+                }
         }
         var center = new Vector2I((int)Math.Floor(eye.X / Chunk), (int)Math.Floor(eye.Z / Chunk));
         _water.Position = new(Camera.Position.X, _water.Position.Y, Camera.Position.Z);

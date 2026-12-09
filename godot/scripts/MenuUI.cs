@@ -205,6 +205,7 @@ public partial class MenuUI : Control
         ReliefValue = Label("1,800 m", reliefRow, 9, "c0cbbd");
         Relief = new()
         {
+            Scrollable = false,
             MinValue = 400,
             MaxValue = 3000,
             Step = 100,

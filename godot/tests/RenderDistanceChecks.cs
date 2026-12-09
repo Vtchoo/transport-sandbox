@@ -16,6 +16,7 @@ public static class RenderDistanceChecks
             return network.ConnectNodes(a, b)!;
         }
         var near = Edge(0, 100); var far = Edge(10000, 500); var beyond = Edge(10500, 200);
+        for (int i = 0; i < 40; i++) Edge(20000 + i * 500, 30);
         network.SetSignal(near.A, 1, RailSignalKind.Normal);
         var remoteSignalTrack = Edge(10250, 50);
         network.SetSignal(remoteSignalTrack.A, 1, RailSignalKind.Chain);
@@ -50,6 +51,9 @@ public static class RenderDistanceChecks
             check(interest.Refresh() == stable, "Stationary cameras do not invalidate static track visibility");
             check(renderer.Holders[near.Id].Visible && !renderer.Holders[far.Id].Visible,
                 "Track geometry outside view distance is hidden");
+            camera.Position += Vector3.Right * .01f; renderer._Process(0);
+            check(renderer.VisibilityChecks < network.Edges.Count / 4,
+                "Moving the camera only visits nearby indexed tracks instead of scanning the whole railway");
             var train = editor.Builder.Get(remote.Id);
             preview.Train(train, remote, editor.Catalog, parent.GetViewport().World3D); open = true;
             editor.AdvanceMovement(0); renderer._Process(0);
@@ -58,6 +62,8 @@ public static class RenderDistanceChecks
                 "Remote viewports retain signal instances on the remote layer");
             check(remote.Visuals[0].RenderLayers == RenderViews.RemoteLayer && renderer.Holders[far.Id].Visible && !renderer.Holders[beyond.Id].Visible,
                 "A remote train viewport retains only nearby track and trains, without a physics tick");
+            check(renderer.SurfaceBatches.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().Any(m => m.Layers == RenderViews.RemoteLayer),
+                "Batched tracks retain their remote-only camera layer");
             check(preview.Camera.Far == 100 && (camera.CullMask & RenderViews.RemoteLayer) == 0
                 && editor.Instances.GetChildren().OfType<MultiMeshInstance3D>().Any(b => b.Layers == RenderViews.RemoteLayer),
                 "Remote batches use a separate layer and the train viewport has a 100 metre far plane");
@@ -67,6 +73,8 @@ public static class RenderDistanceChecks
                 "Closing a remote viewport releases its signal instances");
             check(remote.Visuals[0].RenderLayers == 0 && !renderer.Holders[far.Id].Visible,
                 "Closing or suspending the remote view releases its rendering interest");
+            check(renderer.SurfaceBatches.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().Where(m => m.Layers == RenderViews.RemoteLayer).All(m => !m.IsVisibleInTree()),
+                "Closing a remote view hides its batched tracks immediately");
             train.Running = true; double u = remote.Position.U;
             editor.AdvanceMovement(.1);
             check(remote.Position.U != u && remote.Visuals[0].WheelTurns > 0 && remote.Visuals[0].RenderLayers == 0,
@@ -86,6 +94,14 @@ public static class RenderDistanceChecks
             // Bounding boxes, rather than segment midpoints, retain long tracks that enter the view.
             check(interest.Layers(new Aabb(camera.GlobalPosition - new Vector3(50000, 0, 0), new(50000, 1, 1))) != 0,
                 "A long segment touching the view is not culled because its midpoint is distant");
+            range = 100;
+            camera.Position = network.Nodes[far.A].Position + new Vector3(0, 20, 50);
+            renderer._Process(0);
+            network.Space.Rebase(network.Nodes[far.A].WorldPosition);
+            camera.Position = network.Nodes[far.A].Position + new Vector3(0, 20, 50);
+            renderer._Process(0);
+            check(renderer.Holders[far.Id].Visible && !renderer.Holders[near.Id].Visible,
+                "An origin shift rebuilds indexed bounds and preserves immediate track visibility");
         }
         finally { editor.Free(); renderer.Free(); layer.Free(); camera.Free(); }
         await frame();
