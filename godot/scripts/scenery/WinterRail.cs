@@ -13,17 +13,26 @@ public partial class WinterRail : MeshInstance3D
     private readonly ImageTexture _texture;
     private bool _dirty;
     private bool _full = true;
+    private readonly double _length;
+    private readonly double _sampleMetres, _rampMetres, _rampSamples;
+    private float _startCoverage = 1, _endCoverage = 1;
+    internal const float TransitionMetres = 8;
     internal int UploadCount { get; private set; }
     public WinterRail(TrackCurve curve, float gauge)
     {
         Name = "RailSnow";
+        _length = curve.Length;
         int steps = Math.Max(1, (int)Math.Ceiling(curve.Length / 4));
+        _sampleMetres = _length / steps;
+        _rampMetres = Math.Min(TransitionMetres, _length / 2);
+        _rampSamples = _sampleMetres > 0 ? _rampMetres / _sampleMetres : 0;
         _cover = new float[steps + 1]; Array.Fill(_cover, 1);
         _pixels = new byte[_cover.Length]; Array.Fill(_pixels, (byte)255);
         _image = Image.CreateEmpty(_cover.Length, 1, false, Image.Format.R8); _image.Fill(Colors.White);
         _texture = ImageTexture.CreateFromImage(_image);
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/rail_snow.gdshader") };
         material.SetShaderParameter("coverage", _texture);
+        material.SetShaderParameter("coverage_uv", new Vector2((float)steps / (steps + 1), .5f / (steps + 1)));
         var vertices = new List<Vector3>(); var normals = new List<Vector3>(); var uv = new List<Vector2>(); var indices = new List<int>();
         var origin = curve.PointAt(0).Float();
         for (int i = 0; i <= steps; i++)
@@ -45,6 +54,30 @@ public partial class WinterRail : MeshInstance3D
         Mesh = mesh; MaterialOverride = material; CastShadow = ShadowCastingSetting.Off;
     }
     public float[] Capture() => (float[])_cover.Clone();
+    internal float EndpointCoverage(bool start) => _cover[start ? 0 : _cover.Length - 1];
+    internal void SetJunctionCoverage(float start, float end)
+    {
+        if (_startCoverage == start && _endCoverage == end) return;
+        _startCoverage = start; _endCoverage = end; _dirty = true;
+    }
+    internal float VisualCoverage(int index)
+    {
+        float value = _cover[index];
+        if (_startCoverage >= value && _endCoverage >= value) return value;
+        if (index >= _rampSamples && _cover.Length - 1 - index >= _rampSamples) return value;
+        // Cap each ramp at half the edge so short edges retain both junction values.
+        double ramp = _rampMetres;
+        if (ramp <= 0) return value;
+        double distance = _sampleMetres * index;
+        static float Blend(float endpoint, float own, double distance, double ramp)
+        {
+            float t = (float)Math.Clamp(distance / ramp, 0, 1);
+            t *= t * (3 - 2 * t);
+            return Math.Min(own, endpoint + (own - endpoint) * t);
+        }
+        value = Blend(_startCoverage, value, distance, ramp);
+        return Blend(_endCoverage, value, _length - distance, ramp);
+    }
     public void Restore(float[] values)
     {
         if (values.Length != _cover.Length) return;
@@ -79,7 +112,7 @@ public partial class WinterRail : MeshInstance3D
         for (int i = 0; i < _cover.Length; i++)
         {
             // Match Image's float-to-R8 truncation; retain full precision in the save mask.
-            byte value = (byte)(_cover[i] * 255.0);
+            byte value = (byte)(VisualCoverage(i) * 255.0);
             if (_pixels[i] == value) continue;
             _pixels[i] = value; changed = true;
         }

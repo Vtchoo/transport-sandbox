@@ -58,6 +58,10 @@ public partial class TestRunner : Node
                 case "winter":
                     await WinterChecks.Run(Check, this, Frame);
                     break;
+                case "rail-snow-transitions":
+                    WinterRailTransitionChecks.Run(Check, this);
+                    if (DisplayServer.GetName() != "headless") await WinterRailTransitionChecks.Capture(this, Frame);
+                    break;
                 case "tree-shadows":
                     TreeChecks.Run(Check);
                     await TreeShadowChecks.Run(this, Frame, Check);

@@ -10,6 +10,7 @@ public static class WinterChecks
 {
     public static async Task Run(Action<bool,string> check, Node parent, Func<Task> frame)
     {
+        WinterRailTransitionChecks.Run(check, parent);
         var catalog = VehicleCatalog.Load();
         var launch = SnowPlowParticles.LaunchVelocity(Vector3.Forward,20,4,3);
         check(Math.Abs(launch.Dot(Vector3.Forward)-20)<.001f && launch.Y==3,

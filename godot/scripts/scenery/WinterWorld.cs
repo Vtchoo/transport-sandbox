@@ -29,6 +29,7 @@ public partial class WinterWorld : Node3D
     private WorldEnvironment _environment = null!;
     internal WorldSnowfall Snowfall { get; private set; } = null!;
     private readonly Dictionary<int, WinterRail> _rails = new();
+    private readonly WinterRailTransitions _railTransitions = new();
     private readonly Dictionary<int, SnowPlowParticles> _plows = new();
     private double _refresh;
     private Node3D _trees = null!;
@@ -70,6 +71,7 @@ public partial class WinterWorld : Node3D
         _trees = new() { Name = "PlantedChristmasTrees" }; AddChild(_trees);
         RebuildTrees();
         Game.Camera.Space.Rebased += Rebase;
+        Game.TrackNetwork.Changed += _railTransitions.Invalidate;
         _sun = Game.GetChildren().OfType<DirectionalLight3D>().First();
         _environment = Game.GetChildren().OfType<WorldEnvironment>().First();
         Snowfall = new() { SourcePosition = Game.Camera.Position + Vector3.Up * 15 };
@@ -201,6 +203,8 @@ public partial class WinterWorld : Node3D
             particles.Emitting = cleared && Math.Abs(train.Speed) > 1;
         }
         foreach (int id in _plows.Keys.Where(id => !live.Contains(id)).ToArray()) { _plows[id].QueueFree(); _plows.Remove(id); }
+        using (FrameProbe.Measure("winter.rail_transitions"))
+            _railTransitions.Update(Game.TrackNetwork, _rails, State.RailSnow);
         using (FrameProbe.Measure("winter.mask_upload"))
             foreach (var rail in _rails.Values) rail.Upload();
     }
@@ -256,6 +260,7 @@ public partial class WinterWorld : Node3D
     public override void _ExitTree()
     {
         Game.Camera.Space.Rebased -= Rebase;
+        Game.TrackNetwork.Changed -= _railTransitions.Invalidate;
         RenderingServer.GlobalShaderParameterSet("winter_enabled", 0f);
         RenderingServer.GlobalShaderParameterSet("winter_snow", 0f);
         RenderingServer.GlobalShaderParameterSet("winter_daylight", 1f);

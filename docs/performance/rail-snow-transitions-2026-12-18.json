@@ -1,0 +1,152 @@
+{
+  "date": "2026-12-18",
+  "feature": "Eight-metre visual rail-snow endpoint gradients with minimum coverage shared across compatible junction legs",
+  "saveUtc": "2026-12-14T12:27:18.8362669Z",
+  "train": 32,
+  "seconds": 20,
+  "frames": 635,
+  "viewport": [
+    1920,
+    1080
+  ],
+  "metrics": {
+    "render.gpu": {
+      "meanMs": 21.376748011431356,
+      "p95Ms": 26.496999740600586,
+      "maxMs": 36.31999969482422
+    },
+    "render.cpu": {
+      "meanMs": 16.139691325060024,
+      "p95Ms": 21.48200035095215,
+      "maxMs": 38.744998931884766
+    },
+    "train.update": {
+      "meanMs": 9.639213385826771,
+      "p95Ms": 18.4744,
+      "maxMs": 59.1353
+    },
+    "winter.rail_transitions": {
+      "meanMs": 0.05697259842519685,
+      "p95Ms": 0.425,
+      "maxMs": 1.0842
+    },
+    "winter.mask_upload": {
+      "meanMs": 0.06917370078740158,
+      "p95Ms": 0.3994,
+      "maxMs": 2.576
+    },
+    "winter.update": {
+      "meanMs": 1.4522185826771654,
+      "p95Ms": 9.0283,
+      "maxMs": 16.1495
+    }
+  },
+  "additionalDrawCalls": 0,
+  "additionalTextureSamples": 0,
+  "notes": [
+    "Uses the December 14 copied factory-yard save for consistency with earlier investigations.",
+    "Both runs use the same implementation, save, train, viewport and 20-second capture. This compares workload conditions, not a code optimization.",
+    "Topology is cached until the network changes. Junction coverage updates in the existing 0.15-second winter refresh.",
+    "Raw simulation/save coverage remains unchanged. Texture uploads still skip unchanged R8 pixels.",
+    "Preview: godot/.godot/rail-snow-transitions/junction.png",
+    "Component CPU means include zero on frames without a scheduled winter refresh; nested scopes must not be added together.",
+    "Clean run completed with C# follow-performance: PASS. Godot reported log/cache write and certificate-store access errors.",
+    "One run per condition; background activity and run-to-run variance remain possible. Original user save was not modified."
+  ],
+  "runs": [
+    {
+      "name": "snow-transitions",
+      "condition": "Other game instance was running, as subsequently reported by the user.",
+      "summaryMs": {
+        "frames": 325,
+        "mean": 61.53737630769238,
+        "p50": 56.4878,
+        "p95": 97.5861,
+        "p99": 140.9995,
+        "max": 210.0331,
+        "rebases": 1,
+        "over50": 232,
+        "over100": 16
+      },
+      "metrics": {
+        "render.gpu": {
+          "meanMs": 52.83915697537936,
+          "p95Ms": 103.80000305175781,
+          "maxMs": 206.98699951171875
+        },
+        "render.cpu": {
+          "meanMs": 21.579033907376804,
+          "p95Ms": 28.784000396728516,
+          "maxMs": 72.5719985961914
+        },
+        "train.update": {
+          "meanMs": 23.39429507692308,
+          "p95Ms": 35.5069,
+          "maxMs": 57.8367
+        },
+        "winter.rail_transitions": {
+          "meanMs": 0.09939076923076923,
+          "p95Ms": 0.4311,
+          "maxMs": 1.1589
+        },
+        "winter.mask_upload": {
+          "meanMs": 0.14380830769230768,
+          "p95Ms": 0.6554,
+          "maxMs": 2.3336
+        },
+        "winter.update": {
+          "meanMs": 2.674187076923077,
+          "p95Ms": 9.7519,
+          "maxMs": 16.7908
+        }
+      }
+    },
+    {
+      "name": "snow-transitions-clean",
+      "condition": "Other game instance closed; process check confirmed only the benchmark console and child game process.",
+      "summaryMs": {
+        "frames": 635,
+        "mean": 31.40433448818898,
+        "p50": 30.073,
+        "p95": 43.9898,
+        "p99": 55.9571,
+        "max": 85.445,
+        "rebases": 1,
+        "over50": 14,
+        "over100": 0
+      },
+      "metrics": {
+        "render.gpu": {
+          "meanMs": 21.376748011431356,
+          "p95Ms": 26.496999740600586,
+          "maxMs": 36.31999969482422
+        },
+        "render.cpu": {
+          "meanMs": 16.139691325060024,
+          "p95Ms": 21.48200035095215,
+          "maxMs": 38.744998931884766
+        },
+        "train.update": {
+          "meanMs": 9.639213385826771,
+          "p95Ms": 18.4744,
+          "maxMs": 59.1353
+        },
+        "winter.rail_transitions": {
+          "meanMs": 0.05697259842519685,
+          "p95Ms": 0.425,
+          "maxMs": 1.0842
+        },
+        "winter.mask_upload": {
+          "meanMs": 0.06917370078740158,
+          "p95Ms": 0.3994,
+          "maxMs": 2.576
+        },
+        "winter.update": {
+          "meanMs": 1.4522185826771654,
+          "p95Ms": 9.0283,
+          "maxMs": 16.1495
+        }
+      }
+    }
+  ]
+}
