@@ -25,7 +25,7 @@ public static class TreeChecks
         }
         var reference = JsonData.Read("res://tests/tree-fixtures.json");
         var geometry = reference.GetProperty("geometry");
-        void Mesh(ArrayMesh mesh, JsonElement expected)
+        void Mesh(ArrayMesh mesh, JsonElement expected, double heightScale = 1)
         {
             var arrays = mesh.SurfaceGetArrays(0);
             var vertices = arrays[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
@@ -42,7 +42,7 @@ public static class TreeChecks
             for (int i = 0; i < vertices.Length; i++)
             {
                 error = Math.Max(error, Math.Abs(vertices[i].X - expected[i * 3].GetDouble()));
-                error = Math.Max(error, Math.Abs(vertices[i].Y - expected[i * 3 + 1].GetDouble()));
+                error = Math.Max(error, Math.Abs(vertices[i].Y - expected[i * 3 + 1].GetDouble() * heightScale));
                 error = Math.Max(error, Math.Abs(vertices[i].Z - expected[i * 3 + 2].GetDouble()));
                 check(Math.Abs(normals[i].Length() - 1) < .00001, "Tree normal is normalized");
             }
@@ -50,11 +50,26 @@ public static class TreeChecks
             for (int i = 0; i < indices.Length; i += 3)
                 check(indices[i] == i && indices[i + 1] == i + 2 && indices[i + 2] == i + 1, "Tree faces use Godot winding");
         }
-        Mesh(TreeScenery.Trunk, geometry.GetProperty("trunk"));
+        Mesh(TreeScenery.Trunk, geometry.GetProperty("trunk"), .38);
         for (int species = 0; species < 2; species++)
         {
-            Mesh(TreeScenery.Crown(species, false), geometry.GetProperty("crowns")[species]);
-            Mesh(TreeScenery.Crown(species, true), geometry.GetProperty("distant")[species]);
+            foreach (int lod in new[] { 0, 1, 2 })
+            {
+                var mesh = TreeScenery.Crown(species, lod);
+                using var arrays = mesh.SurfaceGetArrays(0);
+                var positions = arrays[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
+                var uv = arrays[(int)Godot.Mesh.ArrayType.TexUV].AsVector2Array();
+                var indices = arrays[(int)Godot.Mesh.ArrayType.Index].AsInt32Array();
+                check(indices.Length / 3 == (10 - lod * 2), "Foliage cards meet the near/middle/far triangle budget");
+                check(uv.Length == positions.Length && uv.All(v => v.X > 0 && v.X < 1 && v.Y > 0 && v.Y < 1),
+                    "Foliage UVs remain inside the padded atlas; canopy cards use the round broadleaf sprite");
+                check(positions.All(v => v.IsFinite()) && indices.All(i => i >= 0 && i < positions.Length), "Foliage mesh has finite positions and valid indices");
+                check(mesh.ShadowMesh == null && mesh.SurfaceGetMaterial(0) is ShaderMaterial,
+                    "Alpha-tested foliage keeps UVs for its depth and shadow passes");
+                // At least one card has projected area from above; trees must not disappear at nadir.
+                check(Enumerable.Range(0, indices.Length / 3).Any(i => Math.Abs((positions[indices[i*3+1]] - positions[indices[i*3]])
+                    .Cross(positions[indices[i*3+2]] - positions[indices[i*3]]).Y) > .01f), "Foliage remains visible from directly above");
+            }
         }
         var woodland = TreeScenery.CreateWoodland();
         check(woodland.Batches.Sum(batch => batch.Crown.Multimesh.InstanceCount) == 256, "All original menu trees are present");
@@ -86,7 +101,7 @@ public static class TreeChecks
         woodland.UpdateLod(1100);
         check(woodland.Batches.All(batch => !batch.Trunk.Visible), "Tree trunks hide at 1100 metres");
         woodland.UpdateLod(849);
-        check(woodland.Batches.All(batch => batch.Trunk.Visible && batch.Crown.Multimesh.Mesh == TreeScenery.Crown(batch.Species, false)), "Tree LOD restores when approaching");
+        check(woodland.Batches.All(batch => batch.Trunk.Visible && batch.Crown.Multimesh.Mesh == TreeScenery.Crown(batch.Species, 1)), "Approaching from 850 restores middle foliage LOD");
         check(woodland.Batches.All(b => b.ShadowCrown.Visible && b.ShadowCrown.CastShadow == GeometryInstance3D.ShadowCastingSetting.ShadowsOnly
             && b.Crown.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off), "Distant trees use separate coarse shadow casters without changing their visible crowns");
         woodland.UpdateLod(900);
@@ -100,6 +115,15 @@ public static class TreeChecks
         int changes = woodland.LodChanges;
         for (int i = 0; i < 100; i++) woodland.UpdateLod(500);
         check(woodland.LodChanges == changes, "Unchanged tree LOD does not repeatedly update rendering resources");
+        void ExpectLod(double distance, int detail, int expected)
+        {
+            woodland.UpdateLod(distance, detail);
+            check(woodland.Batches.All(b => b.Crown.Multimesh.Mesh == TreeScenery.Crown(b.Species, expected)),
+                $"Tree distance {distance}, detail {detail} selects foliage LOD {expected}");
+        }
+        ExpectLod(249, 2, 0); ExpectLod(250, 2, 1); ExpectLod(850, 2, 2);
+        ExpectLod(499, 3, 0); ExpectLod(500, 3, 1); ExpectLod(1699, 3, 1); ExpectLod(1700, 3, 2);
+        ExpectLod(0, 1, 2); ExpectLod(100, 2, 0);
         if (DisplayServer.GetName() != "headless")
             foreach (var batch in woodland.Batches)
             {

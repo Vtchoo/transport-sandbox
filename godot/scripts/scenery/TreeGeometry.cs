@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace TransportSandbox;
 
 // Geometry conventions adapted from Three.js (MIT); license in assets/menu/README.md.
-/// <summary>Original tree primitives, with Three.js vertex conventions and Godot face winding.</summary>
+/// <summary>Instanced foliage cards and small solid trunks. Crown coordinates are normalized by radius/height.</summary>
 public static class TreeGeometry
 {
     private readonly record struct V(double X, double Y, double Z)
@@ -45,27 +45,69 @@ public static class TreeGeometry
     public static ArrayMesh Trunk()
     {
         var builder = new Builder();
-        Cylinder(builder, .013, .025, 1, 5, .5, false);
+        Cylinder(builder, .013, .025, .38, 5, .19, false);
         return builder.Mesh();
     }
-    public static ArrayMesh Crown(int species, bool distant)
+    public static ArrayMesh ShadowCrown(int species)
     {
         var builder = new Builder();
-        if (species == 1)
+        if (species == 1) Cylinder(builder, 0, 1, .82, 5, .59, true);
+        else Icosahedron(builder, 0, new(0, .69, 0), new(1, .32, .9));
+        return builder.Mesh();
+    }
+    public static ArrayMesh Crown(int species, bool distant) => Crown(species, distant ? 2 : 0);
+    public static ArrayMesh Crown(int species, int lod)
+    {
+        var vertices = new List<Vector3>(); var normals = new List<Vector3>();
+        var uv = new List<Vector2>(); var indices = new List<int>();
+        float bottom = species == 1 ? .12f : .33f, top = 1.02f;
+        float middle = (bottom + top) * .5f, half = (top - bottom) * .5f;
+        // Tight sprite bounds exclude transparent atlas padding, keeping crowns at their intended height.
+        static Vector2 Uv(int sprite, Vector2 p) => sprite == 0
+            ? new(.034f + p.X * .44f, .204f + p.Y * .607f)
+            : new(.519f + p.X * .446f, .128f + p.Y * .718f);
+        void Quad(Vector3[] corners, int sprite)
         {
-            var parts = distant ? new[] { (1.0, .82, .59) } : new[] { (1.0, .57, .4), (.82, .52, .6), (.56, .43, .8) };
-            foreach (var (r, h, y) in parts)
-                Cylinder(builder, 0, r, h, distant ? 5 : 7, y, true);
+            int first = vertices.Count;
+            Vector2[] coords = { new(0, 1), new(1, 1), new(1, 0), new(0, 0) };
+            for (int i = 0; i < 4; i++)
+            {
+                var v = corners[i]; vertices.Add(v);
+                normals.Add(new Vector3(v.X * .4f, .8f, v.Z * .4f).Normalized());
+                uv.Add(Uv(sprite, coords[i]));
+            }
+            indices.AddRange(new[] { first, first + 2, first + 1, first, first + 3, first + 2 });
+        }
+        void Upright(float yaw)
+        {
+            var rotation = new Basis(Vector3.Up, yaw);
+            Vector3 Point(float x, float y) => rotation * new Vector3(x, y, 0) + new Vector3(0, middle, 0);
+            Quad(new[] { Point(-1, -half), Point(1, -half), Point(1, half), Point(-1, half) }, species);
+        }
+        void Canopy(float y, float radius)
+        {
+            // Horizontal cards must use radius in BOTH axes, independent of the tree's height scaling.
+            Quad(new[] { new Vector3(-radius, y, radius), new(radius, y, radius),
+                new(radius, y, -radius), new(-radius, y, -radius) }, 0);
+        }
+        if (lod == 2)
+        {
+            Upright(0); Upright(MathF.PI / 2);
+            Canopy(species == 1 ? .5f : .7f, species == 1 ? .65f : .85f);
         }
         else
         {
-            var parts = distant ? new[] { (0.0, .69, 0.0, 1.0, .32, .9) } : new[] {
-                (0.0,.72,0.0,.85,.29,.8),(-.4,.57,.12,.64,.24,.67),
-                (.42,.62,.17,.66,.27,.65),(.05,.59,-.4,.72,.26,.63) };
-            foreach (var (x, y, z, sx, sy, sz) in parts)
-                Icosahedron(builder, distant ? 0 : 1, new(x, y, z), new(sx, sy, sz));
+            for (int i = 0; i < 3; i++) Upright(i * MathF.PI / 3);
+            Canopy(species == 1 ? .45f : .6f, species == 1 ? .72f : .9f);
+            if (lod == 0) Canopy(species == 1 ? .72f : .82f, species == 1 ? .38f : .65f);
         }
-        return builder.Mesh();
+        using var arrays = new Godot.Collections.Array(); arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray();
+        arrays[(int)Mesh.ArrayType.Normal] = normals.ToArray();
+        arrays[(int)Mesh.ArrayType.TexUV] = uv.ToArray();
+        arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
+        var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        return mesh;
     }
     private static void Cylinder(Builder builder, double top, double bottom, double height, int segments, double y, bool flat)
     {

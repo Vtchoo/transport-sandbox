@@ -1,0 +1,523 @@
+{
+  "date": "2026-12-18",
+  "baselineCommit": "18aefd9ff0d02195d8187de0dd7fd340b3d75324",
+  "engine": "Godot 4.7.2 Mono, Compatibility/OpenGL",
+  "gpu": "Intel Iris Xe Graphics",
+  "saveUtc": "2026-12-14T12:27:18.8362669Z",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "settings": {
+    "terrainRings": 3,
+    "treeDetail": 2,
+    "shadows": false,
+    "resolutionScale": 1,
+    "fxaa": false,
+    "vsync": false,
+    "frameRateLimit": 0
+  },
+  "crownTriangles": {
+    "broadleaf": {
+      "beforeNear": 320,
+      "beforeFar": 20,
+      "afterNear": 10,
+      "afterFar": 6
+    },
+    "conifer": {
+      "beforeNear": 42,
+      "beforeFar": 10,
+      "afterNear": 10,
+      "afterFar": 6
+    }
+  },
+  "runs": [
+    {
+      "name": "solid-trees",
+      "train": 32,
+      "seconds": 20,
+      "frameTimeMs": {
+        "frames": 729,
+        "mean": 27.323374485596727,
+        "p50": 26.3117,
+        "p95": 35.8226,
+        "p99": 43.5962,
+        "max": 65.2929,
+        "rebases": 1,
+        "over50": 3,
+        "over100": 0
+      },
+      "metrics": {
+        "render.gpu": {
+          "mean": 19.22793552937658,
+          "p95": 23.093000411987305,
+          "max": 32.74700164794922
+        },
+        "render.cpu": {
+          "mean": 14.779242781127595,
+          "p95": 17.94700050354004,
+          "max": 42.31800079345703
+        },
+        "render.primitives": {
+          "mean": 2652665.828532236,
+          "p95": 2656795,
+          "max": 2658559
+        },
+        "render.draw_calls": {
+          "mean": 1245.5267489711935,
+          "p95": 1260,
+          "max": 1264
+        },
+        "train.update": {
+          "mean": 7.885335390946501,
+          "p95": 12.4656,
+          "max": 31.0877
+        },
+        "winter.update": {
+          "mean": 1.1600958847736624,
+          "p95": 7.6155,
+          "max": 11.752
+        }
+      },
+      "fiveSecondBins": [
+        {
+          "startSeconds": 0,
+          "frames": 172,
+          "frameMeanMs": 28.788827325581394,
+          "gpuMeanMs": 19.702302311742027
+        },
+        {
+          "startSeconds": 5,
+          "frames": 181,
+          "frameMeanMs": 27.48532872928177,
+          "gpuMeanMs": 19.223430939142215
+        },
+        {
+          "startSeconds": 10,
+          "frames": 187,
+          "frameMeanMs": 26.6729,
+          "gpuMeanMs": 18.823588253980013
+        },
+        {
+          "startSeconds": 15,
+          "frames": 188,
+          "frameMeanMs": 26.45830744680851,
+          "gpuMeanMs": 19.198781916435728
+        }
+      ],
+      "firstPosition": [
+        728.9298400878906,
+        6416.516448974609
+      ],
+      "lastPosition": [
+        728.9298400878906,
+        6416.516448974609
+      ]
+    },
+    {
+      "name": "solid-trees-moving",
+      "train": 14,
+      "seconds": 45,
+      "frameTimeMs": {
+        "frames": 1478,
+        "mean": 30.357701353179998,
+        "p50": 27.9408,
+        "p95": 48.8582,
+        "p99": 61.8617,
+        "max": 92.217,
+        "rebases": 0,
+        "over50": 63,
+        "over100": 0
+      },
+      "metrics": {
+        "render.gpu": {
+          "mean": 19.355384995714736,
+          "p95": 25.131000518798828,
+          "max": 36.12300109863281
+        },
+        "render.cpu": {
+          "mean": 12.54067658506969,
+          "p95": 17.246999740600586,
+          "max": 28.641000747680664
+        },
+        "render.primitives": {
+          "mean": 2062672.49458728,
+          "p95": 2152041,
+          "max": 2154543
+        },
+        "render.draw_calls": {
+          "mean": 1063.8579161028417,
+          "p95": 1208,
+          "max": 1221
+        },
+        "train.update": {
+          "mean": 10.62986705006766,
+          "p95": 24.0814,
+          "max": 72.5181
+        },
+        "winter.update": {
+          "mean": 1.437743098782138,
+          "p95": 8.3964,
+          "max": 14.5461
+        }
+      },
+      "fiveSecondBins": [
+        {
+          "startSeconds": 0,
+          "frames": 128,
+          "frameMeanMs": 38.65520078125,
+          "gpuMeanMs": 21.14127342402935
+        },
+        {
+          "startSeconds": 5,
+          "frames": 155,
+          "frameMeanMs": 32.254651612903224,
+          "gpuMeanMs": 19.882509717633646
+        },
+        {
+          "startSeconds": 10,
+          "frames": 181,
+          "frameMeanMs": 27.571624861878455,
+          "gpuMeanMs": 18.13494480512419
+        },
+        {
+          "startSeconds": 15,
+          "frames": 186,
+          "frameMeanMs": 26.78232311827957,
+          "gpuMeanMs": 18.475290272825507
+        },
+        {
+          "startSeconds": 20,
+          "frames": 189,
+          "frameMeanMs": 26.267444973544972,
+          "gpuMeanMs": 17.98702651735336
+        },
+        {
+          "startSeconds": 25,
+          "frames": 138,
+          "frameMeanMs": 36.2691,
+          "gpuMeanMs": 21.555869572404504
+        },
+        {
+          "startSeconds": 30,
+          "frames": 162,
+          "frameMeanMs": 30.648219135802467,
+          "gpuMeanMs": 20.14676550876947
+        },
+        {
+          "startSeconds": 35,
+          "frames": 161,
+          "frameMeanMs": 31.075524844720494,
+          "gpuMeanMs": 19.946248433604744
+        },
+        {
+          "startSeconds": 40,
+          "frames": 177,
+          "frameMeanMs": 28.150474576271186,
+          "gpuMeanMs": 18.265802232559118
+        }
+      ],
+      "firstPosition": [
+        976.2062377929688,
+        5755.058525085449
+      ],
+      "lastPosition": [
+        964.7619323730469,
+        5891.134368896484
+      ]
+    },
+    {
+      "name": "foliage-cards-moving",
+      "train": 14,
+      "seconds": 45,
+      "frameTimeMs": {
+        "frames": 1514,
+        "mean": 29.65005052840163,
+        "p50": 28.1615,
+        "p95": 41.865,
+        "p99": 51.0314,
+        "max": 64.1862,
+        "rebases": 0,
+        "over50": 19,
+        "over100": 0
+      },
+      "metrics": {
+        "render.gpu": {
+          "mean": 17.71209246321745,
+          "p95": 20.555999755859375,
+          "max": 31.01799964904785
+        },
+        "render.cpu": {
+          "mean": 11.614330917557448,
+          "p95": 15.619999885559082,
+          "max": 36.83700180053711
+        },
+        "render.primitives": {
+          "mean": 1874157.7562747688,
+          "p95": 1965133,
+          "max": 1967425
+        },
+        "render.draw_calls": {
+          "mean": 1061.1459709379128,
+          "p95": 1208,
+          "max": 1221
+        },
+        "train.update": {
+          "mean": 10.96185,
+          "p95": 20.5063,
+          "max": 34.0687
+        },
+        "winter.update": {
+          "mean": 1.311717899603699,
+          "p95": 7.5891,
+          "max": 11.9765
+        }
+      },
+      "fiveSecondBins": [
+        {
+          "startSeconds": 0,
+          "frames": 181,
+          "frameMeanMs": 27.39382375690608,
+          "gpuMeanMs": 18.236508211378233
+        },
+        {
+          "startSeconds": 5,
+          "frames": 177,
+          "frameMeanMs": 28.045918644067797,
+          "gpuMeanMs": 17.12596605591855
+        },
+        {
+          "startSeconds": 10,
+          "frames": 188,
+          "frameMeanMs": 26.491995744680853,
+          "gpuMeanMs": 17.591005335462853
+        },
+        {
+          "startSeconds": 15,
+          "frames": 176,
+          "frameMeanMs": 28.466107954545453,
+          "gpuMeanMs": 18.347778434103187
+        },
+        {
+          "startSeconds": 20,
+          "frames": 177,
+          "frameMeanMs": 28.186758757062147,
+          "gpuMeanMs": 17.276129954278804
+        },
+        {
+          "startSeconds": 25,
+          "frames": 168,
+          "frameMeanMs": 29.636434523809527,
+          "gpuMeanMs": 17.927708324931917
+        },
+        {
+          "startSeconds": 30,
+          "frames": 164,
+          "frameMeanMs": 30.40462256097561,
+          "gpuMeanMs": 17.155963403422657
+        },
+        {
+          "startSeconds": 35,
+          "frames": 137,
+          "frameMeanMs": 36.43632773722628,
+          "gpuMeanMs": 17.858708040557637
+        },
+        {
+          "startSeconds": 40,
+          "frames": 145,
+          "frameMeanMs": 34.44495034482758,
+          "gpuMeanMs": 17.9370482938043
+        }
+      ],
+      "firstPosition": [
+        976.1573486328125,
+        5755.284996032715
+      ],
+      "lastPosition": [
+        965.0700378417969,
+        5889.040252685547
+      ]
+    },
+    {
+      "name": "foliage-cards",
+      "train": 32,
+      "seconds": 20,
+      "frameTimeMs": {
+        "frames": 549,
+        "mean": 36.32471293260475,
+        "p50": 33.8657,
+        "p95": 51.858,
+        "p99": 72.4817,
+        "max": 79.0412,
+        "rebases": 1,
+        "over50": 37,
+        "over100": 0
+      },
+      "metrics": {
+        "render.gpu": {
+          "mean": 20.046315087212456,
+          "p95": 23.617000579833984,
+          "max": 37.86199951171875
+        },
+        "render.cpu": {
+          "mean": 15.092961754303813,
+          "p95": 19.599000930786133,
+          "max": 39.71699905395508
+        },
+        "render.primitives": {
+          "mean": 2271930.1147540985,
+          "p95": 2276249,
+          "max": 2279865
+        },
+        "render.draw_calls": {
+          "mean": 1245.7322404371585,
+          "p95": 1260,
+          "max": 1264
+        },
+        "train.update": {
+          "mean": 14.656262841530054,
+          "p95": 27.2307,
+          "max": 49.6117
+        },
+        "winter.update": {
+          "mean": 1.761443897996357,
+          "p95": 8.7643,
+          "max": 10.7871
+        }
+      },
+      "fiveSecondBins": [
+        {
+          "startSeconds": 0,
+          "frames": 140,
+          "frameMeanMs": 35.44394857142857,
+          "gpuMeanMs": 20.44375707081386
+        },
+        {
+          "startSeconds": 5,
+          "frames": 110,
+          "frameMeanMs": 45.15843363636364,
+          "gpuMeanMs": 21.470118123834784
+        },
+        {
+          "startSeconds": 10,
+          "frames": 141,
+          "frameMeanMs": 35.418851773049646,
+          "gpuMeanMs": 20.254985782271582
+        },
+        {
+          "startSeconds": 15,
+          "frames": 157,
+          "frameMeanMs": 31.79810955414013,
+          "gpuMeanMs": 18.529057350887616
+        }
+      ],
+      "firstPosition": [
+        728.9298400878906,
+        6416.516448974609
+      ],
+      "lastPosition": [
+        728.9298400878906,
+        6416.516448974609
+      ]
+    }
+  ],
+  "fixedViewAbba": {
+    "framesPerCase": 240,
+    "warmupFrames": 60,
+    "batches": 42,
+    "results": [
+      {
+        "cards": false,
+        "frameMs": {
+          "mean": 30.452180416666653,
+          "p95": 39.2375,
+          "max": 55.2244
+        },
+        "gpuMs": {
+          "mean": 29.823929158846536,
+          "p95": 35.99800109863281,
+          "max": 44.284000396728516
+        },
+        "cpuMs": {
+          "mean": 15.935433304309845,
+          "p95": 20.784000396728516,
+          "max": 24.121999740600586
+        },
+        "primitives": 2649835,
+        "draws": 1226
+      },
+      {
+        "cards": true,
+        "frameMs": {
+          "mean": 26.192512916666665,
+          "p95": 35.348,
+          "max": 65.8358
+        },
+        "gpuMs": {
+          "mean": 25.661095849672954,
+          "p95": 32.382999420166016,
+          "max": 37.29999923706055
+        },
+        "cpuMs": {
+          "mean": 20.698533284664155,
+          "p95": 28.97800064086914,
+          "max": 35.909000396728516
+        },
+        "primitives": 2268917,
+        "draws": 1226
+      },
+      {
+        "cards": true,
+        "frameMs": {
+          "mean": 26.177557083333333,
+          "p95": 35.8775,
+          "max": 49.9089
+        },
+        "gpuMs": {
+          "mean": 25.522162453333536,
+          "p95": 34.48699951171875,
+          "max": 42.257999420166016
+        },
+        "cpuMs": {
+          "mean": 20.08099584579468,
+          "p95": 31.54800033569336,
+          "max": 39.49300003051758
+        },
+        "primitives": 2268917,
+        "draws": 1226
+      },
+      {
+        "cards": false,
+        "frameMs": {
+          "mean": 34.54398958333332,
+          "p95": 43.2676,
+          "max": 69.2869
+        },
+        "gpuMs": {
+          "mean": 33.930425055821736,
+          "p95": 40.83599853515625,
+          "max": 43.97999954223633
+        },
+        "cpuMs": {
+          "mean": 18.670079159736634,
+          "p95": 25.17799949645996,
+          "max": 33.470001220703125
+        },
+        "primitives": 2649835,
+        "draws": 1226
+      }
+    ]
+  },
+  "notes": [
+    "Full-game runs use a copy of the December 14 save; the original user save is not modified. Only one Godot instance was running during each benchmark.",
+    "Moving train 14 starts at 53.9 km/h; follow duration is 45 seconds. Train 32 stays parked in the factory yard during its 20-second follow window.",
+    "Full-game runs are separate loads of the same snapshot, not deterministic simulation replays. Their CPU timings vary; there is one run per condition.",
+    "Fixed-view control freezes the entire Main process subtree, retaining camera, vehicles, terrain, lighting and visible trees. Legacy meshes are reconstructed from the existing Three.js/Godot parity fixture using the former opaque material. Production code does not retain a legacy renderer.",
+    "Fixed-view ABBA uses 60 warmup frames and 240 measured frames per case. Screenshots are taken after measurement and excluded from the following warmup. Legacy position-only depth meshes are not reconstructed; shadows are off in every measured run.",
+    "GPU averages for the two legacy cases are 29.82 and 33.93 ms; card cases are 25.66 and 25.52 ms. The order reduces, but cannot eliminate, clock/thermal/background variability. Do not compare these render-only absolute times directly to full-game run times.",
+    "CPU and GPU timings overlap; do not add them. This change reduces geometry, not draw calls. Alpha cutouts add texture sampling and overdraw.",
+    "Build, native tree-cards, native tree-shadows, headless winter and all benchmark suites passed. Godot also emitted sandbox log/shader-cache write and certificate-store errors.",
+    "Raw traces and previews remain under godot/.godot/tree-cards-profile/.",
+    "Subsequent to these measurements, a four-plane middle LOD was added at chunk-centre distances 250?850 m (high detail doubles thresholds). These recorded results predate that change."
+  ]
+}

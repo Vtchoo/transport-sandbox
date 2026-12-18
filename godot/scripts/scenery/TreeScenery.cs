@@ -7,15 +7,31 @@ namespace TransportSandbox;
 
 public readonly record struct TreeData(float X, float Y, float Z, float Height, float Radius, float Yaw, int Species);
 
-/// <summary>Shared original tree meshes, instanced separately by species and terrain chunk.</summary>
+/// <summary>Shared cutout foliage cards, instanced separately by species and terrain chunk.</summary>
 public static class TreeScenery
 {
     private static ArrayMesh? _trunk;
-    private static readonly ArrayMesh?[] Near = new ArrayMesh?[2], Far = new ArrayMesh?[2];
+    private static readonly ArrayMesh?[] Near = new ArrayMesh?[2], Far = new ArrayMesh?[2], Middle = new ArrayMesh?[2], Shadows = new ArrayMesh?[2];
     public static ArrayMesh Trunk => _trunk ??= Materialize(TreeGeometry.Trunk(), false);
-    public static ArrayMesh Crown(int species, bool distant) => distant
-        ? Far[species] ??= Materialize(TreeGeometry.Crown(species, true), true)
-        : Near[species] ??= Materialize(TreeGeometry.Crown(species, false), true);
+    public static ArrayMesh Crown(int species, bool distant) => Crown(species, distant ? 2 : 0);
+    public static ArrayMesh Crown(int species, int lod) => lod switch
+    {
+        0 => Near[species] ??= Foliage(TreeGeometry.Crown(species, 0), species),
+        1 => Middle[species] ??= Foliage(TreeGeometry.Crown(species, 1), species),
+        2 => Far[species] ??= Foliage(TreeGeometry.Crown(species, 2), species),
+        _ => throw new ArgumentOutOfRangeException(nameof(lod))
+    };
+    private static ArrayMesh ShadowCrown(int species) => Shadows[species] ??= Materialize(TreeGeometry.ShadowCrown(species), true);
+    private static ArrayMesh Foliage(ArrayMesh mesh, int species)
+    {
+        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/tree_foliage.gdshader") };
+        material.SetShaderParameter("foliage", GD.Load<Texture2D>("res://assets/scenery/tree-crowns.png"));
+        var tint = LeafColor(species, 0);
+        material.SetShaderParameter("base_tint", new Vector3(tint.R, tint.G, tint.B));
+        mesh.SurfaceSetMaterial(0, material);
+        // Alpha-tested depth/shadow passes need the original UVs; do not install a position-only ShadowMesh.
+        return mesh;
+    }
     private static ArrayMesh Materialize(ArrayMesh mesh, bool crown)
     {
         // Flat shading duplicates triangle vertices. Depth-only passes can share exact positions
@@ -120,7 +136,7 @@ public static class TreeScenery
             var trunkNode = new MultiMeshInstance3D { Name = $"Trunks_{batch.Species}", Multimesh = trunk };
             var crownNode = new MultiMeshInstance3D { Name = $"Crowns_{batch.Species}", Multimesh = crown };
             using var shadow = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true,
-                Mesh = Crown(batch.Species, true), InstanceCount = batch.Crowns.Length };
+                Mesh = ShadowCrown(batch.Species), InstanceCount = batch.Crowns.Length };
             shadow.Buffer = batch.CrownBuffer;
             var shadowNode = new MultiMeshInstance3D { Name = $"TreeShadow_{batch.Species}", Multimesh = shadow,
                 Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly,
@@ -169,7 +185,8 @@ public partial class TreeChunk : Node3D
 {
     public TreeData[] Source = Array.Empty<TreeData>();
     public readonly List<TreeBatch> Batches = new();
-    private bool? _trunksVisible, _distant;
+    private bool? _trunksVisible;
+    private int? _crownLod;
     private bool _shadowLodEnabled = true;
     private (double Distance, int Detail)? _lastLod;
     public bool ShadowLodEnabled
@@ -181,7 +198,7 @@ public partial class TreeChunk : Node3D
     private bool? _coarseShadows;
     private float _coverage = -1;
     public const double ShadowCoarseBegin = 550, ShadowCoarseReturn = 500, ShadowFadeBegin = 700, ShadowFadeEnd = 1100;
-    public const double CrownLodDistance = 850, TrunkHideDistance = 1100;
+    public const double CrownMiddleDistance = 250, CrownLodDistance = 850, TrunkHideDistance = 1100;
     internal static double LodUpdateRadius(int detail) => Math.Max(TrunkHideDistance, Math.Max(CrownLodDistance, ShadowFadeEnd)) * (detail == 3 ? 2 : 1);
     internal float ShadowCoverage => _coverage;
     private void UpdateShadowLod(double distance, int detail)
@@ -217,18 +234,19 @@ public partial class TreeChunk : Node3D
         _lastLod = (distance, detail);
         UpdateShadowLod(distance, detail);
         double scale = detail == 3 ? 2 : detail == 1 ? 0 : 1;
-        bool trunksVisible = distance < TrunkHideDistance * scale, distant = distance >= CrownLodDistance * scale;
-        if (_trunksVisible == trunksVisible && _distant == distant)
+        bool trunksVisible = distance < TrunkHideDistance * scale;
+        int crownLod = distance >= CrownLodDistance * scale ? 2 : distance >= CrownMiddleDistance * scale ? 1 : 0;
+        if (_trunksVisible == trunksVisible && _crownLod == crownLod)
             return;
         LodChanges++;
         foreach (var batch in Batches)
         {
             if (_trunksVisible != trunksVisible)
                 batch.Trunk.Visible = trunksVisible;
-            if (_distant != distant)
-                batch.Crown.Multimesh.Mesh = TreeScenery.Crown(batch.Species, distant);
+            if (_crownLod != crownLod)
+                batch.Crown.Multimesh.Mesh = TreeScenery.Crown(batch.Species, crownLod);
         }
         _trunksVisible = trunksVisible;
-        _distant = distant;
+        _crownLod = crownLod;
     }
 }
