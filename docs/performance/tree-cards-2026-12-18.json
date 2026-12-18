@@ -518,6 +518,7 @@
     "CPU and GPU timings overlap; do not add them. This change reduces geometry, not draw calls. Alpha cutouts add texture sampling and overdraw.",
     "Build, native tree-cards, native tree-shadows, headless winter and all benchmark suites passed. Godot also emitted sandbox log/shader-cache write and certificate-store errors.",
     "Raw traces and previews remain under godot/.godot/tree-cards-profile/.",
-    "Subsequent to these measurements, a four-plane middle LOD was added at chunk-centre distances 250?850 m (high detail doubles thresholds). These recorded results predate that change."
+    "Subsequent to these measurements, a four-plane middle LOD was added at chunk-centre distances 250?850 m (high detail doubles thresholds). These recorded results predate that change.",
+    "These measurements also predate the species-randomness correction and its vegetation-cache refresh; lowland forests previously lacked conifers."
   ]
 }

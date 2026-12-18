@@ -1,6 +1,6 @@
 # Foliage cards: before and after, December 18, 2026
 
-The initial version measured here rendered tree crowns with original alpha-cutout artwork on five planes nearby and three at distance. A subsequent change adds a four-plane middle LOD at 250?850 m; the measurements below predate that change. This substantially reduces foliage geometry. The measured moving-train improvement is modest; a frozen-scene comparison shows a clearer GPU benefit.
+The initial version measured here rendered tree crowns with original alpha-cutout artwork on five planes nearby and three at distance. A subsequent change adds a four-plane middle LOD at 250?850 m; the measurements below predate that change. They also predate the subsequent species-randomness correction, which restores lowland conifers and refreshes cached vegetation. This substantially reduces foliage geometry. The measured moving-train improvement is modest; a frozen-scene comparison shows a clearer GPU benefit.
 
 ## Moving train
 

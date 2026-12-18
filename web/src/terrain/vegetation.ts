@@ -13,6 +13,13 @@ export function generateTrees(generator: TerrainGenerator, chunkX: number, chunk
     h = Math.imul(h ^ (h >>> 13), 1274126177);
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   };
+  const speciesRandom = (x: number, z: number) => {
+    let h = generator.seed ^ Math.imul(x, 374761393) ^ Math.imul(z, 668265263) ^ 0xA511E9B3;
+    // Murmur3 finalizer: keep species independent of the placement acceptance stream.
+    h = Math.imul(h ^ (h >>> 16), 0x85EBCA6B);
+    h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  };
   const cells = CHUNK_SIZE / SPACING;
   const { seaLevel, horizontalScale } = generator.settings;
   for (let dz = 0; dz < cells; dz++) for (let dx = 0; dx < cells; dx++) {
@@ -36,7 +43,7 @@ export function generateTrees(generator: TerrainGenerator, chunkX: number, chunk
     if (earthwork && (earthwork.distance < 8 || (Number.isFinite(earthwork.width)
       ? earthwork.distance < earthwork.width + 4
       : Math.abs(generator.height(x, z) - y) > .05))) continue;
-    const conifer = random(cx, cz, 101) < .2 + .65 * smooth(seaLevel + 250, seaLevel + 1000, y) ? 1 : 0;
+    const conifer = speciesRandom(cx, cz) < .2 + .65 * smooth(seaLevel + 250, seaLevel + 1000, y) ? 1 : 0;
     const height = (conifer ? 13 : 9) + random(cx, cz, 127) * (conifer ? 13 : 12);
     const radius = height * (conifer ? .19 : .26) * (.85 + random(cx, cz, 149) * .3);
     trees.push(localX, y, localZ, height, radius, random(cx, cz, 173) * Math.PI * 2, conifer);

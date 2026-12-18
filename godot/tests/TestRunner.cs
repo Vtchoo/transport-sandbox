@@ -66,6 +66,10 @@ public partial class TestRunner : Node
                     TreeChecks.Run(Check);
                     if (DisplayServer.GetName() != "headless") await TreeCardChecks.Capture(this, Frame, Check);
                     break;
+                case "tree-species":
+                    TreeChecks.Run(Check);
+                    await TreeSpeciesChecks.CacheMigration(Check);
+                    break;
                 case "tree-shadows":
                     TreeChecks.Run(Check);
                     await TreeShadowChecks.Run(this, Frame, Check);

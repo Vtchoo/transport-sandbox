@@ -9,6 +9,7 @@ public static class TreeChecks
 {
     public static void Run(Action<bool, string> check)
     {
+        TreeSpeciesChecks.Distribution(check);
         var vegetation = JsonData.Read("res://tests/vegetation-fixtures.json");
         foreach (var sample in vegetation.GetProperty("cases").EnumerateArray())
         {

@@ -38,7 +38,7 @@ public partial class TerrainBackend : RefCounted
             {
                 value = new(() =>
                 {
-                    var saved = Regions?.Read(key.X, key.Y, 0, "natural-trees");
+                    var saved = Regions?.Read(key.X, key.Y, 0, Vegetation.CacheSignature);
                     float[] raw;
                     if (saved != null)
                     { raw = new float[saved.Length / 4]; Buffer.BlockCopy(saved, 0, raw, 0, saved.Length); }
@@ -47,7 +47,7 @@ public partial class TerrainBackend : RefCounted
                         raw = Vegetation.Generate(_sampler, key.X, key.Y, token);
                         Interlocked.Increment(ref _naturalTreeGenerations);
                         var bytes = new byte[raw.Length * 4]; Buffer.BlockCopy(raw, 0, bytes, 0, bytes.Length);
-                        Regions?.Write(key.X, key.Y, 0, "natural-trees", bytes);
+                        Regions?.Write(key.X, key.Y, 0, Vegetation.CacheSignature, bytes);
                     }
                     var trees = new TreeData[raw.Length / 7];
                     for (int i = 0; i < trees.Length; i++)

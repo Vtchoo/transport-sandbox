@@ -5,8 +5,8 @@ async function load(entry) {
   const { outputFiles } = buildSync({ entryPoints: [entry], bundle: true, write: false, format: 'esm', platform: 'node' });
   return import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);
 }
-const { TerrainGenerator, DEFAULT_SETTINGS } = await load('src/terrain/generator.ts');
-const { generateTrees } = await load('src/terrain/vegetation.ts');
+const { TerrainGenerator, DEFAULT_SETTINGS } = await load('web/src/terrain/generator.ts');
+const { generateTrees } = await load('web/src/terrain/vegetation.ts');
 const cases = [];
 for (const overrides of [
   {}, { seed: 'forest-🌳-ç', mountainHeight: 3000, horizontalScale: .5 },

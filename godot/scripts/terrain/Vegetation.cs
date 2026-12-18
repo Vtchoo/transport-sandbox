@@ -8,6 +8,16 @@ namespace TransportSandbox.Terrain;
 public static class Vegetation
 {
     public const int Stride = 7;
+    // Only natural-tree records are invalidated; terrain mesh cache identities stay valid.
+    public const string CacheSignature = "natural-trees-species-v3";
+    private static double SpeciesRandom(TerrainSampler terrain, int x, int z)
+    {
+        uint h = terrain.Seed ^ unchecked((uint)x * 374761393) ^ unchecked((uint)z * 668265263) ^ 0xA511E9B3u;
+        // Murmur3 finalizer: avalanche the species stream independently of placement acceptance.
+        h = unchecked((h ^ (h >> 16)) * 0x85EBCA6Bu);
+        h = unchecked((h ^ (h >> 13)) * 0xC2B2AE35u);
+        return (h ^ (h >> 16)) / 4294967296.0;
+    }
     private static double Random(TerrainSampler terrain, int x, int z, uint salt)
     {
         uint h = terrain.Seed ^ unchecked((uint)x * 374761393) ^ unchecked((uint)z * 668265263) ^ salt;
@@ -56,7 +66,7 @@ public static class Vegetation
                 double slope = Math.Sqrt(sx * sx + sz * sz) / 8;
                 if (chance > density * shore * treeline * (1 - TerrainSampler.Smooth(.35, .8, slope)))
                     continue;
-                int species = Random(cx, cz, 101) < .2 + .65 * TerrainSampler.Smooth(sea + 250, sea + 1000, y) ? 1 : 0;
+                int species = SpeciesRandom(terrain, cx, cz) < .2 + .65 * TerrainSampler.Smooth(sea + 250, sea + 1000, y) ? 1 : 0;
                 double height = (species == 1 ? 13 : 9) + Random(cx, cz, 127) * (species == 1 ? 13 : 12);
                 double radius = height * (species == 1 ? .19 : .26) * (.85 + Random(cx, cz, 149) * .3);
                 trees.AddRange(new[] { (float)localX, (float)y, (float)localZ, (float)height, (float)radius, (float)(Random(cx, cz, 173) * Math.PI * 2), (float)species });
