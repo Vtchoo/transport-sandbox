@@ -1,0 +1,841 @@
+{
+  "date": "2026-12-14",
+  "retained": [
+    "Bulk R8 snow mask updates",
+    "Skip unchanged quantized masks",
+    "Skip clearing already empty cells",
+    "Skip accumulation on fully covered rails"
+  ],
+  "rejected": [
+    "Night-only BRDF branch: no clear gain",
+    "Native terrain index cache optimization: no clear gain",
+    "1024-square R8 ground noise lattice: small initial night gain, not confirmed by final/night/day checks",
+    "512 m rail surface cells: 24 fewer calls but mixed frame timings and 0.8 percent more primitives"
+  ],
+  "productionRailCellSizeM": 256,
+  "terrainShaderChanged": false,
+  "traces": {
+    "before": {
+      "summary": {
+        "frames": 1158,
+        "mean": 38.73994179620036,
+        "p50": 36.6674,
+        "p95": 56.3158,
+        "p99": 70.8821,
+        "max": 111.296,
+        "rebases": 1,
+        "over50": 115,
+        "over100": 1
+      },
+      "metrics": {
+        "winter.mask_upload": {
+          "mean": 1.5349747841105355,
+          "p95": 8.1395,
+          "max": 10.9768
+        },
+        "winter.rails": {
+          "mean": 2.542337305699482,
+          "p95": 12.2473,
+          "max": 16.4612
+        },
+        "winter.update": {
+          "mean": 3.0534291882556133,
+          "p95": 13.9263,
+          "max": 18.9284
+        },
+        "winter.train_clearing": {
+          "mean": 0.5886979274611399,
+          "p95": 2.8353,
+          "max": 4.1775
+        },
+        "winter.vehicle_lights": {
+          "mean": 0.3579564766839378,
+          "p95": 1.7459,
+          "max": 4.9133
+        },
+        "train.update": {
+          "mean": 13.71150785837651,
+          "p95": 26.3886,
+          "max": 47.7379
+        },
+        "render.gpu": {
+          "mean": 24.283803121207704,
+          "p95": 29.87299919128418,
+          "max": 36.608001708984375
+        },
+        "render.cpu": {
+          "mean": 16.685237468627246,
+          "p95": 21.51799964904785,
+          "max": 79.927001953125
+        }
+      },
+      "saveUtc": "2026-12-14T12:27:18.8362669Z"
+    },
+    "after": {
+      "summary": {
+        "frames": 1011,
+        "mean": 44.36720712166168,
+        "p50": 41.1407,
+        "p95": 71.2523,
+        "p99": 89.9623,
+        "max": 120.592,
+        "rebases": 1,
+        "over50": 291,
+        "over100": 5
+      },
+      "metrics": {
+        "winter.mask_upload": {
+          "mean": 0.10011404549950544,
+          "p95": 0.6085,
+          "max": 1.449
+        },
+        "winter.rails": {
+          "mean": 1.3326806132542037,
+          "p95": 6.0993,
+          "max": 8.9213
+        },
+        "winter.update": {
+          "mean": 2.144625914935707,
+          "p95": 9.4177,
+          "max": 13.8615
+        },
+        "winter.train_clearing": {
+          "mean": 0.7379602373887241,
+          "p95": 3.3539,
+          "max": 5.5398
+        },
+        "winter.vehicle_lights": {
+          "mean": 0.6466955489614243,
+          "p95": 3.6998,
+          "max": 6.709
+        },
+        "train.update": {
+          "mean": 18.616524332344213,
+          "p95": 37.355,
+          "max": 74.2204
+        },
+        "render.gpu": {
+          "mean": 24.806427303808498,
+          "p95": 31.981000900268555,
+          "max": 52.20899963378906
+        },
+        "render.cpu": {
+          "mean": 17.634631066364776,
+          "p95": 23.405000686645508,
+          "max": 52.07699966430664
+        }
+      },
+      "saveUtc": "2026-12-14T12:27:18.8362669Z"
+    }
+  },
+  "experiments": {
+    "optimization-512-arrival-baseline-end": {
+      "elapsed": {
+        "mean": 24.444175333333337,
+        "p95": 29.0391,
+        "max": 30.1061
+      },
+      "render.cpu": {
+        "mean": 20.128346678415934,
+        "p95": 24.94099998474121,
+        "max": 25.999000549316406
+      },
+      "render.gpu": {
+        "mean": 22.798319994608562,
+        "p95": 25.492000579833984,
+        "max": 26.94499969482422
+      },
+      "render.draw_calls": {
+        "mean": 1219,
+        "p95": 1219,
+        "max": 1219
+      },
+      "render.primitives": {
+        "mean": 2677301.5733333332,
+        "p95": 2677509,
+        "max": 2677519
+      }
+    },
+    "optimization-512-arrival-baseline-repeat": {
+      "elapsed": {
+        "mean": 26.692824666666684,
+        "p95": 35.3508,
+        "max": 41.4238
+      },
+      "render.cpu": {
+        "mean": 21.93195996602376,
+        "p95": 29.409000396728516,
+        "max": 33.6619987487793
+      },
+      "render.gpu": {
+        "mean": 23.922193349202473,
+        "p95": 27.780000686645508,
+        "max": 31.136999130249023
+      },
+      "render.draw_calls": {
+        "mean": 1219,
+        "p95": 1219,
+        "max": 1219
+      },
+      "render.primitives": {
+        "mean": 2677261.506666667,
+        "p95": 2677515,
+        "max": 2677523
+      }
+    },
+    "optimization-512-arrival-baseline-tracks": {
+      "elapsed": {
+        "mean": 24.705336000000006,
+        "p95": 30.1809,
+        "max": 81.3307
+      },
+      "render.cpu": {
+        "mean": 19.010393409729005,
+        "p95": 24.881000518798828,
+        "max": 28.20400047302246
+      },
+      "render.gpu": {
+        "mean": 23.792046699523926,
+        "p95": 27.027999877929688,
+        "max": 28.44099998474121
+      },
+      "render.draw_calls": {
+        "mean": 1219,
+        "p95": 1219,
+        "max": 1219
+      },
+      "render.primitives": {
+        "mean": 2677192.12,
+        "p95": 2677513,
+        "max": 2677517
+      }
+    },
+    "optimization-512-arrival-baseline": {
+      "elapsed": {
+        "mean": 23.945581333333347,
+        "p95": 28.5581,
+        "max": 34.0075
+      },
+      "render.cpu": {
+        "mean": 19.434013347625733,
+        "p95": 23.937999725341797,
+        "max": 25.16900062561035
+      },
+      "render.gpu": {
+        "mean": 22.511513303120932,
+        "p95": 24.764999389648438,
+        "max": 26.358999252319336
+      },
+      "render.draw_calls": {
+        "mean": 1219,
+        "p95": 1219,
+        "max": 1219
+      },
+      "render.primitives": {
+        "mean": 2677287.9066666667,
+        "p95": 2677507,
+        "max": 2677511
+      }
+    },
+    "optimization-512-arrival-cacheterrain": {
+      "elapsed": {
+        "mean": 24.646138,
+        "p95": 29.3438,
+        "max": 33.7724
+      },
+      "render.cpu": {
+        "mean": 20.245659974416096,
+        "p95": 24.010000228881836,
+        "max": 28.857999801635742
+      },
+      "render.gpu": {
+        "mean": 23.444886639912923,
+        "p95": 25.635000228881836,
+        "max": 27.253999710083008
+      },
+      "render.draw_calls": {
+        "mean": 1219,
+        "p95": 1219,
+        "max": 1219
+      },
+      "render.primitives": {
+        "mean": 2677298.8533333335,
+        "p95": 2677515,
+        "max": 2677523
+      }
+    },
+    "optimization-512-arrival-unbatchedtracks": {
+      "elapsed": {
+        "mean": 27.501688000000005,
+        "p95": 32.5653,
+        "max": 40.6887
+      },
+      "render.cpu": {
+        "mean": 24.2260866800944,
+        "p95": 28.01799964904785,
+        "max": 29.385000228881836
+      },
+      "render.gpu": {
+        "mean": 23.312939949035645,
+        "p95": 25.80299949645996,
+        "max": 26.35300064086914
+      },
+      "render.draw_calls": {
+        "mean": 1509,
+        "p95": 1509,
+        "max": 1509
+      },
+      "render.primitives": {
+        "mean": 2637745.3466666667,
+        "p95": 2637913,
+        "max": 2637919
+      }
+    },
+    "optimization-final-arrival-baseline-end": {
+      "elapsed": {
+        "mean": 29.48652555555557,
+        "p95": 36.8766,
+        "max": 41.9614
+      },
+      "render.cpu": {
+        "mean": 24.72151675754123,
+        "p95": 31.66699981689453,
+        "max": 33.547000885009766
+      },
+      "render.gpu": {
+        "mean": 27.34248883989122,
+        "p95": 31.427000045776367,
+        "max": 33.18299865722656
+      },
+      "render.draw_calls": {
+        "mean": 1239,
+        "p95": 1239,
+        "max": 1239
+      },
+      "render.primitives": {
+        "mean": 2677289.322222222,
+        "p95": 2677469,
+        "max": 2677473
+      }
+    },
+    "optimization-final-arrival-baseline": {
+      "elapsed": {
+        "mean": 25.280832777777782,
+        "p95": 31.5694,
+        "max": 43.7536
+      },
+      "render.cpu": {
+        "mean": 18.747605551613702,
+        "p95": 25.04800033569336,
+        "max": 28.858999252319336
+      },
+      "render.gpu": {
+        "mean": 24.54758332570394,
+        "p95": 27.518999099731445,
+        "max": 37.73500061035156
+      },
+      "render.draw_calls": {
+        "mean": 1239,
+        "p95": 1239,
+        "max": 1239
+      },
+      "render.primitives": {
+        "mean": 2677295,
+        "p95": 2677469,
+        "max": 2677473
+      }
+    },
+    "optimization-final-arrival-daycachedterrain": {
+      "elapsed": {
+        "mean": 28.078991666666667,
+        "p95": 38.0521,
+        "max": 44.9246
+      },
+      "render.cpu": {
+        "mean": 22.641794459025064,
+        "p95": 31.820999145507812,
+        "max": 36.09600067138672
+      },
+      "render.gpu": {
+        "mean": 26.30755001703898,
+        "p95": 32.12300109863281,
+        "max": 35.10100173950195
+      },
+      "render.draw_calls": {
+        "mean": 1239,
+        "p95": 1239,
+        "max": 1239
+      },
+      "render.primitives": {
+        "mean": 2677271.533333333,
+        "p95": 2677469,
+        "max": 2677475
+      }
+    },
+    "optimization-final-arrival-dayproceduralterrain": {
+      "elapsed": {
+        "mean": 27.341099999999997,
+        "p95": 35.2885,
+        "max": 47.0278
+      },
+      "render.cpu": {
+        "mean": 21.080233351389566,
+        "p95": 29.39699935913086,
+        "max": 33.68600082397461
+      },
+      "render.gpu": {
+        "mean": 26.292883332570394,
+        "p95": 33.0099983215332,
+        "max": 35.75899887084961
+      },
+      "render.draw_calls": {
+        "mean": 1239,
+        "p95": 1239,
+        "max": 1239
+      },
+      "render.primitives": {
+        "mean": 2677285.611111111,
+        "p95": 2677467,
+        "max": 2677475
+      }
+    },
+    "optimization-final-arrival-proceduralterrain": {
+      "elapsed": {
+        "mean": 28.403772777777778,
+        "p95": 38.2644,
+        "max": 46.7868
+      },
+      "render.cpu": {
+        "mean": 23.093994432025486,
+        "p95": 30.39299964904785,
+        "max": 33.191001892089844
+      },
+      "render.gpu": {
+        "mean": 27.135827785068088,
+        "p95": 33.257999420166016,
+        "max": 51.22600173950195
+      },
+      "render.draw_calls": {
+        "mean": 1239,
+        "p95": 1239,
+        "max": 1239
+      },
+      "render.primitives": {
+        "mean": 2677222.722222222,
+        "p95": 2677465,
+        "max": 2677473
+      }
+    },
+    "optimization-final-arrival-trackcells256-repeat": {
+      "elapsed": {
+        "mean": 24.667783333333343,
+        "p95": 28.9367,
+        "max": 34.2011
+      },
+      "render.cpu": {
+        "mean": 19.95916667514377,
+        "p95": 25.027999877929688,
+        "max": 29.72599983215332
+      },
+      "render.gpu": {
+        "mean": 23.702716647254096,
+        "p95": 27.090999603271484,
+        "max": 33.573001861572266
+      },
+      "render.draw_calls": {
+        "mean": 1263,
+        "p95": 1263,
+        "max": 1263
+      },
+      "render.primitives": {
+        "mean": 2655621.3333333335,
+        "p95": 2655825,
+        "max": 2655827
+      }
+    },
+    "optimization-final-arrival-trackcells256": {
+      "elapsed": {
+        "mean": 27.947937777777774,
+        "p95": 38.0335,
+        "max": 43.3815
+      },
+      "render.cpu": {
+        "mean": 23.153433254030016,
+        "p95": 31.534000396728516,
+        "max": 35.43199920654297
+      },
+      "render.gpu": {
+        "mean": 26.34392770131429,
+        "p95": 35.09299850463867,
+        "max": 44.875
+      },
+      "render.draw_calls": {
+        "mean": 1263,
+        "p95": 1263,
+        "max": 1263
+      },
+      "render.primitives": {
+        "mean": 2655622.5,
+        "p95": 2655823,
+        "max": 2655827
+      }
+    },
+    "optimization-final-arrival-trackcells512-repeat": {
+      "elapsed": {
+        "mean": 28.270396666666663,
+        "p95": 38.9804,
+        "max": 51.2007
+      },
+      "render.cpu": {
+        "mean": 20.605322244432237,
+        "p95": 31.67300033569336,
+        "max": 44.625
+      },
+      "render.gpu": {
+        "mean": 27.07042777803209,
+        "p95": 35.349998474121094,
+        "max": 47.527000427246094
+      },
+      "render.draw_calls": {
+        "mean": 1239,
+        "p95": 1239,
+        "max": 1239
+      },
+      "render.primitives": {
+        "mean": 2677247.5888888887,
+        "p95": 2677469,
+        "max": 2677477
+      }
+    },
+    "optimization-final-arrival-trackcells512": {
+      "elapsed": {
+        "mean": 26.397519444444455,
+        "p95": 35.6571,
+        "max": 45.7797
+      },
+      "render.cpu": {
+        "mean": 21.054377804862128,
+        "p95": 30.84600067138672,
+        "max": 35.87300109863281
+      },
+      "render.gpu": {
+        "mean": 25.682372283935546,
+        "p95": 32.88800048828125,
+        "max": 47.19300079345703
+      },
+      "render.draw_calls": {
+        "mean": 1239,
+        "p95": 1239,
+        "max": 1239
+      },
+      "render.primitives": {
+        "mean": 2677285,
+        "p95": 2677467,
+        "max": 2677473
+      }
+    },
+    "optimization-first-arrival-baseline-end": {
+      "elapsed": {
+        "mean": 26.93786866666666,
+        "p95": 35.9426,
+        "max": 59.0654
+      },
+      "render.cpu": {
+        "mean": 22.2429066212972,
+        "p95": 30.062000274658203,
+        "max": 31.576000213623047
+      },
+      "render.gpu": {
+        "mean": 24.62343334197998,
+        "p95": 29.14900016784668,
+        "max": 30.2189998626709
+      },
+      "render.draw_calls": {
+        "mean": 1244,
+        "p95": 1244,
+        "max": 1244
+      },
+      "render.primitives": {
+        "mean": 2665755.72,
+        "p95": 2666085,
+        "max": 2666091
+      }
+    },
+    "optimization-first-arrival-baseline-repeat": {
+      "elapsed": {
+        "mean": 26.494321333333332,
+        "p95": 34.674,
+        "max": 41.5445
+      },
+      "render.cpu": {
+        "mean": 21.4524933052063,
+        "p95": 27.9950008392334,
+        "max": 33.90700149536133
+      },
+      "render.gpu": {
+        "mean": 24.911499977111816,
+        "p95": 28.152000427246094,
+        "max": 30.969999313354492
+      },
+      "render.draw_calls": {
+        "mean": 1244,
+        "p95": 1244,
+        "max": 1244
+      },
+      "render.primitives": {
+        "mean": 2665756.2666666666,
+        "p95": 2666081,
+        "max": 2666097
+      }
+    },
+    "optimization-first-arrival-baseline-tracks": {
+      "elapsed": {
+        "mean": 28.925897333333328,
+        "p95": 37.2386,
+        "max": 53.8182
+      },
+      "render.cpu": {
+        "mean": 23.714126682281496,
+        "p95": 30.479000091552734,
+        "max": 34.303001403808594
+      },
+      "render.gpu": {
+        "mean": 25.658066685994466,
+        "p95": 29.51799964904785,
+        "max": 32.37799835205078
+      },
+      "render.draw_calls": {
+        "mean": 1244,
+        "p95": 1244,
+        "max": 1244
+      },
+      "render.primitives": {
+        "mean": 2665678.546666667,
+        "p95": 2666085,
+        "max": 2666093
+      }
+    },
+    "optimization-first-arrival-baseline": {
+      "elapsed": {
+        "mean": 28.53007000000001,
+        "p95": 37.9985,
+        "max": 42.9931
+      },
+      "render.cpu": {
+        "mean": 23.033200022379557,
+        "p95": 28.993999481201172,
+        "max": 36.11800003051758
+      },
+      "render.gpu": {
+        "mean": 25.93217997233073,
+        "p95": 28.76300048828125,
+        "max": 36.27899932861328
+      },
+      "render.draw_calls": {
+        "mean": 1244,
+        "p95": 1244,
+        "max": 1244
+      },
+      "render.primitives": {
+        "mean": 2665787.2933333335,
+        "p95": 2666085,
+        "max": 2666093
+      }
+    },
+    "optimization-first-arrival-legacyterrain": {
+      "elapsed": {
+        "mean": 26.82900800000001,
+        "p95": 35.1967,
+        "max": 47.9817
+      },
+      "render.cpu": {
+        "mean": 21.91941998799642,
+        "p95": 29.01099967956543,
+        "max": 31.784000396728516
+      },
+      "render.gpu": {
+        "mean": 24.37504652659098,
+        "p95": 29.003999710083008,
+        "max": 32.87799835205078
+      },
+      "render.draw_calls": {
+        "mean": 1244,
+        "p95": 1244,
+        "max": 1244
+      },
+      "render.primitives": {
+        "mean": 2665654.1466666665,
+        "p95": 2666083,
+        "max": 2666093
+      }
+    },
+    "optimization-first-arrival-simpleterrain": {
+      "elapsed": {
+        "mean": 26.046183333333342,
+        "p95": 34.5412,
+        "max": 40.9473
+      },
+      "render.cpu": {
+        "mean": 21.338300031026204,
+        "p95": 27.35099983215332,
+        "max": 29.988000869750977
+      },
+      "render.gpu": {
+        "mean": 22.515260060628254,
+        "p95": 26.518999099731445,
+        "max": 27.91900062561035
+      },
+      "render.draw_calls": {
+        "mean": 1244,
+        "p95": 1244,
+        "max": 1244
+      },
+      "render.primitives": {
+        "mean": 2665708.546666667,
+        "p95": 2666087,
+        "max": 2666091
+      }
+    },
+    "optimization-first-arrival-unbatchedtracks": {
+      "elapsed": {
+        "mean": 31.382232666666685,
+        "p95": 39.7775,
+        "max": 44.0099
+      },
+      "render.cpu": {
+        "mean": 26.768986638387045,
+        "p95": 33.52299880981445,
+        "max": 37.39799880981445
+      },
+      "render.gpu": {
+        "mean": 25.17297996520996,
+        "p95": 28.834999084472656,
+        "max": 34.35200119018555
+      },
+      "render.draw_calls": {
+        "mean": 1510,
+        "p95": 1510,
+        "max": 1510
+      },
+      "render.primitives": {
+        "mean": 2647779.28,
+        "p95": 2648135,
+        "max": 2648141
+      }
+    },
+    "optimization-noise-arrival-baseline-end": {
+      "elapsed": {
+        "mean": 26.433356666666665,
+        "p95": 33.693,
+        "max": 44.738
+      },
+      "render.cpu": {
+        "mean": 21.40822222497728,
+        "p95": 27.312999725341797,
+        "max": 37.04899978637695
+      },
+      "render.gpu": {
+        "mean": 24.988211101955837,
+        "p95": 28.60700035095215,
+        "max": 32.512001037597656
+      },
+      "render.draw_calls": {
+        "mean": 1220,
+        "p95": 1220,
+        "max": 1220
+      },
+      "render.primitives": {
+        "mean": 2687402.3,
+        "p95": 2687741,
+        "max": 2687747
+      }
+    },
+    "optimization-noise-arrival-baseline-repeat": {
+      "elapsed": {
+        "mean": 27.41636777777778,
+        "p95": 36.7176,
+        "max": 40.6862
+      },
+      "render.cpu": {
+        "mean": 22.08474997414483,
+        "p95": 29.590999603271484,
+        "max": 33.391998291015625
+      },
+      "render.gpu": {
+        "mean": 23.890633307562933,
+        "p95": 29.718000411987305,
+        "max": 32.641998291015625
+      },
+      "render.draw_calls": {
+        "mean": 1220,
+        "p95": 1220,
+        "max": 1220
+      },
+      "render.primitives": {
+        "mean": 2687405.9555555554,
+        "p95": 2687739,
+        "max": 2687751
+      }
+    },
+    "optimization-noise-arrival-baseline": {
+      "elapsed": {
+        "mean": 27.067403333333328,
+        "p95": 34.1052,
+        "max": 40.7265
+      },
+      "render.cpu": {
+        "mean": 21.867633374532065,
+        "p95": 28.22100067138672,
+        "max": 30.4950008392334
+      },
+      "render.gpu": {
+        "mean": 24.058300071292454,
+        "p95": 27.954999923706055,
+        "max": 30.843000411987305
+      },
+      "render.draw_calls": {
+        "mean": 1220,
+        "p95": 1220,
+        "max": 1220
+      },
+      "render.primitives": {
+        "mean": 2687448.177777778,
+        "p95": 2687741,
+        "max": 2687749
+      }
+    },
+    "optimization-noise-arrival-proceduralterrain": {
+      "elapsed": {
+        "mean": 27.893141111111113,
+        "p95": 35.7447,
+        "max": 57.8506
+      },
+      "render.cpu": {
+        "mean": 22.80750562349955,
+        "p95": 29.820999145507812,
+        "max": 35.874000549316406
+      },
+      "render.gpu": {
+        "mean": 25.128083366817897,
+        "p95": 29.635000228881836,
+        "max": 31.2810001373291
+      },
+      "render.draw_calls": {
+        "mean": 1220,
+        "p95": 1220,
+        "max": 1220
+      },
+      "render.primitives": {
+        "mean": 2687366.9111111113,
+        "p95": 2687741,
+        "max": 2687747
+      }
+    }
+  },
+  "limitations": [
+    "Separate launches vary significantly; no overall FPS improvement is claimed.",
+    "Repeated experimental names overwrite the prior JSON; logs retain both lines.",
+    "Shader experiments were removed from production and the harness after rejection.",
+    "Headless renderer texture readback returns initial data; pixel equivalence was verified in the graphical winter suite."
+  ]
+}

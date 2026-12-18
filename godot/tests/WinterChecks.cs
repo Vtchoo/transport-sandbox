@@ -123,6 +123,25 @@ public static class WinterChecks
             "Gameplay origin changes translate the existing snowfall emitter instead of restarting it");
         game.Camera.Space.Rebase(originBefore);
         var rail=game.TrackRenderer.Holders[edge.Id].GetChildren().OfType<WinterRail>().Single();
+        rail.Upload();
+        int uploads = rail.UploadCount;
+        rail.Clear(.5); rail.Upload();
+        check(rail.UploadCount == uploads, "Already cleared snow does not upload its texture again");
+        rail.Accumulate(.00001f); rail.Upload();
+        check(rail.UploadCount == uploads, "Sub-byte snow accumulation preserves precision without uploading an unchanged texture");
+        rail.Accumulate(.01f); rail.Upload();
+        check(rail.UploadCount == uploads + 1, "Visible snow accumulation uploads a changed R8 mask");
+        // The headless dummy renderer retains the initial texture instead of updated pixels.
+        if (DisplayServer.GetName() != "headless")
+        using (var reference = Image.CreateEmpty(1, 1, false, Image.Format.R8))
+        using (var uploaded = ((ImageTexture)((ShaderMaterial)rail.MaterialOverride).GetShaderParameter("coverage").AsGodotObject()).GetImage())
+        {
+            int centerPixel = (int)Math.Round((rail.Capture().Length - 1) * .5);
+            reference.SetPixel(0, 0, new(rail.Capture()[centerPixel], 0, 0));
+            check(uploaded.GetPixel(centerPixel, 0) == reference.GetPixel(0, 0),
+                $"Bulk snow-mask upload preserves Godot's original R8 pixel conversion: value={rail.Capture()[centerPixel]}, actual={uploaded.GetPixel(centerPixel, 0)}, expected={reference.GetPixel(0, 0)}");
+        }
+        rail.Clear(.5); rail.Upload();
         check(!rail.Clear(.5),"A moving train clears the snow underneath its occupied track");
         double beyondNose = .5 + (moving.Length/2 + 2)/300;
         double beyondTail = .5 - (moving.Length/2 + 2)/300;

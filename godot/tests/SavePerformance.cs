@@ -239,7 +239,7 @@ public static class SavePerformance
     }
 
     // Compare the very same loaded scene, without changing its camera, terrain or simulation.
-    private static async Task RenderIsolation(Func<Task> frame, Main game, string phase, int count, string directory)
+    internal static async Task RenderIsolation(Func<Task> frame, Main game, string phase, int count, string directory)
     {
         game.World.SetProcess(false); game.Winter.SetProcess(false); game.Industries.SetProcess(false);
         foreach (var pool in game.Industries.GetChildren().OfType<TownLighting>()) pool.SetProcess(false);
@@ -256,12 +256,16 @@ public static class SavePerformance
         var depthMeshes = treeMeshes.Select(m => m.ShadowMesh).ToArray();
         bool trainUiProcessing = game.TrainUI.IsProcessing();
         var originalTrackSurfaces = game.TrackRenderer.Holders.Values.SelectMany(t => t.StaticSurfaces).Select(n => (Node: n, n.Visible)).ToArray();
+        var terrainMaterials = game.World.Chunks.Values.Select(c => c.GetChild<MeshInstance3D>(0))
+            .Select(n => (Node: n, Material: n.MaterialOverride)).ToArray();
+        GD.Print($"Track batching: {originalTrackSurfaces.Count(s => s.Node.IsVisibleInTree())} visible source surfaces, {game.TrackRenderer.SurfaceBatches.SurfaceCount} batched surfaces");
         bool batchesVisible = game.TrackRenderer.SurfaceBatches.Visible;
         var cases = new[] { "baseline", "legacytrees", "nobulbs", "norailsnow", "nosnowfall", "noplows", "nosmoke", "nostreetlights", "noshadows", "notown", "notrees", "notrains", "baseline-repeat" };
         var selectedCases = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--isolation-cases="))?.Split('=', 2)[1].Split(',');
         if (selectedCases != null) cases = selectedCases;
         foreach (string name in cases)
         {
+            foreach (var (node, material) in terrainMaterials) node.MaterialOverride = material;
             game.TrainUI.SetProcess(trainUiProcessing);
             game.TrackRenderer.SurfaceBatches.Visible = batchesVisible;
             foreach (var (node, shown) in originalTrackSurfaces) if (GodotObject.IsInstanceValid(node)) node.Visible = shown;
@@ -274,8 +278,30 @@ public static class SavePerformance
             {
                 foreach (var node in nodes) if (GodotObject.IsInstanceValid(node) && (node == root || root.IsAncestorOf(node))) node.Layers = 0;
             }
+            void TrackCells(int size)
+            {
+                game.TrackRenderer.SurfaceBatches.Free();
+                var batches = new TrackSurfaceBatches { Name = "TrackSurfaceBatches", Space = game.TrackNetwork.Space,
+                    CellSize = size, MaxCellsPerFrame = int.MaxValue, UploadBudgetMs = double.PositiveInfinity };
+                game.TrackRenderer.SurfaceBatches = batches;
+                game.TrackRenderer.AddChild(batches);
+                foreach (var (id, holder) in game.TrackRenderer.Holders)
+                    batches.Sync(id, holder, game.TrackNetwork.Nodes[game.TrackNetwork.Edges[id].A].WorldPosition);
+                batches.Flush(); batches.MaxCellsPerFrame = 2; batches.UploadBudgetMs = 2;
+                // Subsequent isolation cases must include the replacement batch nodes.
+                nodes = game.FindChildren("*", "VisualInstance3D", true, false).OfType<VisualInstance3D>().ToArray();
+                layers = nodes.Select(n => n.Layers).ToArray();
+                geometry = nodes.OfType<GeometryInstance3D>().ToArray();
+                casting = geometry.Select(n => n.CastShadow).ToArray();
+            }
             switch (name)
             {
+                case "trackcells256": case "trackcells256-repeat": TrackCells(256); break;
+                case "trackcells512": case "trackcells512-repeat": TrackCells(512); break;
+                case "simpleterrain":
+                    foreach (var (node, _) in terrainMaterials)
+                        node.MaterialOverride = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 1 };
+                    break;
                 case "legacytrees": foreach (var tree in trees) tree.ShadowLodEnabled = false; foreach (var mesh in treeMeshes) mesh.ShadowMesh = null; break;
                 case "nobulbs": foreach (var node in nodes.Where(n => GodotObject.IsInstanceValid(n) && n.IsInGroup("christmas_lights"))) node.Layers = 0; break;
                 case "norailsnow": foreach (var node in nodes.Where(n => GodotObject.IsInstanceValid(n) && n.Name == "RailSnow")) node.Layers = 0; break;
@@ -288,6 +314,8 @@ public static class SavePerformance
                 case "notrees": foreach (var node in game.World.FindChildren("Trees", "Node3D", true, false)) HideBelow(node); break;
                 case "notrains": HideBelow(game.Trains.Instances); break;
                 case "notracks": HideBelow(game.TrackRenderer); break;
+                case "nosignals": HideBelow(game.TrackRenderer.Signals); break;
+                case "nobridges": HideBelow(game.TrackRenderer.Bridges); break;
                 case "unbatchedtracks":
                     game.TrackRenderer.SurfaceBatches.Hide();
                     foreach (var (node, _) in originalTrackSurfaces) if (GodotObject.IsInstanceValid(node)) node.Show();
@@ -320,6 +348,8 @@ public static class SavePerformance
             string output = System.IO.Path.Combine(directory, phase + "-" + name + ".json");
             System.IO.File.WriteAllText(output, JsonSerializer.Serialize(new { phase = phase + "-" + name, summaries }, new JsonSerializerOptions { WriteIndented = true }));
             GD.Print($"Isolation {name}: GPU {summaries["render.gpu"].mean:F2} ms, frame {summaries["elapsed"].mean:F2} ms, calls {summaries["render.draw_calls"].mean:F0}");
+            if (OS.GetCmdlineUserArgs().Contains("--isolation-images=true"))
+                game.GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(directory, phase + "-" + name + ".png"));
         }
     }
 }

@@ -20,12 +20,16 @@ public static class RenderBatchChecks
         float range = 500;
         var renderer = new TrackRenderer { Network = network, Camera = camera, Views = new(camera, () => range) };
         parent.AddChild(renderer); renderer.SetProcess(false);
+        renderer.SurfaceBatches.CellSize = 512;
         MeshInstance3D[] Batches() => renderer.SurfaceBatches.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().ToArray();
         try
         {
             renderer._Process(0);
             check(renderer.SurfaceBatches.SurfaceCount == 2, "Parallel edges share exactly one rail and one ballast draw surface within a cell");
             check(renderer.Holders.Values.All(t => t.StaticSurfaces.All(m => !m.Visible)), "Batched source surfaces cannot render twice");
+            var acrossOldCell = Edge(300); renderer._Process(0);
+            check(renderer.SurfaceBatches.SurfaceCount == 2,
+                "Tracks across the former 256 m boundary share the same 512 m material batches");
             if (DisplayServer.GetName() != "headless")
             {
                 foreach (var batch in Batches())
@@ -39,6 +43,7 @@ public static class RenderBatchChecks
                     check(points.Length == reference.Length && points.Select((v, i) => (batch.GlobalTransform * v).DistanceTo(reference[i]) < .001f).All(x => x), "Batch vertices retain the source world positions");
                 }
             }
+            network.DeleteNode(acrossOldCell.A); renderer._Process(0); await frame();
             var meshes = Batches().Select(m => m.Mesh).ToArray();
             network.Space.Rebase(new(4096, 0, -4096)); camera.Position -= new Vector3(4096, 0, -4096); renderer._Process(0);
             check(Batches().Select(m => m.Mesh).SequenceEqual(meshes), "Origin rebasing repositions batch roots without rebuilding their meshes");

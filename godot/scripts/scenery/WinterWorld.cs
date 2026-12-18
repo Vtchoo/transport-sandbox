@@ -174,6 +174,7 @@ public partial class WinterWorld : Node3D
             rail.Accumulate((float)(State.Snowfall * dt / 90));
         }
         var live = new HashSet<int>();
+        using (FrameProbe.Measure("winter.train_clearing"))
         foreach (var parked in Game.Trains.Parked)
         {
             live.Add(parked.Id);
@@ -200,7 +201,8 @@ public partial class WinterWorld : Node3D
             particles.Emitting = cleared && Math.Abs(train.Speed) > 1;
         }
         foreach (int id in _plows.Keys.Where(id => !live.Contains(id)).ToArray()) { _plows[id].QueueFree(); _plows.Remove(id); }
-        foreach (var rail in _rails.Values) rail.Upload();
+        using (FrameProbe.Measure("winter.mask_upload"))
+            foreach (var rail in _rails.Values) rail.Upload();
     }
     private void UpdatePlowSources()
     {

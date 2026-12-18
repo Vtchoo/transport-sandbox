@@ -24,6 +24,10 @@ public static class FollowTrainPerformance
         bool audioUpdates = Option("audio-update", "true") != "false";
         bool parallel = Option("parallel", "true") != "false";
         bool audio = Option("audio", "false") == "true";
+        int originalMaxFps = Engine.MaxFps;
+        var originalVsync = DisplayServer.WindowGetVsyncMode();
+        Engine.MaxFps = 0;
+        if (DisplayServer.GetName() != "headless") DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         bool interpolation = Option("interpolation", "true") != "false", testHorns = Option("test-horns", "false") == "true";
         AudioProfileCapture? recording = null;
         string layers = Option("audio-layers", "all");
@@ -33,6 +37,9 @@ public static class FollowTrainPerformance
             .OrderBy(t => Math.Abs(t.Speed - 30)).Select(t => t.Id).First();
         var game = new Main { MenuPresetOverride = 0, MenuSettingsFile = output + "/menu.cfg", HudSettingsFile = output + "/hud.cfg" };
         parent.AddChild(game); game.SetProcess(false); game.LoadGame(directory);
+        game.TrackRenderer.SurfaceBatches.CellSize = int.Parse(Option("track-cell-size", "256"));
+        Engine.MaxFps = 0;
+        if (DisplayServer.GetName() != "headless") DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         game.Trains.SetProcess(false); game.Camera.SetProcess(false); game.Camera.SetProcessUnhandledInput(false);
         game.Camera.InputBlocked = false; game.TrackEditor.SetProcess(false); game.TrackEditor.SetProcessUnhandledInput(false); game.Trains.SetProcessUnhandledInput(false);
         game.Camera.FloatingOriginEnabled = floating;
@@ -60,12 +67,13 @@ public static class FollowTrainPerformance
         {
             game.TrainUI.ToggleFollow(id); game.Camera._Process(0);
             var settle = Stopwatch.StartNew(); int quiet = 0;
-            while (quiet < 5 && settle.Elapsed.TotalSeconds < 35)
+            while (quiet < 8 && settle.Elapsed.TotalSeconds < 120)
             {
                 await frame();
                 bool pending = game.World.Chunks.Count == 0 || game.World.Chunks.Count < game.World.Wanted.Count || game.World.ActiveJobs > 0 || game.World.PendingEarthworks > 0 || game.TreeClearance.IsPending;
                 quiet = pending ? 0 : quiet + 1;
             }
+            if (quiet < 8) throw new InvalidOperationException("World did not finish streaming; refusing an incomplete benchmark.");
             GD.Print($"Follow trace: save={save.SavedUtc:O}, train={id}, cars={train.Items.Count}, speed={train.Speed * 3.6:F1} km/h, chunks={game.World.Chunks.Count}, warmup={settle.Elapsed.TotalSeconds:F1}s, images={capture}, floating={floating}");
             game.Trains.SetProcess(true); game.Camera.SetProcess(true);
             if (Option("terrain-streaming", "true") == "false") game.World.SetProcess(false);
@@ -175,7 +183,19 @@ public static class FollowTrainPerformance
                 slowest, pictures, samples
             }, new JsonSerializerOptions { WriteIndented = true }));
             GD.Print($"Follow profile {name}: {samples.Count} frames, mean={values.Average():F2}ms p99={values[(int)(values.Length * .99)]:F2}ms max={values[^1]:F2}ms rebases={rebases}; written to {output}");
+            if (Option("arrival-isolation", "false") == "true")
+            {
+                game.Trains.SetProcess(false); game.Camera.SetProcess(false);
+                parent.GetViewport().GetTexture().GetImage().SavePng(Path.Combine(output, name + "-arrival.png"));
+                await SavePerformance.RenderIsolation(frame, game, name + "-arrival", int.Parse(Option("isolation-frames", "180")), output);
+            }
         }
-        finally { FrameProbe.Enabled = false; recording?.Dispose(); game.Free(); await frame(); }
+        finally
+        {
+            FrameProbe.Enabled = false; recording?.Dispose(); game.Free();
+            Engine.MaxFps = originalMaxFps;
+            if (DisplayServer.GetName() != "headless") DisplayServer.WindowSetVsyncMode(originalVsync);
+            await frame();
+        }
     }
 }

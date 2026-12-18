@@ -10,7 +10,8 @@ namespace TransportSandbox;
 /// Sleeper LOD, snow masks and interactive previews remain independently rendered.</summary>
 public partial class TrackSurfaceBatches : Node3D
 {
-    private const int CellSize = 256;
+    // Set before the first Sync. Geometry and per-edge render interest stay unchanged.
+    internal int CellSize = 256;
     private readonly record struct Key(int X, int Z, uint Layers);
     private sealed record Source(TrackVisual Visual, TrackVector Anchor, Key Key);
     private sealed class Cell
