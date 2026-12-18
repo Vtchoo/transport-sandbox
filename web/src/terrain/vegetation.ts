@@ -1,7 +1,7 @@
 import { CHUNK_SIZE, smooth } from './generator';
 import type { TerrainGenerator } from './generator';
 
-/** Local X, elevation, local Z, height, crown radius, yaw, species (0 broadleaf / 1 conifer). */
+/** Local X, elevation, local Z, height, crown radius, yaw, species (0 broadleaf / 1 pine / 2 cypress). */
 export const TREE_STRIDE = 7;
 const SPACING = 8; // Divides chunk size; jitter stays inside its own global cell.
 
@@ -43,10 +43,13 @@ export function generateTrees(generator: TerrainGenerator, chunkX: number, chunk
     if (earthwork && (earthwork.distance < 8 || (Number.isFinite(earthwork.width)
       ? earthwork.distance < earthwork.width + 4
       : Math.abs(generator.height(x, z) - y) > .05))) continue;
-    const conifer = speciesRandom(cx, cz) < .2 + .65 * smooth(seaLevel + 250, seaLevel + 1000, y) ? 1 : 0;
-    const height = (conifer ? 13 : 9) + random(cx, cz, 127) * (conifer ? 13 : 12);
-    const radius = height * (conifer ? .19 : .26) * (.85 + random(cx, cz, 149) * .3);
-    trees.push(localX, y, localZ, height, radius, random(cx, cz, 173) * Math.PI * 2, conifer);
+    const roll = speciesRandom(cx, cz);
+    const pineChance = .2 + .65 * smooth(seaLevel + 250, seaLevel + 1000, y);
+    const cypressChance = .12 * (1 - smooth(seaLevel + 250, seaLevel + 850, y));
+    const species = roll < pineChance ? 1 : roll < pineChance + cypressChance ? 2 : 0;
+    const height = (species === 2 ? 14 : species === 1 ? 13 : 9) + random(cx, cz, 127) * (species === 2 ? 14 : species === 1 ? 13 : 12);
+    const radius = height * (species === 2 ? .075 : species === 1 ? .19 : .26) * (.85 + random(cx, cz, 149) * .3);
+    trees.push(localX, y, localZ, height, radius, random(cx, cz, 173) * Math.PI * 2, species);
   }
   return new Float32Array(trees);
 }

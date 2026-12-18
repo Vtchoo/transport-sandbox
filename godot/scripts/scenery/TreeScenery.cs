@@ -10,8 +10,9 @@ public readonly record struct TreeData(float X, float Y, float Z, float Height, 
 /// <summary>Shared cutout foliage cards, instanced separately by species and terrain chunk.</summary>
 public static class TreeScenery
 {
+    public const int SpeciesCount = 3;
     private static ArrayMesh? _trunk;
-    private static readonly ArrayMesh?[] Near = new ArrayMesh?[2], Far = new ArrayMesh?[2], Middle = new ArrayMesh?[2], Shadows = new ArrayMesh?[2];
+    private static readonly ArrayMesh?[] Near = new ArrayMesh?[SpeciesCount], Far = new ArrayMesh?[SpeciesCount], Middle = new ArrayMesh?[SpeciesCount], Shadows = new ArrayMesh?[SpeciesCount];
     public static ArrayMesh Trunk => _trunk ??= Materialize(TreeGeometry.Trunk(), false);
     public static ArrayMesh Crown(int species, bool distant) => Crown(species, distant ? 2 : 0);
     public static ArrayMesh Crown(int species, int lod) => lod switch
@@ -25,7 +26,9 @@ public static class TreeScenery
     private static ArrayMesh Foliage(ArrayMesh mesh, int species)
     {
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/tree_foliage.gdshader") };
-        material.SetShaderParameter("foliage", GD.Load<Texture2D>("res://assets/scenery/tree-crowns.png"));
+        string file = species switch { 0 => "broadleaf.png", 1 => "pine.png", 2 => "cypress-crowns.png", _ => throw new ArgumentOutOfRangeException(nameof(species)) };
+        material.SetShaderParameter("foliage", GD.Load<Texture2D>("res://assets/scenery/" + file));
+        material.SetShaderParameter("canopy_foliage", GD.Load<Texture2D>("res://assets/scenery/" + (species == 2 ? "cypress-crowns.png" : "broadleaf.png")));
         var tint = LeafColor(species, 0);
         material.SetShaderParameter("base_tint", new Vector3(tint.R, tint.G, tint.B));
         mesh.SurfaceSetMaterial(0, material);
@@ -79,7 +82,7 @@ public static class TreeScenery
     public static PreparedTrees Prepare(TreeData[] entries)
     {
         var batches = new List<PreparedTreeSpecies>();
-        for (int species = 0; species < 2; species++)
+        for (int species = 0; species < SpeciesCount; species++)
         {
             var trees = entries.Where(tree => tree.Species == species).ToArray();
             if (trees.Length == 0)
@@ -151,8 +154,8 @@ public static class TreeScenery
     }
     public static Color LeafColor(int species, double yaw)
     {
-        double h = (species == 1 ? .32 : .28) + Math.Sin(yaw) * .018;
-        double s = .42 + Math.Cos(yaw) * .06, l = species == 1 ? .14 : .19;
+        double h = (species == 2 ? .34 : species == 1 ? .32 : .28) + Math.Sin(yaw) * .018;
+        double s = .42 + Math.Cos(yaw) * .06, l = species == 2 ? .16 : species == 1 ? .14 : .19;
         double p = l <= .5 ? l * (1 + s) : l + s - l * s, q = 2 * l - p;
         double Hue(double t)
         {

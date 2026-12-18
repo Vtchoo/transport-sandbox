@@ -44,7 +44,7 @@ public static class TreeCardChecks
             if (node is TreeChunk chunk) yield return chunk;
             foreach (var child in node.GetChildren()) foreach (var tree in Chunks(child)) yield return tree;
         }
-        var saved = Chunks(game).SelectMany(c => c.Batches).Select(b => (Batch: b, Crown: b.Crown.Multimesh.Mesh,
+        var saved = Chunks(game).SelectMany(c => c.Batches).Where(b => b.Species < 2).Select(b => (Batch: b, Crown: b.Crown.Multimesh.Mesh,
             Trunk: b.Trunk.Multimesh.Mesh, Far: b.Crown.Multimesh.Mesh == TreeScenery.Crown(b.Species, true))).ToArray();
         var geometry = JsonData.Read("res://tests/tree-fixtures.json").GetProperty("geometry");
         var legacy = new[] { LegacyMesh(geometry.GetProperty("crowns")[0]), LegacyMesh(geometry.GetProperty("crowns")[1]),
@@ -106,7 +106,7 @@ public static class TreeCardChecks
                 Position = new(0, -.9f, 0), MaterialOverride = new StandardMaterial3D { AlbedoColor = new(.3f, .4f, .2f) } });
             var data = new TreeData[30];
             for (int i = 0; i < data.Length; i++) data[i] = new((i % 6 - 2.5f) * 11, 0, (i / 6 - 2) * 14,
-                16 + i % 4, 4 + i % 3 * .4f, i * .71f, i % 2);
+                16 + i % 4, i % 3 == 2 ? 1.3f : 4 + i % 3 * .4f, i * .71f, i % 3);
             var trees = TreeScenery.Create(data); stage.AddChild(trees);
             var camera = new Camera3D { Current = true, Far = 300 }; stage.AddChild(camera);
             string output = ProjectSettings.GlobalizePath("res://.godot/tree-cards-profile"); Directory.CreateDirectory(output);

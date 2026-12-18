@@ -30,13 +30,13 @@ public static class WinterChecks
             "Origin rebasing preserves live plow particles and their ages");
         plume.QueueFree();
         var forest = Enumerable.Range(0,100).Select(i => new TreeData(i*5,0,0,14,3,(float)((i+.5)*Math.Tau/100),1)).ToArray();
-        check(forest.Count(ChristmasDecorations.IsNaturalChristmasTree)==12,
-            "Twelve percent of naturally generated conifers are stable Christmas tree variants");
+        check(forest.Count(ChristmasDecorations.IsNaturalChristmasTree)==3,
+            "Three percent of the seeded conifer yaw range selects stable Christmas tree variants");
         check(!ChristmasDecorations.IsNaturalChristmasTree(forest[0] with { Species=0 }),
             "Natural Christmas decorations select conifers rather than deciduous trees");
         var naturalTrees = TreeScenery.Create(forest);
         parent.AddChild(naturalTrees);
-        check(naturalTrees.GetChildren().OfType<MultiMeshInstance3D>().Single(n=>n.Name=="ChristmasLights").Multimesh.InstanceCount==12*48,
+        check(naturalTrees.GetChildren().OfType<MultiMeshInstance3D>().Single(n=>n.Name=="ChristmasLights").Multimesh.InstanceCount==3*48,
             "Naturally spawned Christmas trees carry batched static lights");
         naturalTrees.QueueFree(); await frame();
         var logistics = new IndustrySimulation(IndustryCatalog.Load());

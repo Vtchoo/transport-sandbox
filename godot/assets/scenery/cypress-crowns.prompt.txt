@@ -1,0 +1,10 @@
+Cypress foliage artwork, connected to natural tree generation and rendering.
+Generated with the built-in imagegen tool, with a transparent background.
+
+Original transparent game foliage atlas for crossed-plane Italian cypress trees.
+Square RGBA canvas with two separate cells: right, a tall slender columnar cypress
+crown seen straight-on, with dense dark emerald scale foliage and a pointed tip;
+left, a round cypress canopy seen directly from overhead. Hand-painted detailed
+foliage, neutral diffuse lighting, irregular cutout edges, opaque interiors with
+small transparent gaps. No bare trunk, ground, shadow, backdrop, text or border.
+Keep both views fully inside their cells with a transparent central gutter.

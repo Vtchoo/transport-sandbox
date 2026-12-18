@@ -52,7 +52,7 @@ public static class TreeChecks
                 check(indices[i] == i && indices[i + 1] == i + 2 && indices[i + 2] == i + 1, "Tree faces use Godot winding");
         }
         Mesh(TreeScenery.Trunk, geometry.GetProperty("trunk"), .38);
-        for (int species = 0; species < 2; species++)
+        for (int species = 0; species < TreeScenery.SpeciesCount; species++)
         {
             foreach (int lod in new[] { 0, 1, 2 })
             {

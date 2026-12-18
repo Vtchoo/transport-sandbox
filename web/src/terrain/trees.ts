@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { treeCrown, treeTrunk } from './tree-geometry';
+import { treeCrown, treeTrunk, treeCypress } from './tree-geometry';
 import { prepareTrees, type PreparedTrees, type TreeBounds } from './tree-data';
 
 export interface TreeChunk { group: THREE.Group; count: number; meshes: THREE.InstancedMesh[]; prepared: PreparedTrees; lod?: number }
@@ -9,8 +9,8 @@ export class Trees {
   private bark = new THREE.MeshStandardMaterial({ color: 0x655343, roughness: 1 });
   private leaves = new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true });
   private trunk = treeTrunk();
-  private crowns = [treeCrown(false, false), treeCrown(true, false)];
-  private distantCrowns = [treeCrown(false, true), treeCrown(true, true)];
+  private crowns = [treeCrown(false, false), treeCrown(true, false), treeCypress(false)];
+  private distantCrowns = [treeCrown(false, true), treeCrown(true, true), treeCypress(true)];
 
   /** Synchronous convenience for the small menu scene. Streaming uses worker-prepared data. */
   create(data: Float32Array): TreeChunk { return this.createPrepared(prepareTrees(data)); }

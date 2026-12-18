@@ -20,3 +20,8 @@ export function treeCrown(conifer: boolean, distant: boolean) {
   return result;
 }
 
+
+/** Narrow columnar crown; dimensions are normalized by the per-instance radius/height. */
+export function treeCypress(distant: boolean) {
+  return new THREE.SphereGeometry(1, distant ? 5 : 7, distant ? 3 : 5).scale(1, .47, 1).translate(0, .55, 0);
+}

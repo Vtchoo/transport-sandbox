@@ -79,7 +79,7 @@ public static class ChristmasDecorations
                 }
         if (points.Count > 0) chunk.AddChild(Bulbs(points, 1.7f));
     }
-    internal static bool IsNaturalChristmasTree(TreeData tree) => tree.Species == 1 && tree.Yaw < Math.Tau * .12;
+    internal static bool IsNaturalChristmasTree(TreeData tree) => tree.Species == 1 && tree.Yaw < Math.Tau * .03;
 }
 public partial class ChristmasLightBatch : MultiMeshInstance3D
 {
