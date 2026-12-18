@@ -57,7 +57,7 @@ public static class TreeGeometry
         return builder.Mesh();
     }
     public static ArrayMesh Crown(int species, bool distant) => Crown(species, distant ? 2 : 0);
-    public static ArrayMesh Crown(int species, int lod)
+    public static ArrayMesh Crown(int species, int lod, bool volume = true)
     {
         var vertices = new List<Vector3>(); var normals = new List<Vector3>();
         var uv = new List<Vector2>(); var uv2 = new List<Vector2>(); var indices = new List<int>();
@@ -75,15 +75,28 @@ public static class TreeGeometry
         void Quad(Vector3[] corners, bool canopy)
         {
             int first = vertices.Count;
-            Vector2[] coords = { new(0, 1), new(1, 1), new(1, 0), new(0, 0) };
-            for (int i = 0; i < 4; i++)
+            bool bent = volume && lod == 0;
+            int columns = bent ? 3 : 2, rows = bent && canopy ? 3 : 2;
+            var face = (corners[1] - corners[0]).Cross(corners[3] - corners[0]).Normalized();
+            for (int row = 0; row < rows; row++) for (int column = 0; column < columns; column++)
             {
-                var v = corners[i]; vertices.Add(v);
-                normals.Add(new Vector3(v.X * .4f, .8f, v.Z * .4f).Normalized());
-                uv.Add(Uv(canopy, coords[i])); uv2.Add(new(canopy ? 1 : 0, 0));
+                float u = (float)column / (columns - 1), v = (float)row / (rows - 1);
+                var point = corners[0].Lerp(corners[1], u).Lerp(corners[3].Lerp(corners[2], u), v);
+                if (bent) point += face * MathF.Sin(u * MathF.PI) * (canopy ? .025f * MathF.Sin(v * MathF.PI) : .12f);
+                if (bent && canopy) point.Y += point.X * .02f + point.Z * .015f;
+                vertices.Add(point);
+                var normal = bent ? new Vector3(point.X * .5f, (point.Y - middle) * 1.2f + .2f, point.Z * .5f) + face * .6f
+                    : new Vector3(point.X * .4f, .8f, point.Z * .4f);
+                normals.Add(normal.Normalized());
+                uv.Add(Uv(canopy, new(u, 1 - v))); uv2.Add(new(canopy ? 1 : 0, 0));
             }
-            indices.AddRange(new[] { first, first + 2, first + 1, first, first + 3, first + 2 });
+            for (int row = 0; row < rows - 1; row++) for (int column = 0; column < columns - 1; column++)
+            {
+                int a = first + row * columns + column, b = a + 1, c = a + columns, d = c + 1;
+                indices.AddRange(new[] { a, d, b, a, c, d });
+            }
         }
+
         void Upright(float yaw)
         {
             var rotation = new Basis(Vector3.Up, yaw);
@@ -114,7 +127,9 @@ public static class TreeGeometry
         arrays[(int)Mesh.ArrayType.TexUV2] = uv2.ToArray();
         arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
         var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        return mesh;
+        if (lod != 0 || !volume) return mesh;
+        using var surface = new SurfaceTool(); surface.CreateFrom(mesh, 0); surface.GenerateTangents();
+        var result = surface.Commit(); mesh.Dispose(); return result;
     }
     private static void Cylinder(Builder builder, double top, double bottom, double height, int segments, double y, bool flat)
     {

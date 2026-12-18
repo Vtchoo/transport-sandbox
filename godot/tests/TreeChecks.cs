@@ -61,7 +61,12 @@ public static class TreeChecks
                 var positions = arrays[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
                 var uv = arrays[(int)Godot.Mesh.ArrayType.TexUV].AsVector2Array();
                 var indices = arrays[(int)Godot.Mesh.ArrayType.Index].AsInt32Array();
-                check(indices.Length / 3 == (10 - lod * 2), "Foliage cards meet the near/middle/far triangle budget");
+                check(indices.Length / 3 == (lod == 0 ? 28 : 10 - lod * 2), "Foliage cards meet the near/middle/far triangle budget");
+                if (lod == 0)
+                {
+                    var tangent = arrays[(int)Godot.Mesh.ArrayType.Tangent].AsFloat32Array();
+                    check(tangent.Length == positions.Length * 4 && tangent.All(float.IsFinite), "Near foliage has finite tangent-space frames for normal mapping");
+                }
                 check(uv.Length == positions.Length && uv.All(v => v.X > 0 && v.X < 1 && v.Y > 0 && v.Y < 1),
                     "Foliage UVs remain inside the padded atlas; canopy cards use the round broadleaf sprite");
                 check(positions.All(v => v.IsFinite()) && indices.All(i => i >= 0 && i < positions.Length), "Foliage mesh has finite positions and valid indices");

@@ -185,6 +185,8 @@ public static class FollowTrainPerformance
             GD.Print($"Follow profile {name}: {samples.Count} frames, mean={values.Average():F2}ms p99={values[(int)(values.Length * .99)]:F2}ms max={values[^1]:F2}ms rebases={rebases}; written to {output}");
             if (Option("tree-comparison", "false") == "true")
                 await TreeCardChecks.Compare(parent, game, frame, Path.Combine(output, name + "-tree-comparison"));
+            if (Option("tree-volume-comparison", "false") == "true")
+                await TreeCardChecks.Compare(parent, game, frame, Path.Combine(output, name + "-tree-volume"), true);
             if (Option("arrival-isolation", "false") == "true")
             {
                 game.Trains.SetProcess(false); game.Camera.SetProcess(false);

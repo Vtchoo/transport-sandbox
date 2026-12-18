@@ -17,18 +17,25 @@ public static class TreeScenery
     public static ArrayMesh Crown(int species, bool distant) => Crown(species, distant ? 2 : 0);
     public static ArrayMesh Crown(int species, int lod) => lod switch
     {
-        0 => Near[species] ??= Foliage(TreeGeometry.Crown(species, 0), species),
-        1 => Middle[species] ??= Foliage(TreeGeometry.Crown(species, 1), species),
-        2 => Far[species] ??= Foliage(TreeGeometry.Crown(species, 2), species),
+        0 => Near[species] ??= Foliage(TreeGeometry.Crown(species, 0), species, 0),
+        1 => Middle[species] ??= Foliage(TreeGeometry.Crown(species, 1), species, 1),
+        2 => Far[species] ??= Foliage(TreeGeometry.Crown(species, 2), species, 2),
         _ => throw new ArgumentOutOfRangeException(nameof(lod))
     };
     private static ArrayMesh ShadowCrown(int species) => Shadows[species] ??= Materialize(TreeGeometry.ShadowCrown(species), true);
-    private static ArrayMesh Foliage(ArrayMesh mesh, int species)
+    private static ArrayMesh Foliage(ArrayMesh mesh, int species, int lod)
     {
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/tree_foliage.gdshader") };
         string file = species switch { 0 => "broadleaf.png", 1 => "pine.png", 2 => "cypress-crowns.png", _ => throw new ArgumentOutOfRangeException(nameof(species)) };
         material.SetShaderParameter("foliage", GD.Load<Texture2D>("res://assets/scenery/" + file));
         material.SetShaderParameter("canopy_foliage", GD.Load<Texture2D>("res://assets/scenery/" + (species == 2 ? "cypress-crowns.png" : "broadleaf.png")));
+        if (lod == 0)
+        {
+            string normal = species switch { 0 => "broadleaf-normal.png", 1 => "pine-normal.png", _ => "cypress-normal.png" };
+            material.SetShaderParameter("foliage_normal", GD.Load<Texture2D>("res://assets/scenery/" + normal));
+            material.SetShaderParameter("canopy_normal", GD.Load<Texture2D>("res://assets/scenery/" + (species == 2 ? "cypress-normal.png" : "broadleaf-normal.png")));
+            material.SetShaderParameter("normal_strength", .45f);
+        }
         var tint = LeafColor(species, 0);
         material.SetShaderParameter("base_tint", new Vector3(tint.R, tint.G, tint.B));
         mesh.SurfaceSetMaterial(0, material);

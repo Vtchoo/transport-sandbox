@@ -19,3 +19,12 @@ Original broadleaf/pine generation prompt:
 Original layout refinement prompt:
 
 > Preserve the two crowns and painting style. Fully contain the left crown between 4% and 46% of image width, and the right between 54% and 96%, with an empty central gutter. Each crown occupies 4%?96% of image height. Preserve true alpha transparency; no trunks or text.
+
+
+## Near-tree volume
+
+The nearest LOD bends upright cards into three-column strips and canopy cards into shallow tilted domes. Rounded vertex normals and generated tangents support subtle normal-map lighting. Crowns have 28/8/6 triangles at near/middle/far LOD; the five/four/three card counts and distance thresholds remain unchanged. Only near materials bind normal textures, and their contribution fades from 120 to 250 m. Transparent pixels are discarded before the extra texture fetch.
+
+`broadleaf-normal.png` and `pine-normal.png` are 256 x 512; `cypress-normal.png` is 512 x 512. These are approximate technical lighting maps derived from rounded crown depth plus blurred luminance, not reconstructed or baked model depth. Existing albedo artwork is unchanged. Pine canopies share the broadleaf normal map. The three textures together require at most about 2.67 MiB as uncompressed RGBA with mipmaps (an estimate, not measured VRAM).
+
+Regenerate deterministically from the existing artwork using `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-tree-normal-maps.ps1`. No parallax mapping or per-frame mesh deformation is used. Shared meshes and tangents are generated once.
